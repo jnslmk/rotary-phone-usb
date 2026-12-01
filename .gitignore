@@ -1,2 +1,3 @@
 hardware/pcbcraft-new/
 __pycache__/
+*.pcbcraft-lock
