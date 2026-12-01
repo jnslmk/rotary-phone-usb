@@ -22,6 +22,54 @@ PAD_RENAME = {
 }
 
 
+# Board: 90 x 65 mm, origin top left, Y down. All parts on the top side.
+BOARD_W, BOARD_H = 90.0, 65.0
+# ESP32 antenna area: no copper on either layer (module antenna sits at the top edge).
+ANTENNA_KEEPOUT = (63.0, 0.0, 85.0, 7.6)
+MOUNTING_HOLES = [(4.0, 4.0), (4.0, 61.0), (86.0, 61.0), (58.0, 4.0)]
+RC_X = {"HOOK": 50.0, "NSI": 53.5, "NSA": 57.0, "NSR": 60.5, "AUX": 64.0}
+
+# ref -> (x mm, y mm, rotation degrees counterclockwise on screen)
+PLACEMENT = {
+    # USB-C, ESD, power
+    "J1": (5.1, 20.0, 270), "U1": (13.0, 20.0, 0), "R1": (11.0, 15.0, 0), "R2": (11.0, 25.0, 0),
+    "R3": (6.0, 28.5, 0), "C1": (6.0, 30.0, 0),
+    "F1": (12.0, 9.5, 0), "C2": (17.0, 5.5, 0), "C3": (20.5, 5.5, 0), "U2": (21.0, 10.5, 0),
+    "C4": (26.0, 9.0, 90), "C5": (28.2, 9.0, 90), "C6": (30.0, 9.0, 90),
+    "FB1": (35.5, 17.2, 0), "C7": (40.8, 17.2, 0), "C8": (44.2, 17.2, 0),
+    # ESP32-S3 module and its support parts
+    "U3": (74.0, 17.5, 0), "C9": (61.0, 10.6, 90), "C10": (62.8, 10.2, 90),
+    "R4": (62.6, 13.4, 90), "C11": (61.2, 13.8, 90),
+    "SW1": (66.0, 33.0, 0), "SW2": (78.0, 33.0, 0), "R5": (78.0, 29.2, 0),
+    "R6": (72.0, 28.6, 0), "D1": (72.0, 30.6, 0),
+    "J2": (72.0, 60.0, 0), "J3": (86.5, 40.0, 90),
+    # Codec (digital side faces the module, analog side faces the handset)
+    "U4": (45.0, 22.0, 90),
+    "C12": (49.5, 22.4, 90), "C13": (51.0, 22.4, 90), "C14": (52.8, 22.4, 90),
+    "C15": (40.8, 20.4, 90), "C16": (39.0, 20.4, 90),
+    "C19": (40.4, 23.4, 0), "C18": (40.4, 24.8, 0), "C17": (43.4, 27.2, 90),
+    "C21": (45.4, 27.4, 90), "C22": (46.8, 27.4, 90), "C20": (45.4, 29.9, 90), "R13": (46.8, 29.9, 90),
+    "R9": (42.0, 32.0, 90), "R11": (43.4, 32.0, 90), "R12": (44.8, 32.0, 90), "R10": (48.8, 32.6, 90),
+    "R7": (52.0, 26.2, 0), "R8": (52.0, 27.6, 0),
+    "C23": (35.6, 21.0, 0), "C24": (35.6, 23.4, 0), "R14": (31.4, 21.0, 0), "R15": (31.4, 23.4, 0),
+    # Relay, driver and interlock
+    "K1": (30.0, 40.0, 0), "D2": (23.0, 40.0, 90), "Q1": (19.5, 39.0, 0), "R16": (19.5, 35.5, 0),
+    "R17": (16.5, 35.5, 90), "Q2": (14.0, 39.0, 0),
+    "R18": (6.0, 44.0, 90), "R19": (8.5, 44.0, 90), "R20": (11.0, 44.0, 90), "R21": (13.5, 44.0, 90),
+    # Jack mono sum
+    "R22": (6.0, 50.0, 90), "R23": (8.5, 50.0, 90), "R24": (11.0, 50.0, 90), "R25": (13.5, 50.0, 90),
+    "R26": (16.0, 50.0, 90),
+    # Connectors along the bottom edge
+    "J4": (14.5, 60.0, 0), "J5": (30.0, 60.0, 0), "J6": (42.0, 60.0, 0), "J7": (56.0, 60.0, 0),
+}
+# Phone inputs: one column per signal (10k pull-up, 1k series, capacitor).
+for _sig, (_pu, _ser, _cap) in zip(RC_X, [("R27", "R28", "C25"), ("R29", "R30", "C26"), ("R31", "R32", "C27"),
+                                          ("R33", "R34", "C28"), ("R35", "R36", "C29")]):
+    PLACEMENT[_pu] = (RC_X[_sig], 42.0, 90)
+    PLACEMENT[_ser] = (RC_X[_sig], 45.5, 90)
+    PLACEMENT[_cap] = (RC_X[_sig], 49.0, 90)
+
+
 def parts():
     """Yield (ref, symbol key, value, footprint name, {pin: net}) in schematic order."""
     counters = {}
@@ -81,6 +129,16 @@ def fix_pad(pad, fpname):
     return f'(pad "{number}" {kind} {shape} {rest})'
 
 
+def rotate_pad(line, rot):
+    """KiCad board files store pad angles including the footprint rotation."""
+    if not rot:
+        return line
+    def turn(m):
+        angle = float(m.group(3) or 0) + rot
+        return f"(at {m.group(1)} {m.group(2)} {angle % 360:g})"
+    return re.sub(r"\(at (\S+) (\S+?)(?: (\S+))?\)", turn, line, count=1)
+
+
 def build():
     plist = list(parts())
     nets = sorted({n for *_, conns in plist for n in conns.values() if n})
@@ -92,15 +150,9 @@ def build():
            ' (44 "Edge.Cuts" user) (46 "B.CrtYd" user) (47 "F.CrtYd" user) (48 "B.Fab" user) (49 "F.Fab" user))',
            '  (net 0 "")']
     out += [f'  (net {c} {gs.q(n)})' for n, c in code.items()]
-    x, y, row = 10.0, 10.0, 0.0
     for ref, skey, value, fpname, conns in plist:
         body = load(fpname)
-        size = 30.0 if skey == "WROOM" else 14.0 if skey in ("G6K2", "USBC", "CONN10", "CONN5") else 7.0
-        if x + size > 200:
-            x, y, row = 10.0, y + row, 0.0
-        cx, cy = x + size / 2, y + size / 2
-        x += size
-        row = max(row, size)
+        cx, cy, rot = PLACEMENT[ref]
         pads = []
         for line in body:
             if line.startswith("(pad "):
@@ -108,13 +160,20 @@ def build():
                 net = conns.get(number)
                 if net:
                     line = line[:-1] + f" (net {code[net]} {gs.q(net)}))"
+                line = rotate_pad(line, rot)
             pads.append("    " + line)
         out += [f'  (footprint {gs.q("jlc:" + fpname)} (layer "F.Cu")',
                 f'    (uuid {gs.q(gs.uid("fp", ref))})',
-                f'    (at {cx:.2f} {cy:.2f})',
+                f'    (at {cx:.2f} {cy:.2f} {rot})',
                 f'    (property "Reference" {gs.q(ref)} (at 0 -2 0) (layer "F.SilkS"))',
                 f'    (property "Value" {gs.q(value)} (at 0 2 0) (layer "F.Fab"))',
                 *pads, '  )']
+    for i, (hx, hy) in enumerate(MOUNTING_HOLES, start=1):
+        out += [f'  (footprint "jlc:MountingHole_3.2mm_M3" (layer "F.Cu") (attr board_only)',
+                f'    (uuid {gs.q(gs.uid("mh", i))}) (at {hx:.2f} {hy:.2f})',
+                f'    (property "Reference" "H{i}" (at 0 -3 0) (layer "F.SilkS"))',
+                '    (pad "" np_thru_hole circle (at 0 0) (size 3.2 3.2) (drill 3.2) (layers *.Cu *.Mask))',
+                '  )']
     out.append(")")
     path = os.path.join(gs.OUT, f"{gs.PROJECT}.kicad_pcb")
     with open(path, "w") as f:
