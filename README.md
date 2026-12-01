@@ -99,6 +99,10 @@ python apply_routes.py --connect PORT --token-file FILE    # open editor
 
 `routing-preview.png` shows the routed board.
 
+### 3D view
+
+`python gen_3d.py` writes `board-3d.html`, an orbitable three.js model of the routed board. Open it in a browser. It draws copper, pads, vias and silkscreen from the generators and `routes.json`. Each part is a simplified body sized from its footprint courtyard, with a nominal datasheet height; these are not vendor 3D models. PCBcraft's own 3D render does not show part models yet ([pcbcraft#86](https://github.com/tangency-labs/pcbcraft/issues/86)).
+
 ### JLCPCB assembly
 
 Every part on the board has an LCSC number for JLCPCB assembly, except the two not-fitted resistors (R12, R26).
