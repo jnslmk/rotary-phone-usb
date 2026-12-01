@@ -1,0 +1,540 @@
+{
+  "format": "pcbcraft-project/68",
+  "id": "de78c8de-8143-48e5-8eef-6798ec8861db",
+  "name": "rotary-phone",
+  "numeric_id_high_water": 1033,
+  "layout_root": ".",
+  "boards": [{"id":"3b54db0b-6ecb-4bc5-940a-281f0d1a7816","name":"Board","folder":"board-3b54db0b6ecb"}],
+  "sheets": [{"id":"37a38439-a1b4-442c-bcfe-62c94734b5ad","name":"Main","file":"sheets/37a38439-a1b4-442c-bcfe-62c94734b5ad.json"},{"id":"c2d4e819-db45-40a6-9e11-c3a040168d60","name":"USB-C & power","file":"sheets/c2d4e819-db45-40a6-9e11-c3a040168d60.json"},{"id":"b682728c-78f2-4fd6-866e-7bd15ad8075f","name":"ESP32-S3","file":"sheets/b682728c-78f2-4fd6-866e-7bd15ad8075f.json"},{"id":"9700e8b2-b351-4bd3-aaed-0b4587104870","name":"Codec, mic, earpiece driver","file":"sheets/9700e8b2-b351-4bd3-aaed-0b4587104870.json"},{"id":"c75728fc-94c2-42bf-9475-bada3464bc1a","name":"Earpiece relay & 3.5 mm jack","file":"sheets/c75728fc-94c2-42bf-9475-bada3464bc1a.json"},{"id":"11fb31c4-4876-4b3f-a794-7ead99279a90","name":"Handset, hook & dial","file":"sheets/11fb31c4-4876-4b3f-a794-7ead99279a90.json"}],
+  "components": [
+    {"id":7,"library":"kicad-1b8ff2050041c65a","definition":"rotary-usb-c-receptacle-usb2-0-16p","definition_revision":1,"reference_number":1,"reference":"J1","value":"USB-C","metadata":{"fields":{"0163600e-e583-4150-b468-4e6d8b83d433":{"name":"MPN","value":"HRO TYPE-C-31-M-12"},"2f56578c-064e-4671-8846-631f4faa4e86":{"name":"KiCad footprint","value":"jlc:USB-C_SMD-TYPE-C-31-M-12_1"},"8190265f-35b1-4572-bf37-39eea92ddcb7":{"name":"LCSC","value":"C165948"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}},"no_connects":[{"terminal":"A8","electrical_type":"bidirectional"},{"terminal":"B8","electrical_type":"bidirectional"}]}
+
+    ,
+    {"id":9,"library":"kicad-1b8ff2050041c65a","definition":"power-gnd","definition_revision":1,"reference_number":1,"reference":"#PWR2001","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":11,"library":"kicad-1b8ff2050041c65a","definition":"power-gnd","definition_revision":1,"reference_number":2,"reference":"#PWR2002","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":13,"library":"kicad-1b8ff2050041c65a","definition":"rotary-r","definition_revision":1,"reference_number":1,"reference":"R1","value":"5.1k","metadata":{"fields":{"0170f572-9def-4ee6-ad09-486fd35a5f6c":{"name":"KiCad footprint","value":"jlc:R0402"},"6b6ddac2-5fc9-4507-a9d8-0a0081b4a34b":{"name":"LCSC","value":"C25905"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":15,"library":"kicad-1b8ff2050041c65a","definition":"power-gnd","definition_revision":1,"reference_number":3,"reference":"#PWR2003","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":17,"library":"kicad-1b8ff2050041c65a","definition":"rotary-r","definition_revision":1,"reference_number":2,"reference":"R2","value":"5.1k","metadata":{"fields":{"197ed368-d0b7-492a-ae43-9746809c41e9":{"name":"KiCad footprint","value":"jlc:R0402"},"a3886edf-971c-47fa-99a9-227dbca82a41":{"name":"LCSC","value":"C25905"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":19,"library":"kicad-1b8ff2050041c65a","definition":"power-gnd","definition_revision":1,"reference_number":4,"reference":"#PWR2004","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":21,"library":"kicad-1b8ff2050041c65a","definition":"rotary-r","definition_revision":1,"reference_number":3,"reference":"R3","value":"1M","metadata":{"fields":{"77429ad3-6f90-4253-bde4-56fa96da3b48":{"name":"KiCad footprint","value":"jlc:R0402"},"a8149d2f-1255-4cab-a974-98c7dc2c742c":{"name":"LCSC","value":"C26083"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":23,"library":"kicad-1b8ff2050041c65a","definition":"power-gnd","definition_revision":1,"reference_number":5,"reference":"#PWR2005","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":25,"library":"kicad-1b8ff2050041c65a","definition":"rotary-c","definition_revision":1,"reference_number":1,"reference":"C1","value":"4.7n","metadata":{"fields":{"3d421aae-6e73-4f80-9af9-27118b9b1ed9":{"name":"LCSC","value":"C1538"},"da20e268-794d-4075-b2d3-4b193e185e33":{"name":"KiCad footprint","value":"jlc:C0402"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":27,"library":"kicad-1b8ff2050041c65a","definition":"power-gnd","definition_revision":1,"reference_number":6,"reference":"#PWR2006","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":29,"library":"kicad-1b8ff2050041c65a","definition":"rotary-usblc6-2sc6","definition_revision":1,"reference_number":1,"reference":"U1","value":"USBLC6-2SC6","metadata":{"fields":{"580f44c1-3da5-4556-906e-ce9980a17161":{"name":"MPN","value":"USBLC6-2SC6"},"7139f38f-33a0-4e7f-9ee1-e342e5c0d452":{"name":"LCSC","value":"C7519"},"b47a4334-4bb5-4c8d-ae62-024e5af5af2e":{"name":"KiCad footprint","value":"jlc:SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BL"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":31,"library":"kicad-1b8ff2050041c65a","definition":"power-gnd","definition_revision":1,"reference_number":7,"reference":"#PWR2007","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":33,"library":"kicad-1b8ff2050041c65a","definition":"rotary-polyfuse","definition_revision":1,"reference_number":1,"reference":"F1","value":"PTC 0.75A hold","metadata":{"fields":{"cfa5ec5c-7851-483d-905c-6bc499b3de18":{"name":"LCSC","value":"C70078"},"eaefc199-d818-4c81-ba0e-60b9d48ded24":{"name":"KiCad footprint","value":"jlc:F1206"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":35,"library":"kicad-1b8ff2050041c65a","definition":"power-5v","definition_revision":1,"reference_number":8,"reference":"#PWR2008","value":"+5V","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":37,"library":"kicad-1b8ff2050041c65a","definition":"rotary-c","definition_revision":1,"reference_number":2,"reference":"C2","value":"10u","metadata":{"fields":{"dbaf279b-889f-4db2-b7c2-dc81c2b422cf":{"name":"LCSC","value":"C15850"},"e102d16c-d9b9-484e-b366-97d64095cee5":{"name":"KiCad footprint","value":"jlc:C0805"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":39,"library":"kicad-1b8ff2050041c65a","definition":"power-5v","definition_revision":1,"reference_number":9,"reference":"#PWR2009","value":"+5V","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":41,"library":"kicad-1b8ff2050041c65a","definition":"power-gnd","definition_revision":1,"reference_number":10,"reference":"#PWR2010","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":43,"library":"kicad-1b8ff2050041c65a","definition":"rotary-c","definition_revision":1,"reference_number":3,"reference":"C3","value":"100n","metadata":{"fields":{"6129338f-7e54-403b-98ea-d2fbec56b2aa":{"name":"KiCad footprint","value":"jlc:C0402"},"d8a89da8-7bf2-495d-acb1-3cdc284539a0":{"name":"LCSC","value":"C1525"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":45,"library":"kicad-1b8ff2050041c65a","definition":"power-5v","definition_revision":1,"reference_number":11,"reference":"#PWR2011","value":"+5V","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":47,"library":"kicad-1b8ff2050041c65a","definition":"power-gnd","definition_revision":1,"reference_number":12,"reference":"#PWR2012","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":49,"library":"kicad-1b8ff2050041c65a","definition":"rotary-ap2112k-3-3","definition_revision":1,"reference_number":2,"reference":"U2","value":"AP2112K-3.3","metadata":{"fields":{"63a43808-2fa9-4872-b783-96076a9bbdfd":{"name":"MPN","value":"AP2112K-3.3TRG1"},"e75265d0-1550-41df-9839-322c549ff475":{"name":"LCSC","value":"C51118"},"f02b0558-abe3-4111-bd17-dcd3c4488712":{"name":"KiCad footprint","value":"jlc:SOT-25-5_L2.9-W1.6-P0.95-LS2.8-BL"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}},"no_connects":[{"terminal":"4","electrical_type":"no_connect"}]}
+
+    ,
+    {"id":51,"library":"kicad-1b8ff2050041c65a","definition":"power-5v","definition_revision":1,"reference_number":13,"reference":"#PWR2013","value":"+5V","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":53,"library":"kicad-1b8ff2050041c65a","definition":"power-5v","definition_revision":1,"reference_number":14,"reference":"#PWR2014","value":"+5V","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":55,"library":"kicad-1b8ff2050041c65a","definition":"power-gnd","definition_revision":1,"reference_number":15,"reference":"#PWR2015","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":57,"library":"kicad-1b8ff2050041c65a","definition":"power-3v3","definition_revision":1,"reference_number":16,"reference":"#PWR2016","value":"+3V3","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":59,"library":"kicad-1b8ff2050041c65a","definition":"rotary-c","definition_revision":1,"reference_number":4,"reference":"C4","value":"10u","metadata":{"fields":{"013b2bde-5974-49e9-b084-29c62c50a12d":{"name":"LCSC","value":"C15850"},"018d7f32-dcda-415f-8676-3441bd285a12":{"name":"KiCad footprint","value":"jlc:C0805"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":61,"library":"kicad-1b8ff2050041c65a","definition":"power-3v3","definition_revision":1,"reference_number":17,"reference":"#PWR2017","value":"+3V3","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":63,"library":"kicad-1b8ff2050041c65a","definition":"power-gnd","definition_revision":1,"reference_number":18,"reference":"#PWR2018","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":65,"library":"kicad-1b8ff2050041c65a","definition":"rotary-c","definition_revision":1,"reference_number":5,"reference":"C5","value":"22u","metadata":{"fields":{"05f645d5-4598-4002-a91a-2206b406d2ac":{"name":"LCSC","value":"C45783"},"e38fa88c-aae1-4b62-ba61-200e7e00a0c2":{"name":"KiCad footprint","value":"jlc:C0805"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":67,"library":"kicad-1b8ff2050041c65a","definition":"power-3v3","definition_revision":1,"reference_number":19,"reference":"#PWR2019","value":"+3V3","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":69,"library":"kicad-1b8ff2050041c65a","definition":"power-gnd","definition_revision":1,"reference_number":20,"reference":"#PWR2020","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":71,"library":"kicad-1b8ff2050041c65a","definition":"rotary-c","definition_revision":1,"reference_number":6,"reference":"C6","value":"100n","metadata":{"fields":{"676b7dbf-96c8-48bd-8962-c5f2a00b0751":{"name":"LCSC","value":"C1525"},"dd6f3cce-7ed4-4b2b-ad45-97373dbecb92":{"name":"KiCad footprint","value":"jlc:C0402"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":73,"library":"kicad-1b8ff2050041c65a","definition":"power-3v3","definition_revision":1,"reference_number":21,"reference":"#PWR2021","value":"+3V3","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":75,"library":"kicad-1b8ff2050041c65a","definition":"power-gnd","definition_revision":1,"reference_number":22,"reference":"#PWR2022","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":77,"library":"kicad-1b8ff2050041c65a","definition":"rotary-ferritebead","definition_revision":1,"reference_number":1,"reference":"FB1","value":"600R@100MHz","metadata":{"fields":{"aa054334-f9e7-40a0-ac2d-9933b8fe345b":{"name":"LCSC","value":"C1002"},"ccbc0493-2a46-4639-9c28-cd21912df326":{"name":"KiCad footprint","value":"jlc:L0603"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":79,"library":"kicad-1b8ff2050041c65a","definition":"power-3v3","definition_revision":1,"reference_number":23,"reference":"#PWR2023","value":"+3V3","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":81,"library":"kicad-1b8ff2050041c65a","definition":"power-3v3a","definition_revision":1,"reference_number":24,"reference":"#PWR2024","value":"+3V3A","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":83,"library":"kicad-1b8ff2050041c65a","definition":"rotary-c","definition_revision":1,"reference_number":7,"reference":"C7","value":"10u","metadata":{"fields":{"81dfc9b0-c651-45b4-ad72-950387ed204b":{"name":"KiCad footprint","value":"jlc:C0805"},"acf4cb5f-bf9c-453e-8cea-a55fb5aa7add":{"name":"LCSC","value":"C15850"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":85,"library":"kicad-1b8ff2050041c65a","definition":"power-3v3a","definition_revision":1,"reference_number":25,"reference":"#PWR2025","value":"+3V3A","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":87,"library":"kicad-1b8ff2050041c65a","definition":"power-gnd","definition_revision":1,"reference_number":26,"reference":"#PWR2026","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":89,"library":"kicad-1b8ff2050041c65a","definition":"rotary-c","definition_revision":1,"reference_number":8,"reference":"C8","value":"100n","metadata":{"fields":{"4626b9dc-7780-49b1-80df-a3bbf6444c1a":{"name":"LCSC","value":"C1525"},"73d7d41a-ccf7-497e-971f-2f59f8dd9ae2":{"name":"KiCad footprint","value":"jlc:C0402"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":91,"library":"kicad-1b8ff2050041c65a","definition":"power-3v3a","definition_revision":1,"reference_number":27,"reference":"#PWR2027","value":"+3V3A","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":93,"library":"kicad-1b8ff2050041c65a","definition":"power-gnd","definition_revision":1,"reference_number":28,"reference":"#PWR2028","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":181,"library":"kicad-7f41878639618f6a","definition":"rotary-esp32-s3-wroom-1","definition_revision":1,"reference_number":3,"reference":"U3","value":"ESP32-S3-WROOM-1-N16R8","metadata":{"fields":{"77794f51-e189-471e-ae44-435881db010c":{"name":"MPN","value":"ESP32-S3-WROOM-1-N16R8"},"bd5af47d-638e-4eb3-847c-536656ee1938":{"name":"LCSC","value":"C2913202"},"e6af3064-2147-43c9-a6e3-fb01d9eea019":{"name":"KiCad footprint","value":"jlc:WIRELM-SMD_ESP32-S3-WROOM-1"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}},"no_connects":[{"terminal":"10","electrical_type":"bidirectional"},{"terminal":"11","electrical_type":"bidirectional"},{"terminal":"15","electrical_type":"bidirectional"},{"terminal":"16","electrical_type":"bidirectional"},{"terminal":"24","electrical_type":"bidirectional"},{"terminal":"25","electrical_type":"bidirectional"},{"terminal":"26","electrical_type":"bidirectional"},{"terminal":"28","electrical_type":"bidirectional"},{"terminal":"29","electrical_type":"bidirectional"},{"terminal":"30","electrical_type":"bidirectional"},{"terminal":"9","electrical_type":"bidirectional"}]}
+
+    ,
+    {"id":183,"library":"kicad-7f41878639618f6a","definition":"power-3v3","definition_revision":1,"reference_number":29,"reference":"#PWR3001","value":"+3V3","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":185,"library":"kicad-7f41878639618f6a","definition":"power-gnd","definition_revision":1,"reference_number":30,"reference":"#PWR3002","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":187,"library":"kicad-7f41878639618f6a","definition":"power-gnd","definition_revision":1,"reference_number":31,"reference":"#PWR3003","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":189,"library":"kicad-7f41878639618f6a","definition":"power-gnd","definition_revision":1,"reference_number":32,"reference":"#PWR3004","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":191,"library":"kicad-7f41878639618f6a","definition":"rotary-c","definition_revision":1,"reference_number":9,"reference":"C9","value":"10u","metadata":{"fields":{"621021a4-7088-42be-93a7-0d2f228748f6":{"name":"KiCad footprint","value":"jlc:C0805"},"fd5f7600-7bcd-4c0c-a0f9-0d03bb4264cf":{"name":"LCSC","value":"C15850"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":193,"library":"kicad-7f41878639618f6a","definition":"power-3v3","definition_revision":1,"reference_number":33,"reference":"#PWR3005","value":"+3V3","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":195,"library":"kicad-7f41878639618f6a","definition":"power-gnd","definition_revision":1,"reference_number":34,"reference":"#PWR3006","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":197,"library":"kicad-7f41878639618f6a","definition":"rotary-c","definition_revision":1,"reference_number":10,"reference":"C10","value":"100n","metadata":{"fields":{"1fa85a43-81d4-407f-9ddf-5b9bca8a44a8":{"name":"LCSC","value":"C1525"},"b86b54c8-4191-490a-b618-a99edb4bfe7b":{"name":"KiCad footprint","value":"jlc:C0402"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":199,"library":"kicad-7f41878639618f6a","definition":"power-3v3","definition_revision":1,"reference_number":35,"reference":"#PWR3007","value":"+3V3","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":201,"library":"kicad-7f41878639618f6a","definition":"power-gnd","definition_revision":1,"reference_number":36,"reference":"#PWR3008","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":203,"library":"kicad-7f41878639618f6a","definition":"rotary-r","definition_revision":1,"reference_number":4,"reference":"R4","value":"10k","metadata":{"fields":{"41063cda-02c9-4de8-9114-3c20f332f18d":{"name":"KiCad footprint","value":"jlc:R0402"},"605a4b14-eb6a-4a68-9e90-82ac7822e2fe":{"name":"LCSC","value":"C25744"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":205,"library":"kicad-7f41878639618f6a","definition":"power-3v3","definition_revision":1,"reference_number":37,"reference":"#PWR3009","value":"+3V3","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":207,"library":"kicad-7f41878639618f6a","definition":"rotary-c","definition_revision":1,"reference_number":11,"reference":"C11","value":"1u","metadata":{"fields":{"1dc19df4-2119-4f44-ad2d-d9c03e335cd8":{"name":"KiCad footprint","value":"jlc:C0402"},"c00304d2-0cdf-4502-818d-0680e993b662":{"name":"LCSC","value":"C52923"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":209,"library":"kicad-7f41878639618f6a","definition":"power-gnd","definition_revision":1,"reference_number":38,"reference":"#PWR3010","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":211,"library":"kicad-7f41878639618f6a","definition":"rotary-sw-push","definition_revision":1,"reference_number":1,"reference":"SW1","value":"RESET","metadata":{"fields":{"5a1421f8-0750-4e8a-b0ef-fbd3e2d81d04":{"name":"KiCad footprint","value":"jlc:SW-SMD_4P-L5.1-W5.1-P3.70-LS6.5-TL_H1.5"},"ee21979d-3464-4a18-8d0d-4d6d8894fa5a":{"name":"LCSC","value":"C318884"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":213,"library":"kicad-7f41878639618f6a","definition":"power-gnd","definition_revision":1,"reference_number":39,"reference":"#PWR3011","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":215,"library":"kicad-7f41878639618f6a","definition":"rotary-r","definition_revision":1,"reference_number":5,"reference":"R5","value":"10k","metadata":{"fields":{"84546312-a1b4-40a3-a2a5-de1c0e69476a":{"name":"LCSC","value":"C25744"},"fdaef1bb-7382-43e1-8b87-a856a31dc68d":{"name":"KiCad footprint","value":"jlc:R0402"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":217,"library":"kicad-7f41878639618f6a","definition":"power-3v3","definition_revision":1,"reference_number":40,"reference":"#PWR3012","value":"+3V3","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":219,"library":"kicad-7f41878639618f6a","definition":"rotary-sw-push","definition_revision":1,"reference_number":2,"reference":"SW2","value":"BOOT","metadata":{"fields":{"381cf29a-d5ae-43e3-b6e9-93fe7d093f6b":{"name":"LCSC","value":"C318884"},"d88b7cfd-5417-4e9a-80ac-7dec3f1c23e4":{"name":"KiCad footprint","value":"jlc:SW-SMD_4P-L5.1-W5.1-P3.70-LS6.5-TL_H1.5"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":221,"library":"kicad-7f41878639618f6a","definition":"power-gnd","definition_revision":1,"reference_number":41,"reference":"#PWR3013","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":223,"library":"kicad-7f41878639618f6a","definition":"rotary-r","definition_revision":1,"reference_number":6,"reference":"R6","value":"1k","metadata":{"fields":{"3fa1dc4d-9dbb-462f-9cde-597a5a7db525":{"name":"LCSC","value":"C11702"},"5cd1a3c0-4501-4616-8792-0b3ba18066e4":{"name":"KiCad footprint","value":"jlc:R0402"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":225,"library":"kicad-7f41878639618f6a","definition":"rotary-led","definition_revision":1,"reference_number":1,"reference":"D1","value":"green","metadata":{"fields":{"8a962105-486e-4989-af6f-514241e0d5f4":{"name":"LCSC","value":"C2297"},"8de207ae-da06-4f4d-93ff-472a960874a3":{"name":"KiCad footprint","value":"jlc:LED0805-R-RD"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":227,"library":"kicad-7f41878639618f6a","definition":"power-gnd","definition_revision":1,"reference_number":42,"reference":"#PWR3014","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":229,"library":"kicad-7f41878639618f6a","definition":"rotary-conn-1x03","definition_revision":1,"reference_number":2,"reference":"J2","value":"UART","metadata":{"fields":{"0ed3e7ec-533d-413e-8295-9ef335c97f4d":{"name":"KiCad footprint","value":"jlc:HDR-TH_3P-P2.54-V-M-1"},"14565b7f-7af8-4999-989e-cb4111162926":{"name":"LCSC","value":"C49257"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":231,"library":"kicad-7f41878639618f6a","definition":"power-gnd","definition_revision":1,"reference_number":43,"reference":"#PWR3015","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":233,"library":"kicad-7f41878639618f6a","definition":"rotary-conn-1x10","definition_revision":1,"reference_number":3,"reference":"J3","value":"EXPANSION","metadata":{"fields":{"2f9c2702-9091-4386-96fc-b63a1a7ee991":{"name":"KiCad footprint","value":"jlc:HDR-TH_10P-P2.54-V-M-1"},"96ca9fb7-5b63-44d4-b283-a65950b83617":{"name":"LCSC","value":"C57369"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":235,"library":"kicad-7f41878639618f6a","definition":"power-5v","definition_revision":1,"reference_number":44,"reference":"#PWR3016","value":"+5V","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":237,"library":"kicad-7f41878639618f6a","definition":"power-3v3","definition_revision":1,"reference_number":45,"reference":"#PWR3017","value":"+3V3","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":239,"library":"kicad-7f41878639618f6a","definition":"power-gnd","definition_revision":1,"reference_number":46,"reference":"#PWR3018","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":389,"library":"kicad-a845e42db090014a","definition":"rotary-es8311","definition_revision":1,"reference_number":4,"reference":"U4","value":"ES8311","metadata":{"fields":{"611c84c2-b180-4fa5-a1f5-a3a1fe73b6ce":{"name":"KiCad footprint","value":"jlc:WQFN-20_L3.0-W3.0-P0.40-BL-EP1.7"},"7c0b5cf4-c920-4fed-8d15-c302b9d69ff9":{"name":"MPN","value":"ES8311"},"fce65a78-c9dc-40ea-a93a-3a82c0db422b":{"name":"LCSC","value":"C962342"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":391,"library":"kicad-a845e42db090014a","definition":"power-gnd","definition_revision":1,"reference_number":47,"reference":"#PWR4001","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":393,"library":"kicad-a845e42db090014a","definition":"power-3v3","definition_revision":1,"reference_number":48,"reference":"#PWR4002","value":"+3V3","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":395,"library":"kicad-a845e42db090014a","definition":"power-3v3","definition_revision":1,"reference_number":49,"reference":"#PWR4003","value":"+3V3","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":397,"library":"kicad-a845e42db090014a","definition":"power-3v3a","definition_revision":1,"reference_number":50,"reference":"#PWR4004","value":"+3V3A","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":399,"library":"kicad-a845e42db090014a","definition":"power-gnd","definition_revision":1,"reference_number":51,"reference":"#PWR4005","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":401,"library":"kicad-a845e42db090014a","definition":"power-gnd","definition_revision":1,"reference_number":52,"reference":"#PWR4006","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":403,"library":"kicad-a845e42db090014a","definition":"power-gnd","definition_revision":1,"reference_number":53,"reference":"#PWR4007","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":405,"library":"kicad-a845e42db090014a","definition":"rotary-c","definition_revision":1,"reference_number":12,"reference":"C12","value":"100n","metadata":{"fields":{"afeecb9c-1a7f-4209-8c0a-39bdb6323304":{"name":"LCSC","value":"C1525"},"d9509f97-3b9c-4fc5-b08b-5c5f65e51204":{"name":"KiCad footprint","value":"jlc:C0402"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":407,"library":"kicad-a845e42db090014a","definition":"power-3v3","definition_revision":1,"reference_number":54,"reference":"#PWR4008","value":"+3V3","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":409,"library":"kicad-a845e42db090014a","definition":"power-gnd","definition_revision":1,"reference_number":55,"reference":"#PWR4009","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":411,"library":"kicad-a845e42db090014a","definition":"rotary-c","definition_revision":1,"reference_number":13,"reference":"C13","value":"100n","metadata":{"fields":{"81a9a3d4-1fb1-4ad0-8135-c1d96e1bb76d":{"name":"KiCad footprint","value":"jlc:C0402"},"beec0e97-4a2a-4f37-85c9-2d998e7c4548":{"name":"LCSC","value":"C1525"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":413,"library":"kicad-a845e42db090014a","definition":"power-3v3","definition_revision":1,"reference_number":56,"reference":"#PWR4010","value":"+3V3","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":415,"library":"kicad-a845e42db090014a","definition":"power-gnd","definition_revision":1,"reference_number":57,"reference":"#PWR4011","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":417,"library":"kicad-a845e42db090014a","definition":"rotary-c","definition_revision":1,"reference_number":14,"reference":"C14","value":"10u","metadata":{"fields":{"7443a521-1a50-4196-acde-14b36b546982":{"name":"LCSC","value":"C19702"},"8f0d196c-c759-443b-b0f2-687317da18da":{"name":"KiCad footprint","value":"jlc:C0603"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":419,"library":"kicad-a845e42db090014a","definition":"power-3v3","definition_revision":1,"reference_number":58,"reference":"#PWR4012","value":"+3V3","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":421,"library":"kicad-a845e42db090014a","definition":"power-gnd","definition_revision":1,"reference_number":59,"reference":"#PWR4013","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":423,"library":"kicad-a845e42db090014a","definition":"rotary-c","definition_revision":1,"reference_number":15,"reference":"C15","value":"100n","metadata":{"fields":{"8f06a445-d716-4993-85c7-0ad43683c19c":{"name":"KiCad footprint","value":"jlc:C0402"},"f5fc61b9-c3e6-4edf-8663-08db3b837d6a":{"name":"LCSC","value":"C1525"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":425,"library":"kicad-a845e42db090014a","definition":"power-3v3a","definition_revision":1,"reference_number":60,"reference":"#PWR4014","value":"+3V3A","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":427,"library":"kicad-a845e42db090014a","definition":"power-gnd","definition_revision":1,"reference_number":61,"reference":"#PWR4015","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":429,"library":"kicad-a845e42db090014a","definition":"rotary-c","definition_revision":1,"reference_number":16,"reference":"C16","value":"10u","metadata":{"fields":{"5d5c2eb9-e53b-48f4-b789-4ce1fe598a08":{"name":"LCSC","value":"C19702"},"bfc448ab-a715-4f1e-9694-1ad1791e7a45":{"name":"KiCad footprint","value":"jlc:C0603"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":431,"library":"kicad-a845e42db090014a","definition":"power-3v3a","definition_revision":1,"reference_number":62,"reference":"#PWR4016","value":"+3V3A","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":433,"library":"kicad-a845e42db090014a","definition":"power-gnd","definition_revision":1,"reference_number":63,"reference":"#PWR4017","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":435,"library":"kicad-a845e42db090014a","definition":"rotary-c","definition_revision":1,"reference_number":17,"reference":"C17","value":"1u","metadata":{"fields":{"3e09733b-b2c3-419f-b7ed-f0cfc4a4dc25":{"name":"KiCad footprint","value":"jlc:C0402"},"c637c076-7808-4194-a148-ea833678d6f5":{"name":"LCSC","value":"C52923"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":437,"library":"kicad-a845e42db090014a","definition":"power-gnd","definition_revision":1,"reference_number":64,"reference":"#PWR4018","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":439,"library":"kicad-a845e42db090014a","definition":"rotary-c","definition_revision":1,"reference_number":18,"reference":"C18","value":"1u","metadata":{"fields":{"498c6664-b7b4-4bb3-87f5-5ab0c357a66b":{"name":"LCSC","value":"C52923"},"b1eca785-a90d-4f44-a698-7f2ad9762b40":{"name":"KiCad footprint","value":"jlc:C0402"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":441,"library":"kicad-a845e42db090014a","definition":"power-gnd","definition_revision":1,"reference_number":65,"reference":"#PWR4019","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":443,"library":"kicad-a845e42db090014a","definition":"rotary-c","definition_revision":1,"reference_number":19,"reference":"C19","value":"1u","metadata":{"fields":{"e750a7fe-baee-4c0d-a33f-718de29b3b22":{"name":"LCSC","value":"C52923"},"ff7a996a-0da7-48b7-a46d-6ca9f1937aaa":{"name":"KiCad footprint","value":"jlc:C0402"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":445,"library":"kicad-a845e42db090014a","definition":"power-gnd","definition_revision":1,"reference_number":66,"reference":"#PWR4020","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":447,"library":"kicad-a845e42db090014a","definition":"rotary-r","definition_revision":1,"reference_number":7,"reference":"R7","value":"2.2k","metadata":{"fields":{"0b24d0b9-d525-4f0f-b5a2-449b74e37ba0":{"name":"KiCad footprint","value":"jlc:R0402"},"57f7d69d-3acc-4baf-9ff8-57a4ebfef0a6":{"name":"LCSC","value":"C25879"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":449,"library":"kicad-a845e42db090014a","definition":"power-3v3","definition_revision":1,"reference_number":67,"reference":"#PWR4021","value":"+3V3","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":451,"library":"kicad-a845e42db090014a","definition":"rotary-r","definition_revision":1,"reference_number":8,"reference":"R8","value":"2.2k","metadata":{"fields":{"224dc3f5-e26f-4c30-9d76-d9171908c3dd":{"name":"KiCad footprint","value":"jlc:R0402"},"885396d6-ef21-4e21-a70f-dca3ad6a8323":{"name":"LCSC","value":"C25879"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":453,"library":"kicad-a845e42db090014a","definition":"power-3v3","definition_revision":1,"reference_number":68,"reference":"#PWR4022","value":"+3V3","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":455,"library":"kicad-a845e42db090014a","definition":"rotary-r","definition_revision":1,"reference_number":9,"reference":"R9","value":"2.2k","metadata":{"fields":{"0dc2b692-14a3-45af-8714-346e9d6cbb23":{"name":"KiCad footprint","value":"jlc:R0402"},"a8865f7a-91aa-4f45-bb08-4261c0c5a2ae":{"name":"LCSC","value":"C25879"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":457,"library":"kicad-a845e42db090014a","definition":"power-3v3a","definition_revision":1,"reference_number":69,"reference":"#PWR4023","value":"+3V3A","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":459,"library":"kicad-a845e42db090014a","definition":"rotary-r","definition_revision":1,"reference_number":10,"reference":"R10","value":"150R 1/4W","metadata":{"fields":{"3f06707b-449f-45cb-a019-d52ada409dff":{"name":"KiCad footprint","value":"jlc:R1206"},"5231e0e2-c8d4-4521-8faa-1f7369947437":{"name":"LCSC","value":"C17917"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":461,"library":"kicad-a845e42db090014a","definition":"power-5v","definition_revision":1,"reference_number":70,"reference":"#PWR4024","value":"+5V","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":463,"library":"kicad-a845e42db090014a","definition":"rotary-r","definition_revision":1,"reference_number":11,"reference":"R11","value":"0R","metadata":{"fields":{"1b082dd1-0b70-4d1b-8c45-9b475a4649ce":{"name":"KiCad footprint","value":"jlc:R0402"},"c01a9c5e-7036-4f33-821a-5106552716fc":{"name":"LCSC","value":"C17168"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":465,"library":"kicad-a845e42db090014a","definition":"rotary-r","definition_revision":1,"reference_number":12,"reference":"R12","value":"DNP","metadata":{"fields":{"fa9d0584-17f0-45ef-9120-c3d676a01fae":{"name":"KiCad footprint","value":"jlc:R0402"}},"attributes":{"do_not_populate":true,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":467,"library":"kicad-a845e42db090014a","definition":"rotary-c","definition_revision":1,"reference_number":20,"reference":"C20","value":"100p","metadata":{"fields":{"36f776f3-2269-4c77-83ae-fee11bf965c8":{"name":"LCSC","value":"C1546"},"e5d0b2b7-66e8-4f79-8f55-8c0b8f0ac920":{"name":"KiCad footprint","value":"jlc:C0402"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":469,"library":"kicad-a845e42db090014a","definition":"power-gnd","definition_revision":1,"reference_number":71,"reference":"#PWR4025","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":471,"library":"kicad-a845e42db090014a","definition":"rotary-c","definition_revision":1,"reference_number":21,"reference":"C21","value":"1u","metadata":{"fields":{"3c102990-8448-4c84-ae20-b0f7d43bf28b":{"name":"KiCad footprint","value":"jlc:C0402"},"d5ead91c-fa11-4b6b-9b0a-0364caff79b5":{"name":"LCSC","value":"C52923"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":473,"library":"kicad-a845e42db090014a","definition":"rotary-c","definition_revision":1,"reference_number":22,"reference":"C22","value":"1u","metadata":{"fields":{"28ccf7b8-a556-4428-9824-ed7ef6730221":{"name":"KiCad footprint","value":"jlc:C0402"},"6fb780e3-51e9-4e86-8b7e-162e28a14831":{"name":"LCSC","value":"C52923"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":475,"library":"kicad-a845e42db090014a","definition":"rotary-r","definition_revision":1,"reference_number":13,"reference":"R13","value":"0R","metadata":{"fields":{"07b8d233-a4bb-4dec-86be-419648037f83":{"name":"LCSC","value":"C17168"},"7f5ce11e-09c4-4320-bd5d-7fd290517397":{"name":"KiCad footprint","value":"jlc:R0402"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":477,"library":"kicad-a845e42db090014a","definition":"power-gnd","definition_revision":1,"reference_number":72,"reference":"#PWR4026","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":479,"library":"kicad-a845e42db090014a","definition":"rotary-c","definition_revision":1,"reference_number":23,"reference":"C23","value":"22u","metadata":{"fields":{"1e4947c7-34a7-4aeb-98ff-71278df38e0e":{"name":"KiCad footprint","value":"jlc:C0805"},"d935fc64-d3df-467b-845f-8a2116f8ddac":{"name":"LCSC","value":"C45783"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":481,"library":"kicad-a845e42db090014a","definition":"rotary-c","definition_revision":1,"reference_number":24,"reference":"C24","value":"22u","metadata":{"fields":{"1e9fdc75-e1f1-4d11-986f-8a9277148fbe":{"name":"KiCad footprint","value":"jlc:C0805"},"f3b812f1-7469-4675-92cf-59d359a6e1fa":{"name":"LCSC","value":"C45783"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":483,"library":"kicad-a845e42db090014a","definition":"rotary-r","definition_revision":1,"reference_number":14,"reference":"R14","value":"33R","metadata":{"fields":{"233b5b73-8db9-461f-a070-bc45e810e0b7":{"name":"KiCad footprint","value":"jlc:R0603"},"ba6755b6-3aba-4e05-b346-562a6a56dfc1":{"name":"LCSC","value":"C23140"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":485,"library":"kicad-a845e42db090014a","definition":"rotary-r","definition_revision":1,"reference_number":15,"reference":"R15","value":"33R","metadata":{"fields":{"06778a10-b4dc-41f7-9264-30351287a60f":{"name":"LCSC","value":"C23140"},"3e8b2950-db9b-4cb1-9bff-d9f7cb7b5331":{"name":"KiCad footprint","value":"jlc:R0603"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":631,"library":"kicad-9d9c4df7f7a11b91","definition":"rotary-relay-dpdt","definition_revision":1,"reference_number":1,"reference":"K1","value":"G6K-2F-Y DC5","metadata":{"fields":{"18f9a820-65e3-4974-b4cb-fbb4228f1913":{"name":"LCSC","value":"C47190"},"34dab0b0-46c1-4a10-9831-235adde9c89b":{"name":"KiCad footprint","value":"jlc:RELAY-SMD_G6K-2F-X-XX"},"fb9e3a5d-9f41-4aee-bec0-845e2079a7c0":{"name":"MPN","value":"G6K-2F-Y DC5"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":633,"library":"kicad-9d9c4df7f7a11b91","definition":"power-5v","definition_revision":1,"reference_number":73,"reference":"#PWR5001","value":"+5V","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":635,"library":"kicad-9d9c4df7f7a11b91","definition":"rotary-d","definition_revision":1,"reference_number":2,"reference":"D2","value":"1N4148W","metadata":{"fields":{"966bc4d9-7695-42d6-aca2-764434de6876":{"name":"MPN","value":"1N4148W"},"9a8ad79d-79e7-4326-b2f2-527d3e91ca74":{"name":"LCSC","value":"C81598"},"f383d8c6-d8a4-48ad-994a-7bded1058ac0":{"name":"KiCad footprint","value":"jlc:SOD-123F_L2.7-W1.6-LS3.8-RD"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":637,"library":"kicad-9d9c4df7f7a11b91","definition":"power-5v","definition_revision":1,"reference_number":74,"reference":"#PWR5002","value":"+5V","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":639,"library":"kicad-9d9c4df7f7a11b91","definition":"rotary-nmos-gsd","definition_revision":1,"reference_number":1,"reference":"Q1","value":"AO3400A","metadata":{"fields":{"1a7be982-8247-495c-a6a3-c88670c423ba":{"name":"LCSC","value":"C20917"},"6d8a06ba-715b-4e3a-870a-4abf431a5dfb":{"name":"KiCad footprint","value":"jlc:SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR"},"b214fafe-1e5e-4c86-b017-098867cb4af3":{"name":"MPN","value":"AO3400A"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":641,"library":"kicad-9d9c4df7f7a11b91","definition":"power-gnd","definition_revision":1,"reference_number":75,"reference":"#PWR5003","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":643,"library":"kicad-9d9c4df7f7a11b91","definition":"rotary-r","definition_revision":1,"reference_number":16,"reference":"R16","value":"1k","metadata":{"fields":{"34a91d1d-572f-4388-b59e-d333367bd325":{"name":"KiCad footprint","value":"jlc:R0402"},"e13624bb-eb05-4945-99da-8123a7471bd6":{"name":"LCSC","value":"C11702"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":645,"library":"kicad-9d9c4df7f7a11b91","definition":"rotary-r","definition_revision":1,"reference_number":17,"reference":"R17","value":"100k","metadata":{"fields":{"0a5e92b1-08ed-414f-9770-08dd9d2a1d73":{"name":"LCSC","value":"C25741"},"e04b732f-6d34-4404-9362-2ce8f7d58603":{"name":"KiCad footprint","value":"jlc:R0402"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":647,"library":"kicad-9d9c4df7f7a11b91","definition":"power-gnd","definition_revision":1,"reference_number":76,"reference":"#PWR5004","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":649,"library":"kicad-9d9c4df7f7a11b91","definition":"rotary-nmos-gsd","definition_revision":1,"reference_number":2,"reference":"Q2","value":"2N7002","metadata":{"fields":{"9d3eb825-a753-4a05-9711-b88a5181a837":{"name":"LCSC","value":"C8545"},"a37d80e9-eafb-47d8-9910-fff1eb70b822":{"name":"KiCad footprint","value":"jlc:SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR"},"d3f08546-da42-49e1-8d98-4a308c91dc95":{"name":"MPN","value":"2N7002"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":651,"library":"kicad-9d9c4df7f7a11b91","definition":"power-gnd","definition_revision":1,"reference_number":77,"reference":"#PWR5005","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":653,"library":"kicad-9d9c4df7f7a11b91","definition":"rotary-r","definition_revision":1,"reference_number":18,"reference":"R18","value":"100k","metadata":{"fields":{"e6d639d6-fb7b-4059-abc6-f2ee8ec55d59":{"name":"LCSC","value":"C25741"},"f74854c3-bf42-42bb-8cfa-88344b2be637":{"name":"KiCad footprint","value":"jlc:R0402"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":655,"library":"kicad-9d9c4df7f7a11b91","definition":"power-3v3","definition_revision":1,"reference_number":78,"reference":"#PWR5006","value":"+3V3","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":657,"library":"kicad-9d9c4df7f7a11b91","definition":"rotary-r","definition_revision":1,"reference_number":19,"reference":"R19","value":"10k","metadata":{"fields":{"392e56d5-89e1-463c-ba0d-21a741134a73":{"name":"KiCad footprint","value":"jlc:R0402"},"d6206364-d543-44bc-8683-f6043c36b834":{"name":"LCSC","value":"C25744"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":659,"library":"kicad-9d9c4df7f7a11b91","definition":"rotary-r","definition_revision":1,"reference_number":20,"reference":"R20","value":"1M","metadata":{"fields":{"651ce99d-5095-4721-993c-84d4614e95ce":{"name":"KiCad footprint","value":"jlc:R0402"},"be8a3eb9-9120-41b7-85ad-187d4cc2b2c6":{"name":"LCSC","value":"C26083"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":661,"library":"kicad-9d9c4df7f7a11b91","definition":"power-gnd","definition_revision":1,"reference_number":79,"reference":"#PWR5007","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":663,"library":"kicad-9d9c4df7f7a11b91","definition":"rotary-r","definition_revision":1,"reference_number":21,"reference":"R21","value":"1k","metadata":{"fields":{"6dbb223e-d993-4103-979d-9075ff4ffa59":{"name":"KiCad footprint","value":"jlc:R0402"},"c8f08f53-69d0-4a3b-9688-2c17ada1ef50":{"name":"LCSC","value":"C11702"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":665,"library":"kicad-9d9c4df7f7a11b91","definition":"rotary-r","definition_revision":1,"reference_number":22,"reference":"R22","value":"10k","metadata":{"fields":{"9c396dfb-cd4f-4822-9b67-537b99964a26":{"name":"KiCad footprint","value":"jlc:R0402"},"af4e9bbc-2938-41be-998b-03988d4699ff":{"name":"LCSC","value":"C25744"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":667,"library":"kicad-9d9c4df7f7a11b91","definition":"power-gnd","definition_revision":1,"reference_number":80,"reference":"#PWR5008","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":669,"library":"kicad-9d9c4df7f7a11b91","definition":"rotary-r","definition_revision":1,"reference_number":23,"reference":"R23","value":"220R","metadata":{"fields":{"3e183c94-52f0-4dbc-b09d-8b2dba1c5a12":{"name":"KiCad footprint","value":"jlc:R0603"},"9024ba55-85bf-43d4-a5fd-2be04e94b8d2":{"name":"LCSC","value":"C22962"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":671,"library":"kicad-9d9c4df7f7a11b91","definition":"rotary-r","definition_revision":1,"reference_number":24,"reference":"R24","value":"220R","metadata":{"fields":{"5d061d52-278b-4d73-875f-be98a9c94afe":{"name":"KiCad footprint","value":"jlc:R0603"},"e56280a7-ff8e-4928-b3ac-3f49c75f83ac":{"name":"LCSC","value":"C22962"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":673,"library":"kicad-9d9c4df7f7a11b91","definition":"rotary-r","definition_revision":1,"reference_number":25,"reference":"R25","value":"0R","metadata":{"fields":{"884658a7-cb11-40a5-95c7-a5b6b51fbe5b":{"name":"KiCad footprint","value":"jlc:R0603"},"dae26a22-0b81-4359-bd5d-df4da3adf53d":{"name":"LCSC","value":"C21189"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":675,"library":"kicad-9d9c4df7f7a11b91","definition":"rotary-r","definition_revision":1,"reference_number":26,"reference":"R26","value":"DNP","metadata":{"fields":{"d87354d9-d163-4dd2-a8a1-e750eb906e89":{"name":"KiCad footprint","value":"jlc:R0603"}},"attributes":{"do_not_populate":true,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":677,"library":"kicad-9d9c4df7f7a11b91","definition":"rotary-conn-1x04","definition_revision":1,"reference_number":4,"reference":"J4","value":"3.5mm JACK","metadata":{"fields":{"031ba5ae-e226-4f18-ab5d-63fbbadedba2":{"name":"LCSC","value":"C144395"},"080f3a10-54dc-4b1b-a92b-5ebe2267cd5c":{"name":"KiCad footprint","value":"jlc:CONN-TH_B4B-XH-A-LF-SN"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":790,"library":"kicad-ba5f20edcba87439","definition":"rotary-conn-1x04","definition_revision":1,"reference_number":5,"reference":"J5","value":"HANDSET","metadata":{"fields":{"639a67ad-a154-4c15-9265-8b16a554d3cb":{"name":"LCSC","value":"C144395"},"d2fb3b35-eda1-4a56-b505-20197ce5be3d":{"name":"KiCad footprint","value":"jlc:CONN-TH_B4B-XH-A-LF-SN"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":792,"library":"kicad-ba5f20edcba87439","definition":"rotary-conn-1x02","definition_revision":1,"reference_number":6,"reference":"J6","value":"HOOK","metadata":{"fields":{"2f792924-4cf9-4227-8bc8-11de0242c89f":{"name":"LCSC","value":"C158012"},"4da4bfea-f564-4bab-85c3-3edb868aac57":{"name":"KiCad footprint","value":"jlc:CONN-TH_B2B-XH-A-LF-SN"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":794,"library":"kicad-ba5f20edcba87439","definition":"power-gnd","definition_revision":1,"reference_number":81,"reference":"#PWR6001","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":796,"library":"kicad-ba5f20edcba87439","definition":"rotary-conn-1x05","definition_revision":1,"reference_number":7,"reference":"J7","value":"DIAL","metadata":{"fields":{"15aa196f-e711-4579-9480-b60cb0e63884":{"name":"LCSC","value":"C157991"},"29472812-2a46-4f53-9848-7a52304da434":{"name":"KiCad footprint","value":"jlc:CONN-TH_B5B-XH-A-LF-SN"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":798,"library":"kicad-ba5f20edcba87439","definition":"power-gnd","definition_revision":1,"reference_number":82,"reference":"#PWR6002","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":800,"library":"kicad-ba5f20edcba87439","definition":"rotary-r","definition_revision":1,"reference_number":27,"reference":"R27","value":"10k","metadata":{"fields":{"28dd5a40-4c53-45b9-b964-11fd03a8e73d":{"name":"LCSC","value":"C25744"},"51fb9c5c-0099-440d-81d4-57013960b8e5":{"name":"KiCad footprint","value":"jlc:R0402"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":802,"library":"kicad-ba5f20edcba87439","definition":"power-3v3","definition_revision":1,"reference_number":83,"reference":"#PWR6003","value":"+3V3","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":804,"library":"kicad-ba5f20edcba87439","definition":"rotary-r","definition_revision":1,"reference_number":28,"reference":"R28","value":"1k","metadata":{"fields":{"32541b91-6221-4901-b88a-c92846c3959a":{"name":"KiCad footprint","value":"jlc:R0402"},"fb14861e-e503-41f3-9dbc-6699c2e2dbe4":{"name":"LCSC","value":"C11702"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":806,"library":"kicad-ba5f20edcba87439","definition":"rotary-c","definition_revision":1,"reference_number":25,"reference":"C25","value":"100n","metadata":{"fields":{"1f95fe57-034f-4ce8-8458-5de1f8a8a19c":{"name":"LCSC","value":"C1525"},"ddc4f206-121a-4b5e-a06a-c3c2e3a49df5":{"name":"KiCad footprint","value":"jlc:C0402"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":808,"library":"kicad-ba5f20edcba87439","definition":"power-gnd","definition_revision":1,"reference_number":84,"reference":"#PWR6004","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":810,"library":"kicad-ba5f20edcba87439","definition":"rotary-r","definition_revision":1,"reference_number":29,"reference":"R29","value":"10k","metadata":{"fields":{"2740e878-1e5b-4e46-876a-bc9640f12647":{"name":"LCSC","value":"C25744"},"706a5d88-dd90-4966-87ef-0c79fededa7a":{"name":"KiCad footprint","value":"jlc:R0402"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":812,"library":"kicad-ba5f20edcba87439","definition":"power-3v3","definition_revision":1,"reference_number":85,"reference":"#PWR6005","value":"+3V3","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":814,"library":"kicad-ba5f20edcba87439","definition":"rotary-r","definition_revision":1,"reference_number":30,"reference":"R30","value":"1k","metadata":{"fields":{"7f0b55f1-9477-4a79-8cdc-4be4fc5803be":{"name":"LCSC","value":"C11702"},"a89e6a94-db2d-40c2-ab53-11c1d7470ba8":{"name":"KiCad footprint","value":"jlc:R0402"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":816,"library":"kicad-ba5f20edcba87439","definition":"rotary-c","definition_revision":1,"reference_number":26,"reference":"C26","value":"10n","metadata":{"fields":{"1f6c5cbb-278b-4b3d-8458-bcd30d0b583a":{"name":"LCSC","value":"C15195"},"3abc679f-50ea-43b0-acc0-e40b6337a09d":{"name":"KiCad footprint","value":"jlc:C0402"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":818,"library":"kicad-ba5f20edcba87439","definition":"power-gnd","definition_revision":1,"reference_number":86,"reference":"#PWR6006","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":820,"library":"kicad-ba5f20edcba87439","definition":"rotary-r","definition_revision":1,"reference_number":31,"reference":"R31","value":"10k","metadata":{"fields":{"68a39a2e-a693-4d1b-936c-1d707bd53713":{"name":"KiCad footprint","value":"jlc:R0402"},"d2799046-5886-4605-91b1-94e683f40b6b":{"name":"LCSC","value":"C25744"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":822,"library":"kicad-ba5f20edcba87439","definition":"power-3v3","definition_revision":1,"reference_number":87,"reference":"#PWR6007","value":"+3V3","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":824,"library":"kicad-ba5f20edcba87439","definition":"rotary-r","definition_revision":1,"reference_number":32,"reference":"R32","value":"1k","metadata":{"fields":{"3679673f-37e6-42b3-b01c-d2591a93869f":{"name":"KiCad footprint","value":"jlc:R0402"},"bdf59f63-0039-4b32-a340-b59e3c4a4a17":{"name":"LCSC","value":"C11702"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":826,"library":"kicad-ba5f20edcba87439","definition":"rotary-c","definition_revision":1,"reference_number":27,"reference":"C27","value":"10n","metadata":{"fields":{"0f2a4ea0-0f90-41e0-9c8e-c6b2df57d006":{"name":"KiCad footprint","value":"jlc:C0402"},"8170ea7e-b6de-470a-9a72-2f19937f0041":{"name":"LCSC","value":"C15195"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":828,"library":"kicad-ba5f20edcba87439","definition":"power-gnd","definition_revision":1,"reference_number":88,"reference":"#PWR6008","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":830,"library":"kicad-ba5f20edcba87439","definition":"rotary-r","definition_revision":1,"reference_number":33,"reference":"R33","value":"10k","metadata":{"fields":{"1dd6a365-5839-44f6-841a-f1ec39105937":{"name":"KiCad footprint","value":"jlc:R0402"},"6ef6898b-f659-4d14-abb5-0791f4b2f187":{"name":"LCSC","value":"C25744"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":832,"library":"kicad-ba5f20edcba87439","definition":"power-3v3","definition_revision":1,"reference_number":89,"reference":"#PWR6009","value":"+3V3","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":834,"library":"kicad-ba5f20edcba87439","definition":"rotary-r","definition_revision":1,"reference_number":34,"reference":"R34","value":"1k","metadata":{"fields":{"1045ed8c-de9f-4c70-8163-007428f70659":{"name":"LCSC","value":"C11702"},"e728e8e4-6bc3-4c6c-952c-d6c47857dab2":{"name":"KiCad footprint","value":"jlc:R0402"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":836,"library":"kicad-ba5f20edcba87439","definition":"rotary-c","definition_revision":1,"reference_number":28,"reference":"C28","value":"10n","metadata":{"fields":{"27887460-df50-4371-b7c8-211d32c11c3a":{"name":"KiCad footprint","value":"jlc:C0402"},"da22bfec-10ff-48dd-8d12-d1abe5f4e501":{"name":"LCSC","value":"C15195"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":838,"library":"kicad-ba5f20edcba87439","definition":"power-gnd","definition_revision":1,"reference_number":90,"reference":"#PWR6010","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":840,"library":"kicad-ba5f20edcba87439","definition":"rotary-r","definition_revision":1,"reference_number":35,"reference":"R35","value":"10k","metadata":{"fields":{"658f8224-dfc9-45b5-96b3-0d38486b2d3e":{"name":"KiCad footprint","value":"jlc:R0402"},"e6ffc173-9433-469c-b5c8-d56b273b31ca":{"name":"LCSC","value":"C25744"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":842,"library":"kicad-ba5f20edcba87439","definition":"power-3v3","definition_revision":1,"reference_number":91,"reference":"#PWR6011","value":"+3V3","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":844,"library":"kicad-ba5f20edcba87439","definition":"rotary-r","definition_revision":1,"reference_number":36,"reference":"R36","value":"1k","metadata":{"fields":{"686a3262-c63c-46ae-94ce-32be5ea795b6":{"name":"LCSC","value":"C11702"},"a740198a-7b1f-4517-9820-5b6118b717b9":{"name":"KiCad footprint","value":"jlc:R0402"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":846,"library":"kicad-ba5f20edcba87439","definition":"rotary-c","definition_revision":1,"reference_number":29,"reference":"C29","value":"100n","metadata":{"fields":{"7dea071c-1b38-4d25-b5d3-552788867fd6":{"name":"KiCad footprint","value":"jlc:C0402"},"b9bb435b-4d95-4dcb-9db4-b62db90ab633":{"name":"LCSC","value":"C1525"}},"attributes":{"do_not_populate":false,"exclude_from_bom":false,"exclude_from_board":false,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+
+    ,
+    {"id":848,"library":"kicad-ba5f20edcba87439","definition":"power-gnd","definition_revision":1,"reference_number":92,"reference":"#PWR6012","value":"GND","metadata":{"fields":{},"attributes":{"do_not_populate":false,"exclude_from_bom":true,"exclude_from_board":true,"exclude_from_simulation":false,"exclude_from_position_files":false}}}
+  ]
+}

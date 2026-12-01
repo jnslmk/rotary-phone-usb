@@ -1,0 +1,311 @@
+{
+  "format": "pcbcraft-board/59",
+  "setup": {
+    "layers": [
+    {"id":"00d2d815-f553-4da4-ae5b-e3a44d26ee96","name":"Back courtyard","purpose":"courtyard","side":"back"}
+
+    ,
+    {"id":"05bf35ee-427c-46bc-aebf-6245325a7ea3","name":"Front silkscreen","purpose":"silkscreen","side":"front"}
+
+    ,
+    {"id":"07316742-c813-47c5-8a3b-19afb6301084","name":"Back paste","purpose":"paste","side":"back"}
+
+    ,
+    {"id":"1c9b109c-361c-4315-937d-06e9e42ccc06","name":"Front mask","purpose":"mask","side":"front"}
+
+    ,
+    {"id":"261e2ffc-b275-4852-bcad-42ca6c998f7a","name":"Front fabrication","purpose":"fabrication","side":"front"}
+
+    ,
+    {"id":"2cccab60-a398-4a97-8f04-8802133ce4c7","name":"Back fabrication","purpose":"fabrication","side":"back"}
+
+    ,
+    {"id":"599bc26b-fda0-42e2-91a6-39005b7f6994","name":"Back mask","purpose":"mask","side":"back"}
+
+    ,
+    {"id":"5f086f8b-810c-4e52-b0e8-8445ec4f807c","name":"Board Outline","purpose":"outline"}
+
+    ,
+    {"id":"5f3abb19-bb76-47e7-86dd-e8049d451650","name":"Back silkscreen","purpose":"silkscreen","side":"back"}
+
+    ,
+    {"id":"795081d7-a0ee-4759-b77c-48f76c3b0e70","name":"Top","purpose":"copper","side":"front"}
+
+    ,
+    {"id":"846648ad-9113-4512-bccd-b60f44cef2ee","name":"Front paste","purpose":"paste","side":"front"}
+
+    ,
+    {"id":"abe57bcc-8ef6-427e-a48d-4664b3cfe545","name":"Front courtyard","purpose":"courtyard","side":"front"}
+
+    ,
+    {"id":"efeccf71-62b3-4cf7-a652-75e8d8390b8c","name":"Bottom","purpose":"copper","side":"back"}
+    ],
+    "stackup": {
+      "id": "a29a2ef7-3020-49f7-bdbb-787c308149a5",
+      "strata": [
+    {"kind":"copper","layer":"795081d7-a0ee-4759-b77c-48f76c3b0e70"}
+
+    ,
+    {"kind":"dielectric","id":"ee9c2baa-76b6-4fb9-96bd-269f68d8c7a5"}
+
+    ,
+    {"kind":"copper","layer":"efeccf71-62b3-4cf7-a652-75e8d8390b8c"}
+      ]
+    }
+  },
+  "footprints": [
+    {"id":949,"component":7,"definition":"placement-949","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"A1B12":"A1B12","A4B9":"A4B9","A5":"A5","A6":"A6","A7":"A7","A8":"A8","B1A12":"B1A12","B4A9":"B4A9","B5":"B5","B6":"B6","B7":"B7","B8":"B8","S1":["S1","IMP1","IMP2","IMP3"]},"x_nm":17000000,"y_nm":17000000}
+
+    ,
+    {"id":950,"component":13,"definition":"placement-950","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":27500000,"y_nm":13500000}
+
+    ,
+    {"id":951,"component":17,"definition":"placement-951","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":34500000,"y_nm":13500000}
+
+    ,
+    {"id":952,"component":21,"definition":"placement-952","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":41500000,"y_nm":13500000}
+
+    ,
+    {"id":953,"component":25,"definition":"placement-953","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":48500000,"y_nm":13500000}
+
+    ,
+    {"id":954,"component":29,"definition":"placement-954","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2","3":"3","4":"4","5":"5","6":"6"},"x_nm":55500000,"y_nm":13500000}
+
+    ,
+    {"id":955,"component":33,"definition":"placement-955","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":62500000,"y_nm":13500000}
+
+    ,
+    {"id":956,"component":37,"definition":"placement-956","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":69500000,"y_nm":13500000}
+
+    ,
+    {"id":957,"component":43,"definition":"placement-957","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":76500000,"y_nm":13500000}
+
+    ,
+    {"id":958,"component":49,"definition":"placement-958","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2","3":"3","4":"4","5":"5"},"x_nm":83500000,"y_nm":13500000}
+
+    ,
+    {"id":959,"component":59,"definition":"placement-959","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":90500000,"y_nm":13500000}
+
+    ,
+    {"id":960,"component":65,"definition":"placement-960","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":97500000,"y_nm":13500000}
+
+    ,
+    {"id":961,"component":71,"definition":"placement-961","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":104500000,"y_nm":13500000}
+
+    ,
+    {"id":962,"component":77,"definition":"placement-962","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":111500000,"y_nm":13500000}
+
+    ,
+    {"id":963,"component":83,"definition":"placement-963","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":118500000,"y_nm":13500000}
+
+    ,
+    {"id":964,"component":89,"definition":"placement-964","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":125500000,"y_nm":13500000}
+
+    ,
+    {"id":965,"component":181,"definition":"placement-965","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","10":"10","11":"11","12":"12","13":"13","14":"14","15":"15","16":"16","17":"17","18":"18","19":"19","2":"2","20":"20","21":"21","22":"22","23":"23","24":"24","25":"25","26":"26","27":"27","28":"28","29":"29","3":"3","30":"30","31":"31","32":"32","33":"33","34":"34","35":"35","36":"36","37":"37","38":"38","39":"39","4":"4","40":"40","41":["41","IMP1","IMP2","IMP3","IMP4","IMP5","IMP6","IMP7","IMP8"],"5":"5","6":"6","7":"7","8":"8","9":"9"},"x_nm":144000000,"y_nm":25000000}
+
+    ,
+    {"id":966,"component":191,"definition":"placement-966","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":162500000,"y_nm":13500000}
+
+    ,
+    {"id":967,"component":197,"definition":"placement-967","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":169500000,"y_nm":13500000}
+
+    ,
+    {"id":968,"component":203,"definition":"placement-968","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":176500000,"y_nm":13500000}
+
+    ,
+    {"id":969,"component":207,"definition":"placement-969","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":183500000,"y_nm":13500000}
+
+    ,
+    {"id":970,"component":211,"definition":"placement-970","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":["1","IMP1"],"2":["2","IMP2"]},"x_nm":190500000,"y_nm":13500000}
+
+    ,
+    {"id":971,"component":215,"definition":"placement-971","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":13500000,"y_nm":43500000}
+
+    ,
+    {"id":972,"component":219,"definition":"placement-972","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":["1","IMP1"],"2":["2","IMP2"]},"x_nm":20500000,"y_nm":43500000}
+
+    ,
+    {"id":973,"component":223,"definition":"placement-973","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":27500000,"y_nm":43500000}
+
+    ,
+    {"id":974,"component":225,"definition":"placement-974","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":34500000,"y_nm":43500000}
+
+    ,
+    {"id":975,"component":229,"definition":"placement-975","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2","3":"3"},"x_nm":41500000,"y_nm":43500000}
+
+    ,
+    {"id":976,"component":233,"definition":"placement-976","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","10":"10","2":"2","3":"3","4":"4","5":"5","6":"6","7":"7","8":"8","9":"9"},"x_nm":52000000,"y_nm":47000000}
+
+    ,
+    {"id":977,"component":389,"definition":"placement-977","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","10":"10","11":"11","12":"12","13":"13","14":"14","15":"15","16":"16","17":"17","18":"18","19":"19","2":"2","20":"20","21":"21","3":"3","4":"4","5":"5","6":"6","7":"7","8":"8","9":"9"},"x_nm":62500000,"y_nm":43500000}
+
+    ,
+    {"id":978,"component":405,"definition":"placement-978","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":69500000,"y_nm":43500000}
+
+    ,
+    {"id":979,"component":411,"definition":"placement-979","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":76500000,"y_nm":43500000}
+
+    ,
+    {"id":980,"component":417,"definition":"placement-980","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":83500000,"y_nm":43500000}
+
+    ,
+    {"id":981,"component":423,"definition":"placement-981","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":90500000,"y_nm":43500000}
+
+    ,
+    {"id":982,"component":429,"definition":"placement-982","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":97500000,"y_nm":43500000}
+
+    ,
+    {"id":983,"component":435,"definition":"placement-983","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":104500000,"y_nm":43500000}
+
+    ,
+    {"id":984,"component":439,"definition":"placement-984","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":111500000,"y_nm":43500000}
+
+    ,
+    {"id":985,"component":443,"definition":"placement-985","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":118500000,"y_nm":43500000}
+
+    ,
+    {"id":986,"component":447,"definition":"placement-986","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":125500000,"y_nm":43500000}
+
+    ,
+    {"id":987,"component":451,"definition":"placement-987","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":132500000,"y_nm":43500000}
+
+    ,
+    {"id":988,"component":455,"definition":"placement-988","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":139500000,"y_nm":43500000}
+
+    ,
+    {"id":989,"component":459,"definition":"placement-989","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":146500000,"y_nm":43500000}
+
+    ,
+    {"id":990,"component":463,"definition":"placement-990","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":153500000,"y_nm":43500000}
+
+    ,
+    {"id":991,"component":465,"definition":"placement-991","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":160500000,"y_nm":43500000}
+
+    ,
+    {"id":992,"component":467,"definition":"placement-992","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":167500000,"y_nm":43500000}
+
+    ,
+    {"id":993,"component":471,"definition":"placement-993","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":174500000,"y_nm":43500000}
+
+    ,
+    {"id":994,"component":473,"definition":"placement-994","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":181500000,"y_nm":43500000}
+
+    ,
+    {"id":995,"component":475,"definition":"placement-995","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":188500000,"y_nm":43500000}
+
+    ,
+    {"id":996,"component":479,"definition":"placement-996","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":195500000,"y_nm":43500000}
+
+    ,
+    {"id":997,"component":481,"definition":"placement-997","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":13500000,"y_nm":57500000}
+
+    ,
+    {"id":998,"component":483,"definition":"placement-998","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":20500000,"y_nm":57500000}
+
+    ,
+    {"id":999,"component":485,"definition":"placement-999","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":27500000,"y_nm":57500000}
+
+    ,
+    {"id":1000,"component":631,"definition":"placement-1000","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2","3":"3","4":"4","5":"5","6":"6","7":"7","8":"8"},"x_nm":38000000,"y_nm":61000000}
+
+    ,
+    {"id":1001,"component":635,"definition":"placement-1001","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":48500000,"y_nm":57500000}
+
+    ,
+    {"id":1002,"component":639,"definition":"placement-1002","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2","3":"3"},"x_nm":55500000,"y_nm":57500000}
+
+    ,
+    {"id":1003,"component":643,"definition":"placement-1003","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":62500000,"y_nm":57500000}
+
+    ,
+    {"id":1004,"component":645,"definition":"placement-1004","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":69500000,"y_nm":57500000}
+
+    ,
+    {"id":1005,"component":649,"definition":"placement-1005","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2","3":"3"},"x_nm":76500000,"y_nm":57500000}
+
+    ,
+    {"id":1006,"component":653,"definition":"placement-1006","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":83500000,"y_nm":57500000}
+
+    ,
+    {"id":1007,"component":657,"definition":"placement-1007","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":90500000,"y_nm":57500000}
+
+    ,
+    {"id":1008,"component":659,"definition":"placement-1008","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":97500000,"y_nm":57500000}
+
+    ,
+    {"id":1009,"component":663,"definition":"placement-1009","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":104500000,"y_nm":57500000}
+
+    ,
+    {"id":1010,"component":665,"definition":"placement-1010","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":111500000,"y_nm":57500000}
+
+    ,
+    {"id":1011,"component":669,"definition":"placement-1011","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":118500000,"y_nm":57500000}
+
+    ,
+    {"id":1012,"component":671,"definition":"placement-1012","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":125500000,"y_nm":57500000}
+
+    ,
+    {"id":1013,"component":673,"definition":"placement-1013","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":132500000,"y_nm":57500000}
+
+    ,
+    {"id":1014,"component":675,"definition":"placement-1014","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":139500000,"y_nm":57500000}
+
+    ,
+    {"id":1015,"component":677,"definition":"placement-1015","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2","3":"3","4":"4"},"x_nm":146500000,"y_nm":57500000}
+
+    ,
+    {"id":1016,"component":790,"definition":"placement-1016","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2","3":"3","4":"4"},"x_nm":153500000,"y_nm":57500000}
+
+    ,
+    {"id":1017,"component":792,"definition":"placement-1017","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":160500000,"y_nm":57500000}
+
+    ,
+    {"id":1018,"component":796,"definition":"placement-1018","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2","3":"3","4":"4","5":"5"},"x_nm":171000000,"y_nm":61000000}
+
+    ,
+    {"id":1019,"component":800,"definition":"placement-1019","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":181500000,"y_nm":57500000}
+
+    ,
+    {"id":1020,"component":804,"definition":"placement-1020","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":188500000,"y_nm":57500000}
+
+    ,
+    {"id":1021,"component":806,"definition":"placement-1021","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":195500000,"y_nm":57500000}
+
+    ,
+    {"id":1022,"component":810,"definition":"placement-1022","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":13500000,"y_nm":71500000}
+
+    ,
+    {"id":1023,"component":814,"definition":"placement-1023","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":20500000,"y_nm":71500000}
+
+    ,
+    {"id":1024,"component":816,"definition":"placement-1024","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":27500000,"y_nm":71500000}
+
+    ,
+    {"id":1025,"component":820,"definition":"placement-1025","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":34500000,"y_nm":71500000}
+
+    ,
+    {"id":1026,"component":824,"definition":"placement-1026","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":41500000,"y_nm":71500000}
+
+    ,
+    {"id":1027,"component":826,"definition":"placement-1027","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":48500000,"y_nm":71500000}
+
+    ,
+    {"id":1028,"component":830,"definition":"placement-1028","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":55500000,"y_nm":71500000}
+
+    ,
+    {"id":1029,"component":834,"definition":"placement-1029","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":62500000,"y_nm":71500000}
+
+    ,
+    {"id":1030,"component":836,"definition":"placement-1030","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":69500000,"y_nm":71500000}
+
+    ,
+    {"id":1031,"component":840,"definition":"placement-1031","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":76500000,"y_nm":71500000}
+
+    ,
+    {"id":1032,"component":844,"definition":"placement-1032","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":83500000,"y_nm":71500000}
+
+    ,
+    {"id":1033,"component":846,"definition":"placement-1033","definition_revision":1,"library":"kicad-de78c8de814348e58eef6798ec8861db","mapping":{"1":"1","2":"2"},"x_nm":90500000,"y_nm":71500000}
+  ]
+}

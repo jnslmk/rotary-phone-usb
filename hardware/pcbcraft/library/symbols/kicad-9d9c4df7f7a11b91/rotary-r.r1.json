@@ -1,0 +1,21 @@
+{"library":"kicad-9d9c4df7f7a11b91","format":"pcbcraft-symbol/4","id":"rotary-r","revision":1,"name":"rotary:R","reference_prefix":"R","default_value":"R","provenance":{"library_name":"Imported from KiCad","license":"NOASSERTION"}
+,
+  "terminals":[
+    {"id":"1","electrical_type":"passive"}
+    ,
+    {"id":"2","electrical_type":"passive"}
+  ]
+  ,
+  "units":[
+    {"id":"main"
+    ,
+      "drawing":[
+        {"type":"graphic","graphic":{"geometry":{"type":"rectangle","min":{"x_nm":-1270000,"y_nm":-3810000},"max":{"x_nm":1270000,"y_nm":3810000}},"stroke_nm":254000,"fill":"background"}}
+      ]
+      ,
+      "pins":[
+        {"terminal":"1","at_nm":[0,-3810000],"appearance":{"orientation":"down","length_nm":1270000,"style":"line","show_name":false,"show_number":true,"name_height_nm":1270000,"number_height_nm":1270000,"name_offset_nm":508000}}
+        ,
+        {"terminal":"2","at_nm":[0,3810000],"appearance":{"orientation":"up","length_nm":1270000,"style":"line","show_name":false,"show_number":true,"name_height_nm":1270000,"number_height_nm":1270000,"name_offset_nm":508000}}
+      ]}
+  ]}

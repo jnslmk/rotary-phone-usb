@@ -1,0 +1,33 @@
+{"library":"kicad-1b8ff2050041c65a","format":"pcbcraft-symbol/4","id":"rotary-ap2112k-3-3","revision":1,"name":"rotary:AP2112K-3.3","reference_prefix":"U","default_value":"AP2112K-3.3","provenance":{"library_name":"Imported from KiCad","license":"NOASSERTION"}
+,
+  "terminals":[
+    {"id":"1","name":"VIN","electrical_type":"power_in"}
+    ,
+    {"id":"3","name":"EN","electrical_type":"input"}
+    ,
+    {"id":"2","name":"GND","electrical_type":"power_in"}
+    ,
+    {"id":"5","name":"VOUT","electrical_type":"power_out"}
+    ,
+    {"id":"4","name":"NC","electrical_type":"no_connect"}
+  ]
+  ,
+  "units":[
+    {"id":"main"
+    ,
+      "drawing":[
+        {"type":"graphic","graphic":{"geometry":{"type":"rectangle","min":{"x_nm":-6350000,"y_nm":-5080000},"max":{"x_nm":6350000,"y_nm":5080000}},"stroke_nm":254000,"fill":"background"}}
+      ]
+      ,
+      "pins":[
+        {"terminal":"1","at_nm":[-8890000,-2540000],"appearance":{"orientation":"right","length_nm":2540000,"style":"line","show_name":true,"show_number":true,"name_height_nm":1270000,"number_height_nm":1270000,"name_offset_nm":508000}}
+        ,
+        {"terminal":"3","at_nm":[-8890000,0],"appearance":{"orientation":"right","length_nm":2540000,"style":"line","show_name":true,"show_number":true,"name_height_nm":1270000,"number_height_nm":1270000,"name_offset_nm":508000}}
+        ,
+        {"terminal":"2","at_nm":[-8890000,2540000],"appearance":{"orientation":"right","length_nm":2540000,"style":"line","show_name":true,"show_number":true,"name_height_nm":1270000,"number_height_nm":1270000,"name_offset_nm":508000}}
+        ,
+        {"terminal":"5","at_nm":[8890000,-2540000],"appearance":{"orientation":"left","length_nm":2540000,"style":"line","show_name":true,"show_number":true,"name_height_nm":1270000,"number_height_nm":1270000,"name_offset_nm":508000}}
+        ,
+        {"terminal":"4","at_nm":[8890000,0],"appearance":{"orientation":"left","length_nm":2540000,"style":"line","show_name":true,"show_number":true,"name_height_nm":1270000,"number_height_nm":1270000,"name_offset_nm":508000}}
+      ]}
+  ]}
