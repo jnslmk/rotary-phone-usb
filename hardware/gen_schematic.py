@@ -45,6 +45,7 @@ SYMBOLS = {
     "D": two("D", "D", "K", "A"),
     "LED": two("LED", "D", "A", "K"),  # KT-0805G: pad 1 anode, pad 2 cathode
     "SW": two("SW_Push", "SW"),
+    "TP": box("TestPoint", "TP", [("1", "1", P)], [], width=5.08),
     "NMOS": box("NMOS_GSD", "Q", [("1", "G", I), ("2", "S", P)], [("3", "D", P)], width=7.62),
     "CONN2": box("Conn_1x02", "J", [(str(i), f"P{i}", P) for i in range(1, 3)], [], width=5.08),
     "CONN3": box("Conn_1x03", "J", [(str(i), f"P{i}", P) for i in range(1, 4)], [], width=5.08),
@@ -117,10 +118,10 @@ SHEETS = [
     ("mcu", "ESP32-S3", [
         ("WROOM", "ESP32-S3-WROOM-1-N16R8", "RF_Module:ESP32-S3-WROOM-1", "ESP32-S3-WROOM-1-N16R8",
          {"2": "+3V3", "3": "EN", "27": "BOOT", "39": "JACK_DET", "38": "RELAY_EN", "15": None,
-          "4": "I2S_MCLK", "5": "I2S_BCLK", "6": "I2S_LRCK", "7": "I2S_DOUT", "12": "I2C_SDA",
+          "4": "I2S_MCLK_ESP", "5": "I2S_BCLK", "6": "I2S_LRCK", "7": "I2S_DOUT", "12": "I2C_SDA",
           "17": "I2C_SCL", "18": "HOOK", "19": "DIAL_NSI", "20": "DIAL_NSA", "21": "DIAL_NSR",
           "22": "AUX_KEY", "8": "I2S_DIN", "9": None, "10": None, "11": None,
-          "13": "USB_DN", "14": "USB_DP", "23": "LED_STATUS", "28": None, "29": None, "30": None,
+          "13": "USB_DN_ESP", "14": "USB_DP_ESP", "23": "LED_STATUS", "28": None, "29": None, "30": None,
           "31": "EXP_IO38", "32": "EXP_IO39", "33": "EXP_IO40", "34": "EXP_IO41", "35": "EXP_IO42",
           "37": "UART_TX", "36": "UART_RX", "26": None, "16": None, "24": None, "25": None,
           "1": "GND", "40": "GND", "41": "GND"}),
@@ -213,6 +214,20 @@ SHEETS = [
             ("C", cap, "C_0402", "", {"1": sig, "2": "GND"}),
         ]
     ]),
+    ("iface", "ESP32 interface: series resistors & test points", [
+        # USB D-/D+ and codec MCLK: 22R in series, close to the module pins (damping / EMI).
+        ("R", "22R", "R_0402", "", {"1": "USB_DN", "2": "USB_DN_ESP"}),
+        ("R", "22R", "R_0402", "", {"1": "USB_DP", "2": "USB_DP_ESP"}),
+        ("R", "22R", "R_0402", "", {"1": "I2S_MCLK", "2": "I2S_MCLK_ESP"}),
+        # Test points (bare pads, not assembled by JLCPCB).
+        ("TP", "5V", "TestPoint:TestPoint_Pad_D1.0mm", "", {"1": "+5V"}),
+        ("TP", "3V3", "TestPoint:TestPoint_Pad_D1.0mm", "", {"1": "+3V3"}),
+        ("TP", "3V3A", "TestPoint:TestPoint_Pad_D1.0mm", "", {"1": "+3V3A"}),
+        ("TP", "GND", "TestPoint:TestPoint_Pad_D1.0mm", "", {"1": "GND"}),
+        ("TP", "GND", "TestPoint:TestPoint_Pad_D1.0mm", "", {"1": "GND"}),
+        ("TP", "EN", "TestPoint:TestPoint_Pad_D1.0mm", "", {"1": "EN"}),
+        ("TP", "BOOT", "TestPoint:TestPoint_Pad_D1.0mm", "", {"1": "BOOT"}),
+    ]),
 ]
 
 
@@ -222,7 +237,7 @@ SHEETS = [
 PASSIVES = {
     ("R", "5.1k", "R_0402"): "C25905", ("R", "1M", "R_0402"): "C26083", ("R", "10k", "R_0402"): "C25744",
     ("R", "1k", "R_0402"): "C11702", ("R", "2.2k", "R_0402"): "C25879", ("R", "100k", "R_0402"): "C25741",
-    ("R", "0R", "R_0402"): "C17168", ("R", "33R", "R_0603"): "C23140", ("R", "220R", "R_0603"): "C22962",
+    ("R", "0R", "R_0402"): "C17168", ("R", "22R", "R_0402"): "C25092", ("R", "33R", "R_0603"): "C23140", ("R", "220R", "R_0603"): "C22962",
     ("R", "0R", "R_0603"): "C21189", ("R", "150R 1/4W", "R_1206"): "C17917",
     ("C", "100n", "C_0402"): "C1525", ("C", "1u", "C_0402"): "C52923", ("C", "10n", "C_0402"): "C15195",
     ("C", "100p", "C_0402"): "C1546", ("C", "4.7n", "C_0402"): "C1538", ("C", "10u", "C_0805"): "C15850",
@@ -235,6 +250,7 @@ SINGLES = {
     "USBC": ("C165948", "USB-C_SMD-TYPE-C-31-M-12_1"),
     "USBLC6": ("C7519", "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BL"),
     "F": ("C70078", "F1206"),
+    "TP": ("", "TestPoint_Pad_D1.0mm"),  # no LCSC part: left out of the JLCPCB BOM
     "AP2112K": ("C51118", "SOT-25-5_L2.9-W1.6-P0.95-LS2.8-BL"),
     "FB": ("C1002", "L0603"),
     "WROOM": ("C2913202", "WIRELM-SMD_ESP32-S3-WROOM-1"),
@@ -251,7 +267,7 @@ SINGLES = {
     "CONN4": ("C144395", "CONN-TH_B4B-XH-A-LF-SN"),
     "CONN5": ("C157991", "CONN-TH_B5B-XH-A-LF-SN"),
 }
-BASIC = {"C25905", "C26083", "C25744", "C11702", "C25879", "C25741", "C17168", "C23140", "C22962",
+BASIC = {"C25905", "C26083", "C25744", "C11702", "C25879", "C25741", "C17168", "C25092", "C23140", "C22962",
          "C21189", "C1525", "C52923", "C15195", "C1546", "C1538", "C15850", "C45783", "C19702",
          "C1002", "C318884", "C2297", "C81598", "C20917", "C8545"}
 

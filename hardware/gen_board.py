@@ -25,8 +25,14 @@ PAD_RENAME = {
 # Board: 90 x 65 mm, origin top left, Y down. All parts on the top side.
 BOARD_W, BOARD_H = 90.0, 65.0
 # ESP32 antenna area: no copper on either layer (module antenna sits at the top edge).
-ANTENNA_KEEPOUT = (63.0, 0.0, 85.0, 7.6)
+# The module sits flush with the top edge; its antenna is the top 6.5 mm of the 18 mm body (x 64.5-83.5),
+# plus 1 mm margin each side (and 0.5 mm below, where pads 1 and 40 start at y = 7.05).
+ANTENNA_KEEPOUT = (63.5, 0.0, 84.5, 7.0)
 MOUNTING_HOLES = [(4.0, 4.0), (4.0, 61.0), (86.0, 61.0), (58.0, 4.0)]
+# Assembly fiducials: 1.0 mm copper dot, 2.0 mm mask opening, no net, three non-collinear spots.
+# The 2 mm mask openings must stay clear of copper; Freerouting does not see fiducials, so these spots
+# were picked from the finished routes.
+FIDUCIALS = [(12.0, 6.5), (86.5, 4.0), (6.0, 37.5)]
 RC_X = {"HOOK": 50.0, "NSI": 53.5, "NSA": 57.0, "NSR": 60.5, "AUX": 64.0}
 
 # ref -> (x mm, y mm, rotation degrees counterclockwise on screen)
@@ -39,8 +45,10 @@ PLACEMENT = {
     "C6": (20.0, 7.4, 90), "C4": (23.5, 8.5, 270), "C5": (25.8, 8.5, 270),
     "FB1": (35.5, 17.2, 0), "C7": (40.8, 17.2, 0), "C8": (44.2, 17.2, 0),
     # ESP32-S3 module and its support parts
-    "U3": (74.0, 17.5, 0), "C9": (61.0, 10.6, 90), "C10": (62.8, 10.2, 90),
-    "R4": (62.6, 13.4, 90), "C11": (61.2, 13.8, 90),
+    "U3": (74.0, 16.39, 0), "C9": (60.9, 8.77, 180), "C10": (63.6, 8.49, 90),
+    "R4": (62.4, 10.24, 0), "C11": (60.2, 10.24, 180),
+    # 22R series resistors next to the module pins: USB D-/D+ (pins 13/14) and MCLK (pin 4)
+    "R37": (62.4, 22.74, 0), "R38": (62.4, 24.01, 0), "R39": (62.4, 11.31, 0),
     "SW1": (66.0, 33.0, 0), "SW2": (78.0, 33.0, 0), "R5": (78.0, 29.2, 0),
     "R6": (72.0, 28.6, 0), "D1": (72.0, 30.6, 0),
     "J2": (72.0, 60.0, 0), "J3": (86.5, 40.0, 90),
@@ -64,6 +72,16 @@ PLACEMENT = {
     # Connectors along the bottom edge (J5 turned so the mic pins face the codec, the earpiece pins face K1)
     "J4": (14.5, 60.0, 0), "J5": (30.0, 60.0, 180), "J6": (42.0, 60.0, 0), "J7": (56.0, 60.0, 0),
 }
+# Test points (TPn: +5V, +3V3, +3V3A, GND, GND, EN, BOOT)
+PLACEMENT.update({
+    "TP1": (12.5, 4.0, 0),    # +5V, beside the polyfuse
+    "TP2": (30.0, 12.5, 0),   # +3V3, by the LDO bulk caps
+    "TP3": (38.0, 13.0, 0),   # +3V3A, by the codec supply filter
+    "TP4": (34.0, 9.5, 0),    # GND, with the supply test points
+    "TP5": (10.0, 33.0, 0),   # GND, by the USB-C connector
+    "TP6": (56.0, 11.0, 0),   # EN, by the module reset circuit
+    "TP7": (78.0, 38.0, 0),   # BOOT, below the boot button
+})
 # Phone inputs: one column per signal (10k pull-up, 1k series, capacitor).
 for _sig, (_pu, _ser, _cap) in zip(RC_X, [("R27", "R28", "C25"), ("R29", "R30", "C26"), ("R31", "R32", "C27"),
                                           ("R33", "R34", "C28"), ("R35", "R36", "C29")]):
@@ -175,6 +193,12 @@ def build():
                 f'    (uuid {gs.q(gs.uid("mh", i))}) (at {hx:.2f} {hy:.2f})',
                 f'    (property "Reference" "H{i}" (at 0 -3 0) (layer "F.SilkS"))',
                 '    (pad "" np_thru_hole circle (at 0 0) (size 3.2 3.2) (drill 3.2) (layers *.Cu *.Mask))',
+                '  )']
+    for i, (fx, fy) in enumerate(FIDUCIALS, start=1):
+        out += [f'  (footprint "jlc:Fiducial_1mm_Mask2mm" (layer "F.Cu") (attr smd board_only)',
+                f'    (uuid {gs.q(gs.uid("fid", i))}) (at {fx:.2f} {fy:.2f})',
+                f'    (property "Reference" "FID{i}" (at 0 -2 0) (layer "F.SilkS"))',
+                '    (pad "" smd circle (at 0 0) (size 1 1) (layers "F.Cu" "F.Mask") (solder_mask_margin 0.5))',
                 '  )']
     out.append(")")
     path = os.path.join(gs.OUT, f"{gs.PROJECT}.kicad_pcb")
