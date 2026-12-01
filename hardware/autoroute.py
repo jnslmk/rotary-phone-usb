@@ -3,6 +3,7 @@
 
     python autoroute.py check      # placement overlap check
     python autoroute.py route      # write kicad-src/rotary-phone.dsn, run Freerouting, write routes.json
+    python autoroute.py routes     # rewrite routes.json from the existing session (stitching changes only)
 
 Freerouting (https://github.com/freerouting/freerouting) reads a Specctra DSN file
 and writes a session (.ses). The board geometry comes from gen_board.py.
@@ -29,6 +30,11 @@ CLASSES = {"power": {"VBUS", "+5V"}, "supply": {"GND", "+3V3", "+3V3A", "RELAY_C
 WIDTH_UM = {"power": 500, "supply": 300, "signal": 250}
 CLEARANCE_UM = 200
 VIA = (600, 300)  # diameter, drill in um
+# Bottom-layer keepout under the codec's analog supply filter (FB1, C7, C8), so the USB pair stays off it.
+FILTER_KEEPOUT = (33.5, 16.2, 45.5, 18.2)
+# Ground stitching after routing: grid step, minimum spacing, and via-edge clearance to other nets.
+# The clearance is well above the 0.3 mm pour clearance so the via sits in open pour, not in a sliver.
+STITCH_STEP, STITCH_SPACING, STITCH_CLEARANCE = 1.0, 7.0, 0.8
 
 
 def rot(x, y, deg):
@@ -104,8 +110,61 @@ def check():
 
 
 def stitch_vias():
-    """Ground vias inside the exposed pads of the ESP32 module and the codec (fixed before routing)."""
-    return [(p["x"], p["y"]) for p in world_pads() if (p["ref"], p["pad"]) in (("U3", "41"), ("U4", "21"))]
+    """Ground vias inside the exposed pads of the ESP32 module and the codec (fixed before routing).
+
+    The module footprint already carries nine via pads in its pad 41; the codec pad (1.7 mm) gets four
+    vias at its corners, 0.9 mm apart.
+    """
+    vias = [(p["x"], p["y"]) for p in world_pads() if (p["ref"], p["pad"]) == ("U3", "41")]
+    for p in world_pads():
+        if (p["ref"], p["pad"]) == ("U4", "21"):
+            vias += [(p["x"] + dx, p["y"] + dy) for dx in (-0.45, 0.45) for dy in (-0.45, 0.45)]
+    return vias
+
+
+def _seg_dist(px, py, ax, ay, bx, by):
+    dx, dy = bx - ax, by - ay
+    t = 0.0 if dx == dy == 0 else max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)))
+    return math.hypot(px - ax - t * dx, py - ay - t * dy)
+
+
+def ground_stitching(tracks, vias):
+    """GND vias on free spots after routing, so both pours join wherever a track splits one of them.
+
+    A spot is free when the via keeps STITCH_CLEARANCE from all other copper, stays off part bodies,
+    the antenna area, the mounting holes and the board edge. Spots are taken greedily on a grid,
+    at least STITCH_SPACING from each other and from existing GND vias.
+    """
+    r = VIA[0] / 2000 + STITCH_CLEARANCE
+    pads = world_pads()
+    boxes = list(body_boxes().values())
+    ax0, ay0, ax1, ay1 = gb.ANTENNA_KEEPOUT
+    taken = [tuple(v["at"]) for v in vias if v["net"] == "GND"]
+    others = [tuple(v["at"]) for v in vias]
+    found = []
+    steps_x = int((gb.BOARD_W - 3) / STITCH_STEP) + 1
+    steps_y = int((gb.BOARD_H - 3) / STITCH_STEP) + 1
+    for j in range(steps_y):
+        for i in range(steps_x):
+            x, y = 1.5 + i * STITCH_STEP, 1.5 + j * STITCH_STEP
+            if ax0 - 1 < x < ax1 + 1 and y < ay1 + 1:
+                continue
+            if any(math.hypot(x - hx, y - hy) < 3.5 for hx, hy in gb.MOUNTING_HOLES):
+                continue
+            if any(bx0 - 0.3 < x < bx1 + 0.3 and by0 - 0.3 < y < by1 + 0.3 for bx0, by0, bx1, by1 in boxes):
+                continue
+            if any(math.hypot(x - vx, y - vy) < STITCH_SPACING for vx, vy in taken + found):
+                continue
+            if any(math.hypot(x - vx, y - vy) < VIA[0] / 1000 + STITCH_CLEARANCE for vx, vy in others):
+                continue
+            if any(max(abs(x - p["x"]) - p["w"] / 2, 0) ** 2 + max(abs(y - p["y"]) - p["h"] / 2, 0) ** 2 < r * r
+                   for p in pads):
+                continue
+            if any(_seg_dist(x, y, *a, *b) < r + t["width"] / 2
+                   for t in tracks for a, b in zip(t["points"], t["points"][1:])):
+                continue
+            found.append((x, y))
+    return found
 
 
 def um(v):
@@ -127,8 +186,12 @@ def write_dsn():
            f'    (boundary (path pcb 0 0 0 {um(gb.BOARD_W)} 0 {um(gb.BOARD_W)} {-um(gb.BOARD_H)} 0 {-um(gb.BOARD_H)} 0 0))']
     x0, y0, x1, y1 = gb.ANTENNA_KEEPOUT
     out.append(f'    (keepout "antenna" (rect signal {um(x0)} {-um(y1)} {um(x1)} {-um(y0)}))')
+    x0, y0, x1, y1 = FILTER_KEEPOUT
+    out.append(f'    (keepout "analog_filter" (rect B.Cu {um(x0)} {-um(y1)} {um(x1)} {-um(y0)}))')
     out.append(f'    (via "via{VIA[0]}")')
     out.append(f'    (rule (width {WIDTH_UM["signal"]}) (clearance {CLEARANCE_UM}))')
+    # Vias stay out of SMD pads; the exposed-pad vias are fixed in the wiring section instead.
+    out.append('    (control (via_at_smd off))')
     out.append('  )')
     # One image per pad, placed at its board position, so no rotation is left to interpretation.
     out.append('  (placement')
@@ -225,14 +288,24 @@ def route(passes=100):
     write_dsn()
     if os.path.exists(SES):
         os.remove(SES)
-    subprocess.run([FREEROUTING, "-de", DSN, "-do", SES, "-mp", str(passes), "--gui.enabled=false"],
-                   check=True, timeout=3600)
+    # Freerouting turns via_in_pad on by itself when the board already has vias in pads (the exposed-pad
+    # vias above), so switch it off explicitly: JLC leaves vias untented and solder would wick down them.
+    subprocess.run([FREEROUTING, "-de", DSN, "-do", SES, f"--router.autorouter.max_passes={passes}",
+                    "--router.autorouter.via_in_pad=false", "--router.autorouter.via_touching_pad=false",
+                    "--gui.enabled=false"], check=True, timeout=3600)
+    write_routes()
+
+
+def write_routes():
+    """routes.json from the Freerouting session plus the fixed exposed-pad vias and ground stitching."""
     tracks, vias = read_ses()
+    known = {(round(v["at"][0], 3), round(v["at"][1], 3)) for v in vias}
+    vias += [{"net": "GND", "at": (x, y)} for x, y in stitch_vias() if (round(x, 3), round(y, 3)) not in known]
+    stitching = ground_stitching(tracks, vias)
+    vias += [{"net": "GND", "at": (x, y)} for x, y in stitching]
     with open(ROUTES, "w") as f:
-        known = {(round(v["at"][0], 3), round(v["at"][1], 3)) for v in vias}
-        vias += [{"net": "GND", "at": (x, y)} for x, y in stitch_vias() if (round(x, 3), round(y, 3)) not in known]
         json.dump({"tracks": tracks, "vias": vias}, f, indent=1)
-    print(f"{len(tracks)} tracks, {len(vias)} vias -> {ROUTES}")
+    print(f"{len(tracks)} tracks, {len(vias)} vias ({len(stitching)} ground stitching) -> {ROUTES}")
 
 
 if __name__ == "__main__":
@@ -243,3 +316,5 @@ if __name__ == "__main__":
         print(write_dsn())
     elif cmd == "route":
         route()
+    elif cmd == "routes":
+        write_routes()

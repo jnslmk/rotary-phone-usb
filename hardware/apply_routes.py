@@ -59,6 +59,7 @@ class Board:
         self.rev = p["revision"]
         b = p["project"]["boards"][0]
         self.board = b["id"]
+        self.project = p["project"]["id"]
         self.layers = {l["name"]: l["id"] for l in b["layers"]}
         self.nets = {n["name"]: n["id"] for n in p["project"]["net_registry"]["nets"]}
         self.existing = b
@@ -89,7 +90,10 @@ def apply(mcp):
             failed.append(("track", t["net"], str(e)[:200]))
     for v in routes["vias"]:
         try:
-            b.run("pcb.add_via", {"at": pt(*v["at"])})
+            # Stitching vias touch no copper, so name the net instead of letting it follow contact.
+            b.run("pcb.add_via", {"at": pt(*v["at"]), "target": {
+                "kind": "persistent", "project": b.project, "scope": {"kind": "board", "id": b.board},
+                "net": b.nets[v["net"]]}})
         except RuntimeError as e:
             failed.append(("via", v["net"], str(e)[:200]))
     # Ground pour on both layers, with a notch under the ESP32 antenna.

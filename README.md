@@ -74,13 +74,34 @@ python gen_schematic.py && python gen_board.py
 pcbcraft-cli import-kicad --board kicad-src/rotary-phone.kicad_pcb kicad-src/rotary-phone.kicad_sch pcbcraft-new   # destination must not exist
 ```
 
+### Placement and routing
+
+Placement is the `PLACEMENT` table in `gen_board.py` (board 90 × 65 mm, four M3 holes, ESP32 antenna at the top edge with no copper under it). PCBcraft has no autorouter, so `autoroute.py` routes the board with [Freerouting](https://github.com/freerouting/freerouting) and writes the result to `routes.json`:
+
+```sh
+python autoroute.py check    # parts overlap or leave the board
+python autoroute.py route    # Specctra DSN -> Freerouting -> routes.json (about 5 minutes)
+python autoroute.py routes   # rewrite routes.json from the last session (stitching changes only)
+```
+
+Rules: VBUS and +5V 0.5 mm, GND and the 3.3 V rails 0.3 mm, signals 0.25 mm, 0.2 mm clearance, 0.6/0.3 mm vias. Freerouting necks some tracks down to 0.15 mm at the 0.4 mm-pitch codec pins, which JLC can make. Vias stay out of SMD pads (`--router.autorouter.via_in_pad=false`; Freerouting otherwise turns it on by itself because of the exposed-pad vias), because JLC leaves vias untented and solder would wick down them; the only vias in pads are the fixed ground vias in the ESP32 and codec exposed pads (order the board with tented vias, JLC's default, so solder under those pads cannot run through). After routing, `autoroute.py` adds ground stitching vias on free spots about 7 mm apart, so both ground pours stay joined where tracks cut them.
+
+`apply_routes.py` writes the outline, tracks, vias and ground pours (both layers, notched under the antenna) into PCBcraft and runs the design check. PCBcraft cannot save headless sessions, so rehearse on a copy and apply to the open editor (Settings > Local MCP > Enable local connection), then save there:
+
+```sh
+python apply_routes.py --project /path/to/copy             # rehearsal
+python apply_routes.py --connect PORT --token-file FILE    # open editor
+```
+
+`routing-preview.png` shows the routed board.
+
 ### JLCPCB assembly
 
 Every part on the board has an LCSC number for JLCPCB assembly, except the two not-fitted resistors (R12, R26).
 
 - `bom.csv` lists every part with its footprint, MPN, LCSC number and JLC class (Basic or Extended).
 - `jlcpcb-bom.csv` is the assembly BOM in JLC's upload format.
-- The pick-and-place file (CPL) comes from the board once it is placed.
+- The pick-and-place file (CPL) can be generated from the placement; it is not written yet.
 
 The footprints in `hardware/footprints/jlc.pretty` are JLC's own EasyEDA footprints, converted with `easyeda2kicad`. `gen_board.py` fixes three things on import:
 
@@ -93,4 +114,4 @@ These pin numbers follow the datasheets:
 - K1 (Omron G6K-2F-Y): coil on 1(+) and 8(−), COM on 3 and 6, NC on 2 and 7, NO on 4 and 5.
 - D1 (KT-0805G): pad 1 is the anode.
 
-Status: the schematic and the footprints are done. 85 parts carry JLC footprints, and all 66 nets match the generator after import. The parts sit in a grid on an empty board. The board outline, placement and routing are still to do, and they wait on the phone model, which sets the board size and mounting.
+Status: the schematic and the footprints are done, and the board is placed and routed: all 66 nets connect, PCBcraft's design check reports no violations in a rehearsal, and no via sits in an SMD pad. The routes still have to be applied to the project in the open editor and saved. The 90 × 65 mm outline and the mounting holes are placeholders until the phone model is known; changing them means moving parts and routing again.
