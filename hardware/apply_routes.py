@@ -60,7 +60,7 @@ class Board:
         b = p["project"]["boards"][0]
         self.board = b["id"]
         self.project = p["project"]["id"]
-        self.layers = {l["name"]: l["id"] for l in b["layers"]}
+        self.layers = {lyr["name"]: lyr["id"] for lyr in b["layers"]}
         self.nets = {n["name"]: n["id"] for n in p["project"]["net_registry"]["nets"]}
         self.existing = b
 
@@ -71,7 +71,7 @@ class Board:
         return r
 
 
-def apply(mcp):
+def apply(mcp, refill=True, check_design=True):
     b = Board(mcp)
     if b.existing["tracks"] or b.existing["zones"]:
         raise SystemExit("board already has tracks or zones; start from a fresh import")
@@ -104,12 +104,18 @@ def apply(mcp):
                "connection": "thermal", "min_island_area_nm2": 1_000_000, "remove_unconnected_islands": True}
     for layer in ("Top", "Bottom"):
         b.run("pcb.add_zone", {"layer": b.layers[layer], "net": b.nets["GND"], "points": outline, "options": options})
-    mcp.call("execute", {"command": "pcb.refill_zones", "params": {"board": b.board}, "inspect": False})
-    check = mcp.call("execute", {"command": "pcb.check_design", "params": {"board": b.board}, "inspect": False})
+    if refill:
+        mcp.call("execute", {"command": "pcb.refill_zones", "params": {"board": b.board}, "inspect": False})
+    check = (
+        mcp.call("execute", {"command": "pcb.check_design", "params": {"board": b.board}, "inspect": False})
+        if check_design
+        else None
+    )
     board = mcp.call("inspect_project", {})["project"]["boards"][0]
+    total_str = check["design_check"]["total"] if check is not None else "skipped"
     print(f'board: {len(board["tracks"])} tracks, {len(board["vias"])} vias, {len(board["zones"])} zones, '
-          f'{len(board["drawings"])} drawings; design check total {check["design_check"]["total"]}')
-    return failed, check["design_check"]
+          f'{len(board["drawings"])} drawings; design check total {total_str}')
+    return failed, check["design_check"] if check is not None else None
 
 
 def main():

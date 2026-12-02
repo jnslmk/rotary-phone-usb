@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Route the board with Freerouting and write the result as tracks for PCBcraft.
 
-    python autoroute.py check      # placement overlap check
-    python autoroute.py route      # write kicad-src/rotary-phone.dsn, run Freerouting, write routes.json
+    python autoroute.py check      # placement and keepout check
+    python autoroute.py dsn        # write kicad-src/rotary-phone.dsn
+    python autoroute.py route      # write DSN, run Freerouting, write routes.json
     python autoroute.py routes     # rewrite routes.json from the existing session (stitching changes only)
+    python autoroute.py audit      # print quantitative routing/DFM audit metrics
 
 Freerouting (https://github.com/freerouting/freerouting) reads a Specctra DSN file
 and writes a session (.ses). The board geometry comes from gen_board.py.
@@ -25,15 +27,18 @@ ROUTES = os.path.join(HERE, "routes.json")
 FREEROUTING = os.environ.get(
     "FREEROUTING", os.path.expanduser("~/.local/share/freerouting/linux/freerouting-2.6.0-linux-x64/bin/freerouting"))
 
-# VBUS and +5V carry the full load; GND and the 3.3 V rails also reach 0.4 mm-pitch codec pins.
-USB_LAYER = None  # "F.Cu" pins the USB pair to one layer (use_layer); it left 4 connections unrouted, see README
+# VBUS and +5V carry the full load; +3V3 uses explicit 0.65 mm / 0.35 mm FIXED_WIRES trunks.
+USB_LAYER = "F.Cu"  # USB_DP/DN/DP_ESP/DN_ESP stay on F.Cu over continuous B.Cu GND return
 # The bell boost input and switch node get 0.4 mm: wide enough for the ~1 A inductor peaks, narrow enough
 # for the 0.65 mm-pitch TPS61170 pins. The 28 V rail and the bell coil lines carry under 20 mA.
-CLASSES = {"power": {"VBUS", "+5V"}, "supply": {"GND", "+3V3", "+3V3A", "RELAY_COIL_N", "VBELL", "BELL_A", "BELL_B"},
+CLASSES = {"power": {"VBUS", "+5V"}, "power3v3": {"+3V3"},
+           "supply": {"GND", "+3V3A", "RELAY_COIL_N", "VBELL", "BELL_A", "BELL_B"},
            "boost": {"VBST_IN", "BST_SW"},
-           "usb": {"USB_DN", "USB_DP", "USB_DN_ESP", "USB_DP_ESP"}}
-WIDTH_UM = {"power": 500, "supply": 300, "boost": 400, "usb": 250, "signal": 250}
+           "usb": {"USB_DN", "USB_DP", "USB_DN_ESP", "USB_DP_ESP"},
+           "usb_ext": {"USB_DN_EXT", "USB_DP_EXT"}}
+WIDTH_UM = {"power": 500, "power3v3": 350, "supply": 300, "boost": 400, "usb": 250, "usb_ext": 250, "signal": 250}
 CLEARANCE_UM = 200
+HOLE_KEEPOUT_R = 3.5
 VIA = (600, 300)  # diameter, drill in um
 # B.Cu is kept as a near-solid ground plane (Espressif 2-layer guidance): Freerouting gets a high per-layer
 # trace cost on B.Cu (autoroute_settings in the DSN structure) so it routes on F.Cu and uses B.Cu only for
@@ -61,16 +66,143 @@ MODULE_MARGIN, CODEC_MARGIN, USB_MARGIN = 3.0, 6.0, 3.0
 # Bell driver: fixed ground vias right beside the boost's GND returns (U6 GND/EP and C33, the input cap C30)
 # and the H-bridge pad, so the switching loop closes into the bottom plane within a few mm; the block also
 # gets the dense stitching grid.
-BELL_GND_VIAS = [(81.0, 44.0), (76.6, 40.3), (77.6, 52.5)]
+BELL_GND_VIAS = [(81.0, 44.0), (76.6, 40.3), (77.6, 53.4)]
 BELL_MARGIN = 2.0
-# The boost's high di/dt paths are fixed before routing, so Freerouting cannot detour them (left to itself it
-# ran the switch node 16 mm round the block through two vias): (net, layer, width mm, points).
+# Fixed vias (net, x, y) for local GND returns, LDO thermals, and fixed trunk/USB transitions.
+FIXED_VIAS = [
+    *[("GND", x, y) for x, y in BELL_GND_VIAS],
+    # Local GND vias at U1.2 (center under SOT-23-6, >=0.31 mm from pads) & C36.2
+    ("GND", 13.80, 20.00),
+    ("GND", 19.05, 20.00),
+    # U2 thermal GND cluster & decoupling GND vias
+    ("GND", 21.00, 10.50),
+    ("GND", 23.60, 10.50),
+    ("GND", 23.60, 11.60),
+    ("GND", 16.40, 5.05),
+    ("GND", 17.60, 14.00),
+    ("GND", 24.20, 6.80),
+    ("GND", 26.00, 5.15),
+    # U3 decoupling & reset GND vias
+    ("GND", 62.50, 4.90),
+    ("GND", 61.10, 7.50),
+    ("GND", 60.50, 12.60),
+    # USB_DP_EXT pin-swap bridge & VBUS / power trunk layer transitions
+    ("USB_DP_EXT", 10.25, 19.35),
+    ("USB_DP_EXT", 11.50, 20.75),
+    ("VBUS", 8.50, 17.60),
+    ("VBUS", 8.50, 22.40),
+    ("VBUS", 9.20, 10.85),
+    ("VBUS", 16.15, 20.00),
+    ("+3V3", 48.50, 13.60),
+    ("+3V3", 50.60, 21.60),
+    ("+3V3", 33.00, 13.60),
+    ("+3V3", 33.00, 16.60),
+    ("+5V", 27.50, 13.60),
+    ("+5V", 27.50, 16.80),
+    # U3 right-edge B.Cu escape vias (outside module BCU keepout x1=83.70)
+    ("JACK_DET", 84.35, 8.77),
+    ("RELAY_EN", 84.35, 10.04),
+    ("EXP_IO42", 84.35, 13.85),
+    ("BELL_FAULT", 84.35, 15.12),
+    ("BELL_IN2", 84.35, 16.39),
+    ("BELL_IN1", 84.35, 17.66),
+]
+# Fixed wires before routing: bell boost loop, USB_EXT/USB flow-through pair, +3V3 main + codec star
+# trunks, +5V trunk, F.Cu EN reset chain, and local GND/VBUS connections to fixed vias.
 FIXED_WIRES = [
-    ("BST_SW", "F.Cu", 0.4, [(76.1, 44.35), (77.8, 44.35), (77.8, 42.0)]),   # L1.2 -> U6.4 SW -> D3 anode
+    # Bell boost switching loop
+    ("BST_SW", "F.Cu", 0.4, [(76.1, 44.35), (77.8, 44.35), (77.97, 44.35)]),
+    ("BST_SW", "F.Cu", 0.4, [(77.8, 44.35), (77.8, 42.0)]),                  # L1.2/U6.4 SW -> D3 anode
     ("VBELL", "F.Cu", 0.4, [(81.2, 41.7), (83.2, 41.7)]),                    # D3 cathode -> C33
     ("GND", "F.Cu", 0.4, [(80.03, 44.35), (83.2, 44.35)]),                   # U6.3 GND -> C33 return
     ("VBST_IN", "F.Cu", 0.4, [(73.3, 41.4), (73.3, 44.0)]),                  # C30 -> L1.1
-    ("VBST_IN", "F.Cu", 0.3, [(77.97, 45.0), (77.97, 46.3), (77.38, 46.9), (77.38, 47.7)]),  # U6.5/6 -> C31
+    ("VBST_IN", "F.Cu", 0.4, [(72.90, 45.00), (72.90, 47.25), (77.38, 47.25), (77.38, 47.70)]),  # L1.1 -> C31.1
+    ("VBST_IN", "F.Cu", 0.3, [(77.97, 45.0), (77.97, 46.3), (77.38, 46.89), (77.38, 47.25)]),  # U6.5/6 -> C31
+    # USB-C -> U1 (USBLC6) flow-through at 0.25 mm (leaves CC1 & CC2 clear on F.Cu)
+    ("USB_DN_EXT", "F.Cu", 0.25, [(7.07, 19.25), (9.00, 19.25), (9.65, 18.60), (12.20, 18.60), (12.65, 19.05)]),
+    ("USB_DN_EXT", "F.Cu", 0.25, [(7.07, 20.25), (10.75, 20.25), (11.95, 19.05), (12.65, 19.05)]),
+    ("USB_DP_EXT", "F.Cu", 0.25, [(7.07, 20.75), (12.45, 20.75), (12.65, 20.95)]),
+    ("USB_DP_EXT", "F.Cu", 0.25, [(7.07, 19.75), (9.85, 19.75), (10.25, 19.35)]),
+    ("USB_DP_EXT", "B.Cu", 0.25, [(10.25, 19.35), (11.50, 20.75)]),
+    ("CC1", "F.Cu", 0.25, [(7.07, 18.75), (8.75, 18.75), (9.85, 17.65), (10.57, 16.93), (10.57, 15.00)]),
+    ("CC2", "F.Cu", 0.25, [(7.07, 21.75), (8.20, 21.75), (8.55, 21.40), (9.85, 21.40), (10.57, 22.12), (10.57, 25.00)]),
+    # U1 -> R35/R36 -> U3.13/14 (0.25 mm F.Cu, length-matched ~55.9 mm, outside H4 & antenna keepout)
+    ("USB_DN", "F.Cu", 0.25, [(14.95, 19.05), (16.85, 17.15), (21.05, 17.15), (23.40, 14.80), (56.50, 14.80), (60.00, 18.30), (60.00, 22.74), (61.97, 22.74)]),
+    ("USB_DP", "F.Cu", 0.25, [(14.95, 20.95), (15.30, 21.30), (19.90, 21.30), (25.90, 15.30), (56.00, 15.30), (59.50, 18.80), (59.50, 23.30), (60.21, 24.01), (61.97, 24.01)]),
+    ("USB_DN_ESP", "F.Cu", 0.25, [(62.83, 22.74), (65.25, 22.74)]),
+    ("USB_DP_ESP", "F.Cu", 0.25, [(62.83, 24.01), (65.25, 24.01)]),
+    # VBUS -> U1.5 / C36.1 & F1.1
+    ("VBUS", "F.Cu", 0.50, [(7.07, 17.60), (8.50, 17.60)]),
+    ("VBUS", "F.Cu", 0.50, [(7.07, 22.40), (8.50, 22.40)]),
+    ("VBUS", "B.Cu", 0.50, [(8.50, 22.40), (8.50, 17.60), (13.75, 17.60), (16.15, 20.00)]),
+    ("VBUS", "B.Cu", 0.50, [(8.50, 17.60), (8.50, 11.55), (9.20, 10.85)]),
+    ("VBUS", "F.Cu", 0.50, [(9.20, 10.85), (10.55, 9.50)]),
+    ("VBUS", "F.Cu", 0.50, [(14.95, 20.00), (16.15, 20.00), (17.13, 20.00)]),
+    # +5V trunk (0.50 mm): F1 -> C2 -> U2.1/U2.3 -> C3 -> relay K1 / D2 / R10 (clear of FID1)
+    ("+5V", "F.Cu", 0.50, [(12.50, 4.00), (13.30, 4.00), (13.95, 4.65), (13.95, 9.00), (13.45, 9.50), (15.50, 9.50), (16.40, 8.60), (17.45, 9.55), (19.70, 9.55)]),
+    ("+5V", "F.Cu", 0.50, [(18.20, 9.55), (18.20, 11.45), (19.70, 11.45)]),
+    ("+5V", "F.Cu", 0.50, [(18.20, 11.45), (17.60, 12.18), (18.80, 12.18), (20.22, 13.60), (27.50, 13.60)]),
+    ("+5V", "B.Cu", 0.50, [(27.50, 13.60), (27.50, 16.80)]),
+    ("+5V", "F.Cu", 0.50, [(27.50, 16.80), (27.50, 34.08), (27.50, 42.21), (26.20, 43.51)]),
+    ("+5V", "F.Cu", 0.50, [(26.20, 43.51), (24.42, 41.73), (23.00, 41.73)]),
+    ("+5V", "F.Cu", 0.50, [(27.50, 34.08), (48.80, 34.08)]),
+    # +3V3 main trunk (0.65 mm): U2.5 -> C6 -> C4 -> TP2 -> C9 -> C10 -> U3.2
+    ("+3V3", "F.Cu", 0.65, [(22.30, 9.55), (23.05, 8.80), (26.00, 8.80), (29.00, 8.80), (62.30, 8.80), (62.50, 8.60), (62.67, 8.77), (63.90, 8.77), (65.25, 8.77)]),
+    ("+3V3", "F.Cu", 0.35, [(62.07, 8.80), (62.07, 10.10)]),
+    # +3V3 dedicated star branch (0.35 mm): C4 -> FB1 & codec U4 decoupling C12/C13/C14
+    ("+3V3", "F.Cu", 0.35, [(26.00, 8.80), (27.70, 10.50), (48.50, 10.50), (48.50, 13.60)]),
+    ("+3V3", "B.Cu", 0.35, [(48.50, 13.60), (50.60, 17.50), (50.60, 21.60)]),
+    ("+3V3", "F.Cu", 0.35, [(47.50, 21.60), (49.10, 21.60), (50.60, 21.60), (50.60, 22.30), (51.40, 23.10), (52.80, 23.10)]),
+    ("+3V3", "F.Cu", 0.35, [(33.00, 10.50), (33.00, 13.60)]),
+    ("+3V3", "B.Cu", 0.35, [(33.00, 13.60), (33.00, 16.60)]),
+    ("+3V3", "F.Cu", 0.35, [(33.00, 16.60), (33.60, 17.20), (34.80, 17.20)]),
+    # EN reset chain purely on F.Cu
+    ("EN", "F.Cu", 0.25, [(58.93, 10.20), (59.41, 10.68), (60.50, 10.68), (61.20, 10.68), (61.35, 10.83), (62.93, 10.83), (62.93, 10.10)]),
+    ("EN", "F.Cu", 0.25, [(62.93, 10.10), (65.00, 10.10), (65.25, 10.04)]),
+    ("EN", "F.Cu", 0.25, [(58.93, 10.20), (58.93, 12.60)]),
+    ("RESET_SW", "F.Cu", 0.25, [(56.50, 9.75), (57.62, 9.75), (58.07, 10.20)]),
+    # Local GND ties to thermal/decoupling vias
+    ("GND", "F.Cu", 0.30, [(12.65, 20.00), (13.80, 20.00)]),
+    ("GND", "F.Cu", 0.30, [(17.97, 20.00), (19.05, 20.00)]),
+    ("GND", "F.Cu", 0.50, [(19.70, 10.50), (21.00, 10.50), (23.60, 10.50), (23.60, 11.60)]),
+    ("GND", "F.Cu", 0.30, [(16.40, 6.60), (16.40, 5.05)]),
+    ("GND", "F.Cu", 0.30, [(17.60, 13.02), (17.60, 14.00)]),
+    ("GND", "F.Cu", 0.30, [(24.20, 7.98), (24.20, 6.80), (26.00, 6.80), (26.00, 5.15)]),
+    ("GND", "F.Cu", 0.30, [(61.10, 7.50), (62.50, 6.60), (62.50, 4.90)]),
+    ("GND", "F.Cu", 0.30, [(62.50, 6.60), (63.83, 7.93), (64.82, 7.93), (65.25, 7.50)]),
+    ("GND", "F.Cu", 0.30, [(60.50, 11.52), (60.50, 12.60)]),
+    # U4 (0.40 mm pitch QFN) clean 0.18 mm pad escapes and EP GND ties
+    ("GND", "F.Cu", 0.18, [(46.50, 21.20), (45.50, 21.20)]),
+    ("GND", "F.Cu", 0.18, [(44.20, 20.50), (44.20, 21.40)]),
+    ("GND", "F.Cu", 0.18, [(45.80, 23.50), (45.80, 22.60)]),
+    ("+3V3", "F.Cu", 0.18, [(46.50, 21.60), (47.50, 21.60)]),
+    ("+3V3", "F.Cu", 0.18, [(46.50, 22.00), (47.10, 22.00), (47.50, 21.60)]),
+    ("I2S_MCLK", "F.Cu", 0.18, [(46.50, 22.40), (47.50, 22.40), (48.50, 23.40)]),
+    ("I2C_SCL", "F.Cu", 0.18, [(46.50, 22.80), (47.10, 22.80), (48.10, 23.80)]),
+    ("I2S_DOUT", "F.Cu", 0.18, [(44.60, 20.50), (44.60, 19.60), (44.30, 19.30)]),
+    ("I2S_LRCK", "F.Cu", 0.18, [(45.00, 20.50), (45.00, 19.30)]),
+    ("I2S_DIN", "F.Cu", 0.18, [(45.40, 20.50), (45.40, 19.60), (45.70, 19.30)]),
+    ("I2S_BCLK", "F.Cu", 0.18, [(45.80, 20.50), (45.80, 19.80), (46.30, 19.30)]),
+    ("+3V3A", "F.Cu", 0.18, [(43.50, 21.20), (42.40, 21.20), (42.22, 21.02), (42.00, 21.02)]),
+    ("CODEC_OUTP", "F.Cu", 0.18, [(43.50, 21.60), (41.20, 21.60), (40.65, 22.15), (37.75, 22.15), (36.60, 21.00)]),
+    ("CODEC_OUTN", "F.Cu", 0.18, [(43.50, 22.00), (42.20, 22.00), (41.20, 23.00), (37.00, 23.00), (36.60, 23.40)]),
+    ("OUTP_AC", "F.Cu", 0.25, [(34.60, 21.00), (32.15, 21.00)]),
+    ("OUTN_AC", "F.Cu", 0.25, [(34.60, 23.40), (32.15, 23.40)]),
+    ("DACVREF", "F.Cu", 0.18, [(43.50, 22.40), (42.65, 22.40), (41.80, 23.25), (41.80, 24.48)]),
+    ("ADCVREF", "F.Cu", 0.18, [(43.50, 22.80), (43.10, 22.80), (42.80, 23.10), (42.80, 24.48)]),
+    ("VMID", "F.Cu", 0.18, [(44.20, 23.50), (44.20, 24.18), (43.80, 24.58)]),
+    ("CODEC_MICN", "F.Cu", 0.18, [(44.60, 23.50), (44.60, 24.85), (45.40, 25.65), (45.40, 26.98)]),
+    ("CODEC_MICP", "F.Cu", 0.18, [(45.00, 23.50), (45.00, 24.45), (45.55, 25.00), (46.80, 26.25), (46.80, 26.98)]),
+    ("I2C_SDA", "F.Cu", 0.18, [(45.40, 23.50), (45.40, 24.05), (46.20, 24.85), (47.55, 26.20)]),
+    ("UART_TX_ESP", "F.Cu", 0.25, [(82.75, 11.31), (86.50, 11.31)]),
+    ("UART_TX", "F.Cu", 0.25, [(86.50, 12.17), (88.00, 12.17), (88.00, 24.00), (86.50, 25.50)]),
+    ("UART_RX", "F.Cu", 0.25, [(82.75, 12.58), (85.15, 12.58), (85.15, 21.61), (86.50, 22.96)]),
+    ("JACK_DET", "F.Cu", 0.25, [(82.75, 8.77), (84.35, 8.77)]),
+    ("RELAY_EN", "F.Cu", 0.25, [(82.75, 10.04), (84.35, 10.04)]),
+    ("EXP_IO42", "F.Cu", 0.25, [(82.75, 13.85), (84.35, 13.85)]),
+    ("BELL_FAULT", "F.Cu", 0.25, [(82.75, 15.12), (84.35, 15.12)]),
+    ("BELL_IN2", "F.Cu", 0.25, [(82.75, 16.39), (84.35, 16.39)]),
+    ("BELL_IN1", "F.Cu", 0.25, [(82.75, 17.66), (84.35, 17.66)]),
 ]
 
 
@@ -128,8 +260,29 @@ def body_boxes():
     return boxes
 
 
+def _all_fixed_vias():
+    """Return [(net, x, y)] for all pre-routed fixed vias (exposed pads + FIXED_VIAS)."""
+    return [("GND", x, y) for x, y in stitch_vias()] + list(FIXED_VIAS)
+
+
+def _seg_box_dist(a, b, box):
+    x0, y0, x1, y1 = box
+    if max(a[0], b[0]) >= x0 and min(a[0], b[0]) <= x1 and max(a[1], b[1]) >= y0 and min(a[1], b[1]) <= y1:
+        # Check exact intersection with box edges or endpoint containment
+        if (x0 <= a[0] <= x1 and y0 <= a[1] <= y1) or (x0 <= b[0] <= x1 and y0 <= b[1] <= y1):
+            return 0.0
+    corners = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    return min(_seg_seg_dist(a, b, corners[i], corners[(i + 1) % 4]) for i in range(4))
+
+
+def _pad_dist(px, py, pad):
+    return math.hypot(max(abs(px - pad["x"]) - pad["w"] / 2, 0.0),
+                      max(abs(py - pad["y"]) - pad["h"] / 2, 0.0))
+
+
 def check():
     boxes = body_boxes()
+    pads = world_pads()
     problems = 0
     refs = sorted(boxes)
     for i, a in enumerate(refs):
@@ -142,6 +295,85 @@ def check():
             if ax0 < bx1 and bx0 < ax1 and ay0 < by1 and by0 < ay1:
                 print(f"overlap {a} {b}")
                 problems += 1
+    # Mounting hole r=3.5 mm keepouts vs parts, fiducials, fixed vias, fixed wires.
+    for i, (hx, hy) in enumerate(gb.MOUNTING_HOLES, start=1):
+        for ref, box in boxes.items():
+            if ref.startswith("H"):
+                continue
+            if _box_dist(hx, hy, box) < HOLE_KEEPOUT_R - 1e-6:
+                print(f"part {ref} inside H{i} r={HOLE_KEEPOUT_R} mm keepout")
+                problems += 1
+        for j, (fx, fy) in enumerate(gb.FIDUCIALS, start=1):
+            if math.hypot(fx - hx, fy - hy) < HOLE_KEEPOUT_R + 1.0 - 1e-6:
+                print(f"FID{j} inside H{i} r={HOLE_KEEPOUT_R} mm keepout")
+                problems += 1
+    # Antenna keepout vs parts (excluding U3 itself) and fiducials.
+    ax0, ay0, ax1, ay1 = gb.ANTENNA_KEEPOUT
+    for ref, box in boxes.items():
+        if ref == "U3":
+            continue
+        bx0, by0, bx1, by1 = box
+        if bx0 < ax1 and ax0 < bx1 and by0 < ay1 and ay0 < by1:
+            print(f"part {ref} overlaps antenna keepout")
+            problems += 1
+    for j, (fx, fy) in enumerate(gb.FIDUCIALS, start=1):
+        if _box_dist(fx, fy, gb.ANTENNA_KEEPOUT) < 1.0 + CLEARANCE_UM / 1000 - 1e-6:
+            print(f"FID{j} violates antenna keepout")
+            problems += 1
+        for ref, box in boxes.items():
+            if _box_dist(fx, fy, box) < 1.0 - 1e-6:
+                print(f"FID{j} overlaps {ref}")
+                problems += 1
+    # FIXED_WIRES and FIXED_VIAS checks: keepouts, pad-to-via clearance, inter-net clearance.
+    vr = VIA[0] / 2000
+    clr = CLEARANCE_UM / 1000
+    jx0, jy0, jx1, jy1 = gb.J1_SHELL_KEEPOUT
+    j1_inner = (jx0, jy0 + 0.82, jx1, jy1 - 0.82)
+    fixed_vias = _all_fixed_vias()
+    expose = {(round(x, 3), round(y, 3)) for x, y in stitch_vias()}
+    for net, vx, vy in fixed_vias:
+        if _box_dist(vx, vy, gb.ANTENNA_KEEPOUT) < vr - 1e-6:
+            print(f"fixed via ({net} {vx},{vy}) in antenna keepout")
+            problems += 1
+        for i, (hx, hy) in enumerate(gb.MOUNTING_HOLES, start=1):
+            if math.hypot(vx - hx, vy - hy) - vr < HOLE_KEEPOUT_R - 1e-6:
+                print(f"fixed via ({net} {vx},{vy}) in H{i} r={HOLE_KEEPOUT_R} mm keepout")
+                problems += 1
+        if (round(vx, 3), round(vy, 3)) not in expose:
+            for p in pads:
+                if p["kind"] == "smd" and _pad_dist(vx, vy, p) - vr < 0.25 - 1e-6:
+                    print(f"fixed via ({net} {vx},{vy}) too close to SMD pad {p['ref']}.{p['pad']}: {_pad_dist(vx, vy, p) - vr:.3f} mm")
+                    problems += 1
+    fixed_tracks = [{"net": net, "layer": layer, "width": w, "points": pts} for net, layer, w, pts in FIXED_WIRES]
+    fixed_via_dicts = [{"net": net, "at": (vx, vy)} for net, vx, vy in fixed_vias]
+    for net, layer, w, pts in FIXED_WIRES:
+        hw = w / 2
+        for a, b in zip(pts, pts[1:]):
+            if _seg_box_dist(a, b, gb.ANTENNA_KEEPOUT) - hw < -1e-6:
+                print(f"fixed wire ({net}) enters antenna keepout: {a}->{b}")
+                problems += 1
+            for i, (hx, hy) in enumerate(gb.MOUNTING_HOLES, start=1):
+                if _seg_dist(hx, hy, *a, *b) - hw < HOLE_KEEPOUT_R - 1e-6:
+                    print(f"fixed wire ({net}) enters H{i} keepout: {a}->{b}")
+                    problems += 1
+            if layer == "F.Cu" and _seg_box_dist(a, b, j1_inner) - hw < -1e-6:
+                print(f"fixed wire ({net}) enters J1 shell keepout: {a}->{b}")
+                problems += 1
+            if layer == "F.Cu":
+                fr = 1.0 + clr
+                for j, (fx, fy) in enumerate(gb.FIDUCIALS, start=1):
+                    if _seg_box_dist(a, b, (fx - fr, fy - fr, fx + fr, fy + fr)) - hw < clr - 1e-6:
+                        print(f"fixed wire ({net}) enters FID{j} keepout: {a}->{b}")
+                        problems += 1
+            if layer == "B.Cu":
+                for name, kx0, ky0, kx1, ky1 in BCU_KEEPOUTS:
+                    if _seg_box_dist(a, b, (kx0, ky0, kx1, ky1)) - hw < -1e-6:
+                        print(f"fixed B.Cu wire ({net}) enters BCU keepout {name}: {a}->{b}")
+                        problems += 1
+        gap = _min_gap({"net": net, "layer": layer, "width": w, "points": pts}, pts, fixed_tracks, fixed_via_dicts, pads)
+        if gap < clr - 1e-6:
+            print(f"fixed wire ({net} {layer}) clearance {gap:.3f} < {clr:.3f}: {pts}")
+            problems += 1
     print(f"{problems} placement problems")
     return problems
 
@@ -185,17 +417,20 @@ def ground_stitching(tracks, vias):
     boxes = list(bodies.values())
     ax0, ay0, ax1, ay1 = gb.ANTENNA_KEEPOUT
     dense = [(bodies["U3"], MODULE_MARGIN), (bodies["U4"], CODEC_MARGIN)]
-    dense += [(bodies[ref], USB_MARGIN + 1) for ref in ("J1", "U1", "R35", "R36")]
+    dense += [(bodies[ref], USB_MARGIN + 1) for ref in ("J1", "U1", "C36", "R35", "R36")]
     dense += [(bodies[ref], BELL_MARGIN) for ref in ("U5", "U6", "L1", "D3", "C33", "U7")]
     usb = [(a, b) for t in tracks if t["net"].startswith("USB_D") for a, b in zip(t["points"], t["points"][1:])]
     taken = [tuple(v["at"]) for v in vias if v["net"] == "GND"]
     others = [tuple(v["at"]) for v in vias]
+    jx0, jy0, jx1, jy1 = gb.J1_SHELL_KEEPOUT
     found = []
 
     def free(x, y):
         if ax0 - 1 < x < ax1 + 1 and y < ay1 + 1:
             return False
-        if any(math.hypot(x - hx, y - hy) < 3.5 for hx, hy in gb.MOUNTING_HOLES):
+        if any(math.hypot(x - hx, y - hy) < HOLE_KEEPOUT_R + VIA[0] / 2000 for hx, hy in gb.MOUNTING_HOLES):
+            return False
+        if jx0 - 0.3 <= x <= jx1 + 0.3 and jy0 - 0.3 <= y <= jy1 + 0.3:
             return False
         if any(math.hypot(x - fx, y - fy) < FIDUCIAL_CLEARANCE for fx, fy in gb.FIDUCIALS):
             return False
@@ -262,6 +497,13 @@ def write_dsn():
            f'    (boundary (path pcb 0 0 0 {um(gb.BOARD_W)} 0 {um(gb.BOARD_W)} {-um(gb.BOARD_H)} 0 {-um(gb.BOARD_H)} 0 0))']
     x0, y0, x1, y1 = gb.ANTENNA_KEEPOUT
     out.append(f'    (keepout "antenna" (rect signal {um(x0)} {-um(y1)} {um(x1)} {-um(y0)}))')
+    for i, (hx, hy) in enumerate(gb.MOUNTING_HOLES, start=1):
+        out.append(f'    (keepout "mh{i}" (circle signal {um(2 * HOLE_KEEPOUT_R)} {um(hx)} {-um(hy)}))')
+    jx0, jy0, jx1, jy1 = gb.J1_SHELL_KEEPOUT
+    # Block F.Cu under J1's metal shell while leaving the four S1 GND shell legs outside the keepout.
+    out.append(f'    (keepout "j1_shell_inner" (rect F.Cu {um(jx0)} {-um(jy1 - 0.82)} {um(jx1)} {-um(jy0 + 0.82)}))')
+    out.append(f'    (keepout "j1_shell_gap" (rect F.Cu {um(3.25)} {-um(jy1)} {um(5.10)} {-um(jy0)}))')
+    out.append(f'    (keepout "j1_shell_front" (rect F.Cu {um(jx0)} {-um(jy1)} {um(1.05)} {-um(jy0)}))')
     for name, x0, y0, x1, y1 in BCU_KEEPOUTS:
         out.append(f'    (keepout "{name}" (rect B.Cu {um(x0)} {-um(y1)} {um(x1)} {-um(y0)}))')
     # Fiducials: keep top copper out of the 2 mm mask opening plus clearance.
@@ -313,16 +555,20 @@ def write_dsn():
         out.append(f'    (net "{net}" (pins {pins}))')
     grouped = set().union(*CLASSES.values())
     for cls, names in (("power", sorted(n for n in nets if n in CLASSES["power"])),
+                       ("power3v3", sorted(n for n in nets if n in CLASSES["power3v3"])),
                        ("usb", sorted(n for n in nets if n in CLASSES["usb"])),
+                       ("usb_ext", sorted(n for n in nets if n in CLASSES["usb_ext"])),
                        ("supply", sorted(n for n in nets if n in CLASSES["supply"])),
                        ("boost", sorted(n for n in nets if n in CLASSES["boost"])),
                        ("signal", sorted(n for n in nets if n not in grouped))):
+        if not names:
+            continue
         out.append(f'    (class {cls} {" ".join(chr(34) + n + chr(34) for n in names)}'
                    f' (circuit (use_via "via{d}"){f" (use_layer {USB_LAYER})" if cls == "usb" and USB_LAYER else ""}) (rule (width {WIDTH_UM[cls]}) (clearance {CLEARANCE_UM})))')
     out.append('  )')
     out.append('  (wiring')
-    for x, y in stitch_vias() + BELL_GND_VIAS:
-        out.append(f'    (via "via{d}" {um(x)} {-um(y)} (net "GND") (type fix))')
+    for net, x, y in _all_fixed_vias():
+        out.append(f'    (via "via{d}" {um(x)} {-um(y)} (net "{net}") (type fix))')
     for net, layer, width, pts in FIXED_WIRES:
         coords = " ".join(f"{um(x)} {-um(y)}" for x, y in pts)
         out.append(f'    (wire (path {layer} {um(width)} {coords}) (net "{net}") (type fix))')
@@ -381,8 +627,11 @@ def route(passes=100):
         os.remove(SES)
     # Freerouting turns via_in_pad on by itself when the board already has vias in pads (the exposed-pad
     # vias above), so switch it off explicitly: JLC leaves vias untented and solder would wick down them.
+    # Disable start_necked and continue-auto-neck fallback so power and USB traces keep full target width.
     subprocess.run([FREEROUTING, "-de", DSN, "-do", SES, f"--router.autorouter.max_passes={passes}",
                     "--router.autorouter.via_in_pad=false", "--router.autorouter.via_touching_pad=false",
+                    "--router.autorouter.start_necked=false",
+                    "--router.autorouter.fallback_strategies=direct-first,fanout-retry,short-escape,open-escape,no-fanout,continue-no-neck",
                     "--gui.enabled=false"], check=True, timeout=3600)
     write_routes()
 
@@ -459,11 +708,11 @@ def _slide(points):
         for mv, nb, fixed in ((i, i - 1, i + 1), (i + 1, i + 2, i)):
             if not 0 < mv < len(pts) - 1 or not 0 <= nb < len(pts):
                 continue
-            P, O, Q = pts[mv], pts[nb], pts[fixed]
-            d = math.dist(P, O)
+            P, orig, Q = pts[mv], pts[nb], pts[fixed]
+            d = math.dist(P, orig)
             if d < 1e-9:
                 continue
-            u = ((P[0] - O[0]) / d, (P[1] - O[1]) / d)
+            u = ((P[0] - orig[0]) / d, (P[1] - orig[1]) / d)
             w = (P[0] - Q[0], P[1] - Q[1])
             b = u[0] * w[0] + u[1] * w[1]
             disc = b * b - (w[0] ** 2 + w[1] ** 2 - goal ** 2)
@@ -472,7 +721,7 @@ def _slide(points):
             roots = sorted((-b + sgn * math.sqrt(disc) for sgn in (-1, 1)), key=abs)
             for sroot in roots:
                 X = (P[0] + sroot * u[0], P[1] + sroot * u[1])
-                if (X[0] - O[0]) * u[0] + (X[1] - O[1]) * u[1] >= MIN_SEGMENT and math.dist(X, Q) >= MIN_SEGMENT:
+                if (X[0] - orig[0]) * u[0] + (X[1] - orig[1]) * u[1] >= MIN_SEGMENT and math.dist(X, Q) >= MIN_SEGMENT:
                     trial = pts[:mv] + [X] + pts[mv + 1:]
                     if all((trial[k][0] - trial[k - 1][0]) * (trial[k + 1][0] - trial[k][0])
                            + (trial[k][1] - trial[k - 1][1]) * (trial[k + 1][1] - trial[k][1]) >= 0
@@ -610,29 +859,219 @@ def nudge_vias(tracks, vias, fixed):
     return moved
 
 
+def _dedup_segments(tracks):
+    """Split tracks into non-overlapping >= MIN_SEGMENT two-point segments on each (net, layer)."""
+    kept = []
+    for t in tracks:
+        pts = t["points"]
+        for a, b in zip(pts, pts[1:]):
+            if math.dist(a, b) < MIN_SEGMENT:
+                continue
+            pieces = [(tuple(a), tuple(b))]
+            for k in kept:
+                if k["net"] != t["net"] or k["layer"] != t["layer"]:
+                    continue
+                c, d = k["points"]
+                kc_len = math.dist(c, d)
+                if kc_len < 1e-9:
+                    continue
+                ux, uy = (d[0] - c[0]) / kc_len, (d[1] - c[1]) / kc_len
+                next_pieces = []
+                for pa, pb in pieces:
+                    plen = math.dist(pa, pb)
+                    if plen < MIN_SEGMENT:
+                        continue
+                    vx, vy = (pb[0] - pa[0]) / plen, (pb[1] - pa[1]) / plen
+                    if abs(vx * uy - vy * ux) < 0.05:
+                        perp = max(
+                            abs((pa[0] - c[0]) * (-uy) + (pa[1] - c[1]) * ux),
+                            abs((pb[0] - c[0]) * (-uy) + (pb[1] - c[1]) * ux),
+                        )
+                        ta = (pa[0] - c[0]) * ux + (pa[1] - c[1]) * uy
+                        tb = (pb[0] - c[0]) * ux + (pb[1] - c[1]) * uy
+                        lo, hi = min(ta, tb), max(ta, tb)
+                        if perp < 0.05 and hi > 0.02 and lo < kc_len - 0.02:
+                            if ta <= tb:
+                                if -lo >= MIN_SEGMENT:
+                                    next_pieces.append((pa, c))
+                                if hi - kc_len >= MIN_SEGMENT:
+                                    next_pieces.append((d, pb))
+                            else:
+                                if hi - kc_len >= MIN_SEGMENT:
+                                    next_pieces.append((pa, d))
+                                if -lo >= MIN_SEGMENT:
+                                    next_pieces.append((c, pb))
+                            continue
+                    next_pieces.append((pa, pb))
+                pieces = next_pieces
+                if not pieces:
+                    break
+            for pa, pb in pieces:
+                if math.dist(pa, pb) >= MIN_SEGMENT:
+                    kept.append({"net": t["net"], "layer": t["layer"], "width": t["width"], "points": [pa, pb]})
+    return kept
+
+
 def write_routes():
     """routes.json from the Freerouting session plus the fixed exposed-pad vias and ground stitching."""
-    tracks, vias = read_ses()
-    have = {(t["net"], tuple((round(x, 2), round(y, 2)) for x, y in t["points"])) for t in tracks}
-    for net, layer, width, pts in FIXED_WIRES:
-        if (net, tuple((round(x, 2), round(y, 2)) for x, y in pts)) not in have:
-            tracks.append({"net": net, "layer": layer, "width": width, "points": [tuple(p) for p in pts]})
+    ses_tracks, vias = read_ses()
+    fixed_tracks = [{"net": net, "layer": layer, "width": width, "points": [tuple(p) for p in pts]}
+                    for net, layer, width, pts in FIXED_WIRES]
+    tracks = fixed_tracks + ses_tracks
     before = short_segments(tracks)
     pads = world_pads()
     weld_stubs(tracks, vias, pads)
     for t in tracks:
         clean_track(t, tracks, vias, pads)
-    tracks = [t for t in tracks if len(t["points"]) > 2 or math.dist(*t["points"]) >= MIN_SEGMENT]
-    fixed = {(round(x, 3), round(y, 3)) for x, y in stitch_vias() + BELL_GND_VIAS}
+    tracks = _dedup_segments([t for t in tracks if len(t["points"]) > 2 or math.dist(*t["points"]) >= MIN_SEGMENT])
+    all_fixed = _all_fixed_vias()
+    fixed = {(round(x, 3), round(y, 3)) for _, x, y in all_fixed}
     print(f"vias nudged to clearance: {nudge_vias(tracks, vias, fixed)}")
     print(f"segments < {MIN_SEGMENT} mm: {before} before cleaning, {short_segments(tracks)} after")
     known = {(round(v["at"][0], 3), round(v["at"][1], 3)) for v in vias}
-    vias += [{"net": "GND", "at": (x, y)} for x, y in stitch_vias() + BELL_GND_VIAS if (round(x, 3), round(y, 3)) not in known]
+    for net, x, y in all_fixed:
+        if (round(x, 3), round(y, 3)) in known:
+            continue
+        if net == "GND" or any(
+            t["net"] == net and _seg_dist(x, y, *a, *b) < 0.05
+            for t in tracks
+            for a, b in zip(t["points"], t["points"][1:])
+        ):
+            vias.append({"net": net, "at": (x, y)})
     stitching = ground_stitching(tracks, vias)
     vias += [{"net": "GND", "at": (x, y)} for x, y in stitching]
     with open(ROUTES, "w") as f:
         json.dump({"tracks": tracks, "vias": vias}, f, indent=1)
     print(f"{len(tracks)} tracks, {len(vias)} vias ({len(stitching)} ground stitching) -> {ROUTES}")
+
+
+def _target_width_mm(net):
+    for cls, names in CLASSES.items():
+        if net in names:
+            return WIDTH_UM[cls] / 1000.0
+    return WIDTH_UM["signal"] / 1000.0
+
+
+def audit():
+    """Print quantitative routing, clearance, and DFM audit metrics for the board and routes.json."""
+    routes = json.load(open(ROUTES))
+    tracks, vias = routes["tracks"], routes["vias"]
+    pads = world_pads()
+    vr = VIA[0] / 2000.0
+    seg_count = sum(max(len(t["points"]) - 1, 0) for t in tracks)
+    fcu_mm = sum(math.dist(a, b) for t in tracks if t["layer"] == "F.Cu" for a, b in zip(t["points"], t["points"][1:]))
+    bcu_mm = sum(math.dist(a, b) for t in tracks if t["layer"] == "B.Cu" for a, b in zip(t["points"], t["points"][1:]))
+    total_mm = fcu_mm + bcu_mm
+    bcu_pct = (100.0 * bcu_mm / total_mm) if total_mm > 0 else 0.0
+    print(f"Tracks: {len(tracks)} ({seg_count} segments), Vias: {len(vias)}")
+    print(f"Length: F.Cu={fcu_mm:.2f} mm, B.Cu={bcu_mm:.2f} mm ({bcu_pct:.2f}%), Total={total_mm:.2f} mm")
+
+    net_stats = {}
+    for t in tracks:
+        net = t["net"]
+        w = t["width"]
+        tlen = sum(math.dist(a, b) for a, b in zip(t["points"], t["points"][1:]))
+        b_len = tlen if t["layer"] == "B.Cu" else 0.0
+        target = _target_width_mm(net)
+        st = net_stats.setdefault(net, {"min_w": w, "max_w": w, "target": target, "len": 0.0, "bcu": 0.0, "necked": 0.0, "sub20": 0.0})
+        st["min_w"] = min(st["min_w"], w)
+        st["max_w"] = max(st["max_w"], w)
+        st["len"] += tlen
+        st["bcu"] += b_len
+        if w < target - 1e-6:
+            st["necked"] += tlen
+        if w < 0.20 - 1e-6:
+            st["sub20"] += tlen
+
+    key_nets = ["+3V3", "+5V", "VBUS", "+3V3A", "VBST_IN", "BST_SW", "VBELL",
+                "USB_DP", "USB_DN", "USB_DP_EXT", "USB_DN_EXT", "USB_DP_ESP", "USB_DN_ESP"]
+    extra_necked = sorted(n for n, st in net_stats.items() if n not in key_nets and st["necked"] > 0)
+    print("Net widths (min/target mm, necked mm, <0.20 mm):")
+    for net in key_nets + extra_necked:
+        st = net_stats.get(net)
+        if not st:
+            continue
+        print(f"  {net:12s} min={st['min_w']:.3f} max={st['max_w']:.3f} target={st['target']:.3f} "
+              f"len={st['len']:.2f} necked={st['necked']:.2f} sub0.20={st['sub20']:.2f}")
+
+    usb_nets = ("USB_DN_EXT", "USB_DP_EXT", "USB_DN", "USB_DP", "USB_DN_ESP", "USB_DP_ESP")
+    print("USB lengths & B.Cu:")
+    for net in usb_nets:
+        st = net_stats.get(net, {"len": 0.0, "bcu": 0.0})
+        print(f"  {net:12s} len={st['len']:.2f} mm, B.Cu={st['bcu']:.2f} mm")
+    dn_mid = net_stats.get("USB_DN", {"len": 0.0})["len"]
+    dp_mid = net_stats.get("USB_DP", {"len": 0.0})["len"]
+    dn_tot = sum(net_stats.get(n, {"len": 0.0})["len"] for n in ("USB_DN_EXT", "USB_DN", "USB_DN_ESP"))
+    dp_tot = sum(net_stats.get(n, {"len": 0.0})["len"] for n in ("USB_DP_EXT", "USB_DP", "USB_DP_ESP"))
+    usb_fcu_segs = [(t["net"], a, b) for t in tracks if t["net"].startswith("USB_") and t["layer"] == "F.Cu"
+                    for a, b in zip(t["points"], t["points"][1:])]
+    bcu_segs = [(t["net"], a, b) for t in tracks if t["layer"] == "B.Cu" and not t["net"].startswith("USB_")
+                for a, b in zip(t["points"], t["points"][1:])]
+    usb_bcu_cross = [(un, bn) for un, a, b in usb_fcu_segs for bn, c, d in bcu_segs if _seg_seg_dist(a, b, c, d) == 0.0]
+    print(f"  USB_DP/DN skew={abs(dp_mid - dn_mid):.2f} mm, total DP/DN(+EXT/ESP)={dp_tot:.2f}/{dn_tot:.2f} mm "
+          f"(skew={abs(dp_tot - dn_tot):.2f} mm), B.Cu crossings under USB={len(usb_bcu_cross)}")
+
+    en_st = net_stats.get("EN", {"len": 0.0, "bcu": 0.0})
+    print(f"EN: total={en_st['len']:.2f} mm, B.Cu={en_st['bcu']:.2f} mm")
+
+    hole_track_intrusions = 0
+    hole_via_intrusions = 0
+    for i, (hx, hy) in enumerate(gb.MOUNTING_HOLES, start=1):
+        t_hits = sum(1 for t in tracks for a, b in zip(t["points"], t["points"][1:])
+                     if _seg_dist(hx, hy, *a, *b) - t["width"] / 2 < HOLE_KEEPOUT_R - 1e-6)
+        v_hits = sum(1 for v in vias if math.hypot(v["at"][0] - hx, v["at"][1] - hy) - vr < HOLE_KEEPOUT_R - 1e-6)
+        hole_track_intrusions += t_hits
+        hole_via_intrusions += v_hits
+        print(f"  H{i} r={HOLE_KEEPOUT_R} mm intrusions: tracks={t_hits}, vias={v_hits}")
+    print(f"H1-H4 total r={HOLE_KEEPOUT_R} mm intrusions: tracks={hole_track_intrusions}, vias={hole_via_intrusions}")
+
+    jx0, jy0, jx1, jy1 = gb.J1_SHELL_KEEPOUT
+    j1_inner = (jx0, jy0 + 0.82, jx1, jy1 - 0.82)
+    j1_non_gnd_tracks = sum(1 for t in tracks if t["layer"] == "F.Cu" and t["net"] != "GND"
+                            for a, b in zip(t["points"], t["points"][1:])
+                            if _seg_box_dist(a, b, gb.J1_SHELL_KEEPOUT) - t["width"] / 2 < -1e-6)
+    j1_inner_tracks = sum(1 for t in tracks if t["layer"] == "F.Cu"
+                          for a, b in zip(t["points"], t["points"][1:])
+                          if _seg_box_dist(a, b, j1_inner) - t["width"] / 2 < -1e-6)
+    j1_vias = sum(1 for v in vias if _box_dist(*v["at"], gb.J1_SHELL_KEEPOUT) - vr < -1e-6)
+    print(f"J1 metal-shell F.Cu intrusions: non_gnd_tracks={j1_non_gnd_tracks}, inner_any_tracks={j1_inner_tracks}, vias={j1_vias}")
+
+    ant_tracks = sum(1 for t in tracks for a, b in zip(t["points"], t["points"][1:])
+                     if _seg_box_dist(a, b, gb.ANTENNA_KEEPOUT) - t["width"] / 2 < -1e-6)
+    ant_vias = sum(1 for v in vias if _box_dist(*v["at"], gb.ANTENNA_KEEPOUT) - vr < -1e-6)
+    usb_ant_d = min(
+        [_seg_box_dist(a, b, gb.ANTENNA_KEEPOUT) - t["width"] / 2
+         for t in tracks if t["net"].startswith("USB_") for a, b in zip(t["points"], t["points"][1:])]
+        + [_box_dist(*v["at"], gb.ANTENNA_KEEPOUT) - vr for v in vias if v["net"].startswith("USB_")],
+        default=999.0,
+    )
+    print(f"Antenna keepout violations: tracks={ant_tracks}, vias={ant_vias}; min USB-to-antenna dist={usb_ant_d:.2f} mm")
+
+    print("*_SW trace lengths:")
+    for net in sorted(n for n in net_stats if n.endswith("_SW")):
+        print(f"  {net:14s} {net_stats[net]['len']:.2f} mm")
+
+    min_via_track_clr = 999.0
+    for v in vias:
+        vx, vy = v["at"]
+        for t in tracks:
+            if t["net"] == v["net"]:
+                continue
+            for a, b in zip(t["points"], t["points"][1:]):
+                min_via_track_clr = min(min_via_track_clr, _seg_dist(vx, vy, *a, *b) - t["width"] / 2 - vr)
+    short_cnt = short_segments(tracks)
+    allowed_pad_vias = {(round(x, 3), round(y, 3)) for x, y in stitch_vias()}
+    unexpected_pad_vias = []
+    for v in vias:
+        vx, vy = v["at"]
+        if (round(vx, 3), round(vy, 3)) in allowed_pad_vias:
+            continue
+        for p in pads:
+            if p["kind"] == "smd" and _pad_dist(vx, vy, p) < vr - 1e-6:
+                unexpected_pad_vias.append((v["net"], round(vx, 3), round(vy, 3), f"{p['ref']}.{p['pad']}"))
+    print(f"Min via-to-other-net-track clearance={min_via_track_clr:.4f} mm, short segments (<{MIN_SEGMENT} mm)={short_cnt}, unexpected vias in SMD pads={len(unexpected_pad_vias)}")
+    if unexpected_pad_vias:
+        print("  unexpected pad vias:", unexpected_pad_vias[:10])
 
 
 if __name__ == "__main__":
@@ -645,3 +1084,5 @@ if __name__ == "__main__":
         route()
     elif cmd == "routes":
         write_routes()
+    elif cmd == "audit":
+        audit()

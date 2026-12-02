@@ -31,38 +31,40 @@ ANTENNA_KEEPOUT = (63.5, 0.0, 84.5, 7.0)
 MOUNTING_HOLES = [(4.0, 4.0), (4.0, 61.0), (86.0, 61.0), (58.0, 4.0)]
 # Assembly fiducials: 1.0 mm copper dot, 2.0 mm mask opening, no net, three non-collinear spots.
 # The 2 mm mask openings must stay clear of copper: autoroute.py gives Freerouting an F.Cu keepout over each.
-FIDUCIALS = [(12.0, 6.5), (86.5, 4.0), (6.0, 37.5)]
+FIDUCIALS = [(12.0, 6.5), (85.5, 33.5), (6.0, 37.5)]
+# Metal shell F.Cu keepout under J1 (x=0..cx+1.55, y=cy+-4.47); S1 shell legs sit at y=cy+-4.33.
+J1_SHELL_KEEPOUT = (0.0, 15.53, 6.15, 24.47)
 RC_X = {"HOOK": 50.0, "NSI": 53.5, "NSA": 57.0, "AUX": 60.5}
 
 # ref -> (x mm, y mm, rotation degrees counterclockwise on screen)
 PLACEMENT = {
     # USB-C, ESD, power
-    "J1": (5.1, 20.0, 270), "U1": (13.0, 20.0, 0), "R1": (11.0, 15.0, 0), "R2": (11.0, 25.0, 0),
-    "R3": (6.0, 28.5, 0), "C1": (6.0, 30.0, 0),
-    # LDO: input cap under pins 1-3; C6 right above the output pin 5, the bulk caps C4/C5 next to it.
-    "F1": (12.0, 9.5, 0), "C2": (17.0, 5.5, 0), "C3": (20.5, 13.6, 0), "U2": (21.0, 10.5, 0),
-    "C6": (20.0, 7.4, 90), "C4": (23.5, 8.5, 270), "C5": (25.8, 8.5, 270),
+    "J1": (4.6, 20.0, 270), "U1": (13.8, 20.0, 270), "C36": (17.55, 20.0, 0),
+    "R1": (11.0, 15.0, 0), "R2": (11.0, 25.0, 0),
+    # LDO: rotated 270° so +5V enters on the left, +3V3 exits right to C6/C4, and GND opens wide to the right.
+    "F1": (12.0, 9.5, 0), "C2": (16.4, 7.6, 90), "C3": (17.6, 12.6, 270), "U2": (21.0, 10.5, 270),
+    "C6": (24.2, 8.4, 90), "C4": (26.0, 7.8, 90),
     "FB1": (35.5, 17.2, 0), "C7": (40.8, 17.2, 0), "C8": (44.2, 17.2, 0),
     # ESP32-S3 module and its support parts
-    "U3": (74.0, 16.39, 0), "C9": (60.9, 8.77, 180), "C10": (63.6, 8.49, 90),
-    "R4": (62.4, 10.24, 0), "C11": (60.2, 10.24, 180),
+    "U3": (74.0, 16.39, 0), "C9": (62.5, 7.6, 90), "C10": (63.9, 8.35, 90),
+    "R4": (62.5, 10.1, 0), "C11": (60.5, 11.1, 270), "R55": (58.5, 10.2, 180),
     # 22R series resistors next to the module pins: USB D-/D+ (pins 13/14) and MCLK (pin 4)
-    "R35": (62.4, 22.74, 0), "R36": (62.4, 24.01, 0), "R37": (62.4, 11.31, 0),
-    "SW1": (66.0, 33.0, 0), "SW2": (78.0, 33.0, 0), "R5": (78.0, 29.2, 0),
+    "R35": (62.4, 22.74, 0), "R36": (62.4, 24.01, 0), "R37": (62.4, 11.8, 0),
+    "SW1": (53.5, 11.6, 0), "SW2": (78.0, 33.0, 0), "R5": (78.0, 29.2, 0),
     "R6": (72.0, 28.6, 0), "D1": (72.0, 30.6, 0),
-    # UART header on the right edge beside the module's UART pins; expansion header on the bottom edge,
-    # so the module's right-hand pins have a free corridor down to the bell driver.
-    "J2": (86.5, 25.5, 90), "J3": (73.0, 60.0, 0),
+    # UART header on the right edge beside the module's UART pins (with R54 series resistor); expansion header
+    # on the bottom edge, so the module's right-hand pins have a free corridor down to the bell driver.
+    "J2": (86.5, 25.5, 90), "R54": (86.5, 11.74, 270), "J3": (73.0, 60.0, 0),
     # Codec (digital side faces the module, analog side faces the handset)
     "U4": (45.0, 22.0, 90),
     # Decoupling within ~1-3 mm of the pins: C12/C13 at DVDD/PVDD, C15 at AVDD, C17-C19 under VMID/ADCVREF/DACVREF.
-    "C12": (48.0, 21.2, 90), "C13": (49.1, 21.2, 90), "C14": (52.8, 22.4, 90),
+    "C12": (48.0, 21.18, 90), "C13": (49.1, 21.18, 90), "C14": (52.8, 22.4, 90),
     "C15": (42.0, 20.6, 90), "C16": (39.0, 20.4, 90),
     "C19": (41.8, 24.9, 270), "C18": (42.8, 24.9, 270), "C17": (43.8, 25.0, 270),
-    "C21": (45.4, 27.4, 90), "C22": (46.8, 27.4, 90), "C20": (45.4, 29.9, 90), "R13": (46.8, 29.9, 90),
+    "C22": (45.4, 27.4, 90), "C21": (46.8, 27.4, 90), "R13": (45.4, 29.9, 90), "C20": (46.8, 29.9, 90),
     "R9": (42.0, 32.0, 90), "R11": (43.4, 32.0, 90), "R12": (44.8, 32.0, 90), "R10": (48.8, 32.6, 90),
     "R7": (52.0, 26.2, 0), "R8": (52.0, 27.6, 0),
-    "C23": (35.6, 21.0, 0), "C24": (35.6, 23.4, 0), "R14": (31.4, 21.0, 0), "R15": (31.4, 23.4, 0),
+    "C23": (35.6, 21.0, 180), "C24": (35.6, 23.4, 180), "R14": (31.4, 21.0, 180), "R15": (31.4, 23.4, 180),
     # Relay, driver and interlock
     "K1": (30.0, 40.0, 0), "D2": (23.0, 40.0, 90), "Q1": (19.5, 39.0, 0), "R16": (19.5, 35.5, 0),
     "R17": (16.5, 35.5, 90), "Q2": (14.0, 39.0, 0),
@@ -83,18 +85,18 @@ PLACEMENT.update({
     "C30": (74.5, 41.4, 0), "L1": (74.5, 45.0, 0), "U6": (79.0, 45.0, 180), "C31": (77.8, 47.7, 0),
     "D3": (79.5, 42.0, 180), "C33": (83.2, 43.0, 270),
     "R41": (80.4, 48.0, 0), "C32": (80.4, 49.3, 0), "R43": (82.6, 47.8, 90), "R42": (83.9, 47.8, 90),
-    "U7": (75.0, 52.5, 180), "R44": (71.5, 48.6, 90), "R45": (73.4, 47.9, 0), "R46": (75.6, 47.9, 0),
-    "C34": (70.6, 55.0, 90), "C35": (68.6, 53.5, 90), "D4": (66.0, 51.5, 90),
-    "D5": (80.0, 53.5, 90), "TP8": (66.0, 47.5, 0),
+    "U7": (75.0, 53.4, 180), "R44": (71.5, 49.5, 90), "R45": (73.4, 48.8, 0), "R46": (75.6, 48.8, 0),
+    "C34": (70.6, 55.9, 90), "C35": (68.6, 54.4, 90), "D4": (66.0, 52.4, 90),
+    "D5": (80.0, 54.4, 90), "TP8": (66.0, 47.5, 0),
 })
 # Test points (TPn: +5V, +3V3, +3V3A, GND, GND, EN, BOOT)
 PLACEMENT.update({
     "TP1": (12.5, 4.0, 0),    # +5V, beside the polyfuse
-    "TP2": (30.0, 12.5, 0),   # +3V3, by the LDO bulk caps
-    "TP3": (38.0, 13.0, 0),   # +3V3A, by the codec supply filter
-    "TP4": (34.0, 9.5, 0),    # GND, with the supply test points
+    "TP2": (29.0, 8.8, 0),    # +3V3, on the main trunk right of C4
+    "TP3": (35.5, 19.1, 0),   # +3V3A, beside the codec supply filter
+    "TP4": (34.0, 6.2, 0),    # GND, above the supply trunk
     "TP5": (10.0, 33.0, 0),   # GND, by the USB-C connector
-    "TP6": (56.0, 11.0, 0),   # EN, by the module reset circuit
+    "TP6": (58.93, 12.6, 0),   # EN, by the module reset circuit
     "TP7": (78.0, 38.0, 0),   # BOOT, below the boot button
 })
 # Phone inputs: one column per signal (10k pull-up, 1k series, capacitor).
@@ -107,12 +109,8 @@ for _sig, (_pu, _ser, _cap) in zip(RC_X, [("R27", "R28", "C25"), ("R29", "R30", 
 
 def parts():
     """Yield (ref, symbol key, value, footprint name, {pin: net}) in schematic order."""
-    counters = {}
-    for _, _, sheet_parts in gs.SHEETS:
-        for skey, value, fp, _, conns in sheet_parts:
-            prefix = gs.SYMBOLS[skey]["ref"]
-            counters[prefix] = counters.get(prefix, 0) + 1
-            yield f"{prefix}{counters[prefix]}", skey, value, gs.jlc(skey, value, fp)[1], conns
+    for _, _, _, ref, skey, value, fp, _, conns in gs.iter_parts():
+        yield ref, skey, value, gs.jlc(skey, value, fp)[1], conns
 
 
 def load(name):
@@ -204,13 +202,13 @@ def build():
                 f'    (property "Value" {gs.q(value)} (at 0 2 0) (layer "F.Fab"))',
                 *pads, '  )']
     for i, (hx, hy) in enumerate(MOUNTING_HOLES, start=1):
-        out += [f'  (footprint "jlc:MountingHole_3.2mm_M3" (layer "F.Cu") (attr board_only)',
+        out += ['  (footprint "jlc:MountingHole_3.2mm_M3" (layer "F.Cu") (attr board_only)',
                 f'    (uuid {gs.q(gs.uid("mh", i))}) (at {hx:.2f} {hy:.2f})',
                 f'    (property "Reference" "H{i}" (at 0 -3 0) (layer "F.SilkS"))',
                 '    (pad "" np_thru_hole circle (at 0 0) (size 3.2 3.2) (drill 3.2) (layers *.Cu *.Mask))',
                 '  )']
     for i, (fx, fy) in enumerate(FIDUCIALS, start=1):
-        out += [f'  (footprint "jlc:Fiducial_1mm_Mask2mm" (layer "F.Cu") (attr smd board_only)',
+        out += ['  (footprint "jlc:Fiducial_1mm_Mask2mm" (layer "F.Cu") (attr smd board_only)',
                 f'    (uuid {gs.q(gs.uid("fid", i))}) (at {fx:.2f} {fy:.2f})',
                 f'    (property "Reference" "FID{i}" (at 0 -2 0) (layer "F.SilkS"))',
                 '    (pad "" smd circle (at 0 0) (size 1 1) (layers "F.Cu" "F.Mask") (solder_mask_margin 0.5))',

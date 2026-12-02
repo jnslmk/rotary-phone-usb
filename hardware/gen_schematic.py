@@ -35,7 +35,7 @@ def two(name, ref, n1="", n2="", t="passive"):
     return {"kind": "two", "name": name, "ref": ref, "pins": [("1", n1, t), ("2", n2, t)]}
 
 
-P, I, O, B, W, NC = "passive", "input", "output", "bidirectional", "power_in", "no_connect"
+P, IN, OUT_PIN, B, W, NC = "passive", "input", "output", "bidirectional", "power_in", "no_connect"
 
 SYMBOLS = {
     "R": two("R", "R"),
@@ -50,7 +50,7 @@ SYMBOLS = {
     "TVS": two("D_TVS", "D", "K", "A"),
     "TVS_BI": two("D_TVS_Bidir", "D"),
     "TP": box("TestPoint", "TP", [("1", "1", P)], [], width=5.08),
-    "NMOS": box("NMOS_GSD", "Q", [("1", "G", I), ("2", "S", P)], [("3", "D", P)], width=7.62),
+    "NMOS": box("NMOS_GSD", "Q", [("1", "G", IN), ("2", "S", P)], [("3", "D", P)], width=7.62),
     "CONN2": box("Conn_1x02", "J", [(str(i), f"P{i}", P) for i in range(1, 3)], [], width=5.08),
     "CONN3": box("Conn_1x03", "J", [(str(i), f"P{i}", P) for i in range(1, 4)], [], width=5.08),
     "CONN4": box("Conn_1x04", "J", [(str(i), f"P{i}", P) for i in range(1, 5)], [], width=5.08),
@@ -65,28 +65,28 @@ SYMBOLS = {
     "USBLC6": box("USBLC6-2SC6", "U",
                   [("1", "IO1", P), ("6", "IO1", P), ("3", "IO2", P), ("4", "IO2", P)],
                   [("5", "VBUS", W), ("2", "GND", W)], width=12.7),
-    "AP2112K": box("AP2112K-3.3", "U", [("1", "VIN", W), ("3", "EN", I), ("2", "GND", W)],
+    "AP2112K": box("AP2112K-3.3", "U", [("1", "VIN", W), ("3", "EN", IN), ("2", "GND", W)],
                    [("5", "VOUT", "power_out"), ("4", "NC", NC)], width=12.7),
-    "TPS2553": box("TPS2553", "U", [("1", "IN", W), ("3", "EN", I), ("5", "ILIM", P)],
-                   [("6", "OUT", "power_out"), ("4", "~FAULT", O), ("2", "GND", W)], width=12.7),
-    "TPS61170": box("TPS61170", "U", [("6", "VIN", W), ("5", "CTRL", I), ("2", "COMP", P)],
-                    [("4", "SW", P), ("1", "FB", I), ("3", "GND", W), ("7", "EP", W)], width=12.7),
-    "DRV8871": box("DRV8871", "U", [("5", "VM", W), ("3", "IN1", I), ("2", "IN2", I), ("4", "ILIM", P)],
-                   [("6", "OUT1", O), ("8", "OUT2", O), ("1", "GND", W), ("7", "PGND", W), ("9", "EP", W)],
+    "TPS2553": box("TPS2553", "U", [("1", "IN", W), ("3", "EN", IN), ("5", "ILIM", P)],
+                   [("6", "OUT", "power_out"), ("4", "~FAULT", OUT_PIN), ("2", "GND", W)], width=12.7),
+    "TPS61170": box("TPS61170", "U", [("6", "VIN", W), ("5", "CTRL", IN), ("2", "COMP", P)],
+                    [("4", "SW", P), ("1", "FB", IN), ("3", "GND", W), ("7", "EP", W)], width=12.7),
+    "DRV8871": box("DRV8871", "U", [("5", "VM", W), ("3", "IN1", IN), ("2", "IN2", IN), ("4", "ILIM", P)],
+                   [("6", "OUT1", OUT_PIN), ("8", "OUT2", OUT_PIN), ("1", "GND", W), ("7", "PGND", W), ("9", "EP", W)],
                    width=12.7),
     "G6K2": box("Relay_DPDT", "K",
                 [("1", "COIL+", P), ("8", "COIL-", P)],
                 [("3", "COM1", P), ("2", "NC1", P), ("4", "NO1", P),
                  ("6", "COM2", P), ("7", "NC2", P), ("5", "NO2", P)], width=12.7),
     "ES8311": box("ES8311", "U",
-                  [("1", "CCLK", I), ("19", "CDATA", B), ("20", "CE", I), ("2", "MCLK", I),
-                   ("6", "SCLK", B), ("8", "LRCK", B), ("9", "DSDIN", I), ("7", "ASDOUT", O),
+                  [("1", "CCLK", IN), ("19", "CDATA", B), ("20", "CE", IN), ("2", "MCLK", IN),
+                   ("6", "SCLK", B), ("8", "LRCK", B), ("9", "DSDIN", IN), ("7", "ASDOUT", OUT_PIN),
                    ("3", "PVDD", W), ("4", "DVDD", W), ("11", "AVDD", W)],
-                  [("18", "MIC1P", I), ("17", "MIC1N", I), ("12", "OUTP", O), ("13", "OUTN", O),
+                  [("18", "MIC1P", IN), ("17", "MIC1N", IN), ("12", "OUTP", OUT_PIN), ("13", "OUTN", OUT_PIN),
                    ("16", "VMID", P), ("15", "ADCVREF", P), ("14", "DACVREF", P),
                    ("5", "DGND", W), ("10", "AGND", W), ("21", "EP", W)], width=20.32),
     "WROOM": box("ESP32-S3-WROOM-1", "U",
-                 [("2", "3V3", W), ("3", "EN", I), ("27", "IO0", B), ("39", "IO1", B), ("38", "IO2", B),
+                 [("2", "3V3", W), ("3", "EN", IN), ("27", "IO0", B), ("39", "IO1", B), ("38", "IO2", B),
                   ("15", "IO3", B), ("4", "IO4", B), ("5", "IO5", B), ("6", "IO6", B), ("7", "IO7", B),
                   ("12", "IO8", B), ("17", "IO9", B), ("18", "IO10", B), ("19", "IO11", B),
                   ("20", "IO12", B), ("21", "IO13", B), ("22", "IO14", B), ("8", "IO15", B),
@@ -100,30 +100,28 @@ SYMBOLS = {
 }
 
 # ------------------------------------------------------------------ parts --
-# (symbol, value, footprint, mpn, {pin: net or None for no-connect})
+# (symbol, value, footprint, mpn, {pin: net or None for no-connect}[, ref])
 SHEETS = [
     ("power", "USB-C & power", [
         ("USBC", "USB-C", "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12", "HRO TYPE-C-31-M-12",
          {"A4B9": "VBUS", "B4A9": "VBUS", "A5": "CC1", "B5": "CC2",
-          "A6": "USB_DP", "B6": "USB_DP", "A7": "USB_DN", "B7": "USB_DN", "A8": None, "B8": None,
-          "A1B12": "GND", "B1A12": "GND", "S1": "USB_SHIELD"}),
+          "A6": "USB_DP_EXT", "B6": "USB_DP_EXT", "A7": "USB_DN_EXT", "B7": "USB_DN_EXT", "A8": None, "B8": None,
+          "A1B12": "GND", "B1A12": "GND", "S1": "GND"}),
         ("R", "5.1k", "R_0402", "", {"1": "CC1", "2": "GND"}),
         ("R", "5.1k", "R_0402", "", {"1": "CC2", "2": "GND"}),
-        ("R", "1M", "R_0402", "", {"1": "USB_SHIELD", "2": "GND"}),
-        ("C", "4.7n", "C_0402", "", {"1": "USB_SHIELD", "2": "GND"}),
         ("USBLC6", "USBLC6-2SC6", "Package_TO_SOT_SMD:SOT-23-6", "USBLC6-2SC6",
-         {"1": "USB_DN", "6": "USB_DN", "3": "USB_DP", "4": "USB_DP", "5": "VBUS", "2": "GND"}),
-        ("F", "PTC 0.75A hold", "Fuse:Fuse_1206_3216Metric", "", {"1": "VBUS", "2": "+5V"}),
-        ("C", "10u", "C_0805", "", {"1": "+5V", "2": "GND"}),
-        ("C", "100n", "C_0402", "", {"1": "+5V", "2": "GND"}),
+         {"1": "USB_DN_EXT", "6": "USB_DN", "3": "USB_DP_EXT", "4": "USB_DP", "5": "VBUS", "2": "GND"}),
+        ("C", "100n", "C_0402", "", {"1": "VBUS", "2": "GND"}, "C36"),
+        ("F", "PTC 1A hold", "Fuse:Fuse_1206_3216Metric", "nSMD100-16V", {"1": "VBUS", "2": "+5V"}),
+        ("C", "4.7u 25V", "C_0805", "CL21A475KAQNNNE", {"1": "+5V", "2": "GND"}, "C2"),
+        ("C", "100n", "C_0402", "", {"1": "+5V", "2": "GND"}, "C3"),
         ("AP2112K", "AP2112K-3.3", "Package_TO_SOT_SMD:SOT-23-5", "AP2112K-3.3TRG1",
          {"1": "+5V", "3": "+5V", "2": "GND", "5": "+3V3", "4": None}),
-        ("C", "10u", "C_0805", "", {"1": "+3V3", "2": "GND"}),
-        ("C", "22u", "C_0805", "", {"1": "+3V3", "2": "GND"}),
-        ("C", "100n", "C_0402", "", {"1": "+3V3", "2": "GND"}),
+        ("C", "10u", "C_0805", "", {"1": "+3V3", "2": "GND"}, "C4"),
+        ("C", "100n", "C_0402", "", {"1": "+3V3", "2": "GND"}, "C6"),
         ("FB", "600R@100MHz", "Inductor_SMD:L_0603_1608Metric", "", {"1": "+3V3", "2": "+3V3A"}),
-        ("C", "10u", "C_0805", "", {"1": "+3V3A", "2": "GND"}),
-        ("C", "100n", "C_0402", "", {"1": "+3V3A", "2": "GND"}),
+        ("C", "10u", "C_0805", "", {"1": "+3V3A", "2": "GND"}, "C7"),
+        ("C", "100n", "C_0402", "", {"1": "+3V3A", "2": "GND"}, "C8"),
     ]),
     ("mcu", "ESP32-S3", [
         ("WROOM", "ESP32-S3-WROOM-1-N16R8", "RF_Module:ESP32-S3-WROOM-1", "ESP32-S3-WROOM-1-N16R8",
@@ -133,19 +131,21 @@ SHEETS = [
           "22": "AUX_KEY", "8": "I2S_DIN", "9": None, "10": None, "11": None,
           "13": "USB_DN_ESP", "14": "USB_DP_ESP", "23": "LED_STATUS", "28": None, "29": None, "30": None,
           "31": "BELL_EN", "32": "BELL_IN1", "33": "BELL_IN2", "34": "BELL_FAULT", "35": "EXP_IO42",
-          "37": "UART_TX", "36": "UART_RX", "26": None, "16": None, "24": None, "25": None,
+          "37": "UART_TX_ESP", "36": "UART_RX", "26": None, "16": None, "24": None, "25": None,
           "1": "GND", "40": "GND", "41": "GND"}),
-        ("C", "10u", "C_0805", "", {"1": "+3V3", "2": "GND"}),
-        ("C", "100n", "C_0402", "", {"1": "+3V3", "2": "GND"}),
-        ("R", "10k", "R_0402", "", {"1": "+3V3", "2": "EN"}),
-        ("C", "1u", "C_0402", "", {"1": "EN", "2": "GND"}),
-        ("SW", "RESET", "TS-1187A", "", {"1": "EN", "2": "GND"}),
-        ("R", "10k", "R_0402", "", {"1": "+3V3", "2": "BOOT"}),
+        ("C", "10u", "C_0805", "", {"1": "+3V3", "2": "GND"}, "C9"),
+        ("C", "100n", "C_0402", "", {"1": "+3V3", "2": "GND"}, "C10"),
+        ("R", "10k", "R_0402", "", {"1": "+3V3", "2": "EN"}, "R4"),
+        ("C", "1u", "C_0402", "", {"1": "EN", "2": "GND"}, "C11"),
+        ("R", "100R", "R_0402", "", {"1": "EN", "2": "RESET_SW"}, "R55"),
+        ("SW", "RESET", "TS-1187A", "", {"1": "RESET_SW", "2": "GND"}),
+        ("R", "10k", "R_0402", "", {"1": "+3V3", "2": "BOOT"}, "R5"),
         ("SW", "BOOT", "TS-1187A", "", {"1": "BOOT", "2": "GND"}),
-        ("R", "1k", "R_0402", "", {"1": "LED_STATUS", "2": "LED_A"}),
+        ("R", "330R", "R_0402", "0402WGF3300TCE", {"1": "LED_STATUS", "2": "LED_A"}, "R6"),
         ("LED", "green", "LED_0805", "", {"1": "LED_A", "2": "GND"}),
         ("CONN3", "UART", "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical", "",
          {"1": "GND", "2": "UART_TX", "3": "UART_RX"}),
+        ("R", "100R", "R_0402", "", {"1": "UART_TX_ESP", "2": "UART_TX"}, "R54"),
         ("CONN6", "EXPANSION", "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical", "",
          {"1": "+5V", "2": "+3V3", "3": "GND", "4": "I2C_SDA", "5": "I2C_SCL", "6": "EXP_IO42"}),
     ]),
@@ -155,30 +155,30 @@ SHEETS = [
           "8": "I2S_LRCK", "9": "I2S_DOUT", "7": "I2S_DIN", "3": "+3V3", "4": "+3V3", "11": "+3V3A",
           "18": "CODEC_MICP", "17": "CODEC_MICN", "12": "CODEC_OUTP", "13": "CODEC_OUTN",
           "16": "VMID", "15": "ADCVREF", "14": "DACVREF", "5": "GND", "10": "GND", "21": "GND"}),
-        ("C", "100n", "C_0402", "", {"1": "+3V3", "2": "GND"}),
-        ("C", "100n", "C_0402", "", {"1": "+3V3", "2": "GND"}),
-        ("C", "10u", "C_0603", "", {"1": "+3V3", "2": "GND"}),
-        ("C", "100n", "C_0402", "", {"1": "+3V3A", "2": "GND"}),
-        ("C", "10u", "C_0603", "", {"1": "+3V3A", "2": "GND"}),
-        ("C", "1u", "C_0402", "", {"1": "VMID", "2": "GND"}),
-        ("C", "1u", "C_0402", "", {"1": "ADCVREF", "2": "GND"}),
-        ("C", "1u", "C_0402", "", {"1": "DACVREF", "2": "GND"}),
-        ("R", "2.2k", "R_0402", "", {"1": "+3V3", "2": "I2C_SDA"}),
-        ("R", "2.2k", "R_0402", "", {"1": "+3V3", "2": "I2C_SCL"}),
+        ("C", "100n", "C_0402", "", {"1": "+3V3", "2": "GND"}, "C12"),
+        ("C", "100n", "C_0402", "", {"1": "+3V3", "2": "GND"}, "C13"),
+        ("C", "10u", "C_0603", "", {"1": "+3V3", "2": "GND"}, "C14"),
+        ("C", "100n", "C_0402", "", {"1": "+3V3A", "2": "GND"}, "C15"),
+        ("C", "10u", "C_0603", "", {"1": "+3V3A", "2": "GND"}, "C16"),
+        ("C", "1u", "C_0402", "", {"1": "VMID", "2": "GND"}, "C17"),
+        ("C", "1u", "C_0402", "", {"1": "ADCVREF", "2": "GND"}, "C18"),
+        ("C", "1u", "C_0402", "", {"1": "DACVREF", "2": "GND"}, "C19"),
+        ("R", "2.2k", "R_0402", "", {"1": "+3V3", "2": "I2C_SDA"}, "R7"),
+        ("R", "2.2k", "R_0402", "", {"1": "+3V3", "2": "I2C_SCL"}, "R8"),
         # Microphone: electret bias (default) or carbon-capsule bias, chosen by which 0R is fitted.
-        ("R", "2.2k", "R_0402", "", {"1": "+3V3A", "2": "MICB_ELECTRET"}),
-        ("R", "150R 1/4W", "R_1206", "", {"1": "+5V", "2": "MICB_CARBON"}),
-        ("R", "0R", "R_0402", "", {"1": "MICB_ELECTRET", "2": "MIC_P"}),   # electret bias (fitted)
-        ("R", "DNP", "R_0402", "", {"1": "MICB_CARBON", "2": "MIC_P"}),    # carbon bias: fit 0R, remove the one above
-        ("C", "100p", "C_0402", "", {"1": "MIC_P", "2": "GND"}),
-        ("C", "1u", "C_0402", "", {"1": "MIC_P", "2": "CODEC_MICP"}),
-        ("C", "1u", "C_0402", "", {"1": "MIC_N", "2": "CODEC_MICN"}),
-        ("R", "0R", "R_0402", "", {"1": "MIC_N", "2": "GND"}),
+        ("R", "2.2k", "R_0402", "", {"1": "+3V3A", "2": "MICB_ELECTRET"}, "R9"),
+        ("R", "150R 1/4W", "R_1206", "", {"1": "+5V", "2": "MICB_CARBON"}, "R10"),
+        ("R", "0R", "R_0402", "", {"1": "MICB_ELECTRET", "2": "MIC_P"}, "R11"),   # electret bias (fitted)
+        ("R", "DNP", "R_0402", "", {"1": "MICB_CARBON", "2": "MIC_P"}, "R12"),    # carbon bias: fit 0R, remove the one above
+        ("C", "100p", "C_0402", "", {"1": "MIC_P", "2": "GND"}, "C20"),
+        ("C", "1u", "C_0402", "", {"1": "MIC_P", "2": "CODEC_MICP"}, "C21"),
+        ("C", "1u", "C_0402", "", {"1": "MIC_N", "2": "CODEC_MICN"}, "C22"),
+        ("R", "0R", "R_0402", "", {"1": "MIC_N", "2": "GND"}, "R13"),
         # Earpiece driver: DC block + series resistors (tune to earpiece impedance).
-        ("C", "22u", "C_0805", "", {"1": "CODEC_OUTP", "2": "OUTP_AC"}),
-        ("C", "22u", "C_0805", "", {"1": "CODEC_OUTN", "2": "OUTN_AC"}),
-        ("R", "33R", "R_0603", "", {"1": "OUTP_AC", "2": "AMP_P"}),
-        ("R", "33R", "R_0603", "", {"1": "OUTN_AC", "2": "AMP_N"}),
+        ("C", "22u", "C_0805", "", {"1": "CODEC_OUTP", "2": "OUTP_AC"}, "C23"),
+        ("C", "22u", "C_0805", "", {"1": "CODEC_OUTN", "2": "OUTN_AC"}, "C24"),
+        ("R", "33R", "R_0603", "", {"1": "OUTP_AC", "2": "AMP_P"}, "R14"),
+        ("R", "33R", "R_0603", "", {"1": "OUTN_AC", "2": "AMP_N"}, "R15"),
     ]),
     ("switch", "Earpiece relay & 3.5 mm jack", [
         ("G6K2", "G6K-2F-Y DC5", "Relay_SMD:Relay_DPDT_Omron_G6K-2F-Y", "G6K-2F-Y DC5",
@@ -187,21 +187,21 @@ SHEETS = [
         ("D", "1N4148W", "Diode_SMD:D_SOD-123", "1N4148W", {"1": "+5V", "2": "RELAY_COIL_N"}),
         ("NMOS", "AO3400A", "Package_TO_SOT_SMD:SOT-23", "AO3400A",
          {"1": "RELAY_GATE", "2": "GND", "3": "RELAY_COIL_N"}),
-        ("R", "1k", "R_0402", "", {"1": "RELAY_EN", "2": "RELAY_GATE"}),
-        ("R", "100k", "R_0402", "", {"1": "RELAY_GATE", "2": "GND"}),
+        ("R", "1k", "R_0402", "", {"1": "RELAY_EN", "2": "RELAY_GATE"}, "R16"),
+        ("R", "100k", "R_0402", "", {"1": "RELAY_GATE", "2": "GND"}, "R17"),
         # Hardware interlock: a plug in the jack forces the relay off.
         ("NMOS", "2N7002", "Package_TO_SOT_SMD:SOT-23", "2N7002",
          {"1": "JACK_DET_G", "2": "GND", "3": "RELAY_GATE"}),
-        ("R", "100k", "R_0402", "", {"1": "+3V3", "2": "JACK_TN"}),
-        ("R", "10k", "R_0402", "", {"1": "JACK_TN", "2": "JACK_DET_G"}),
-        ("R", "1M", "R_0402", "", {"1": "JACK_DET_G", "2": "GND"}),
-        ("R", "1k", "R_0402", "", {"1": "JACK_TN", "2": "JACK_DET"}),
-        ("R", "10k", "R_0402", "", {"1": "JACK_TIP", "2": "GND"}),
+        ("R", "100k", "R_0402", "", {"1": "+3V3", "2": "JACK_TN"}, "R18"),
+        ("R", "10k", "R_0402", "", {"1": "JACK_TN", "2": "JACK_DET_G"}, "R19"),
+        ("R", "1M", "R_0402", "", {"1": "JACK_DET_G", "2": "GND"}, "R20"),
+        ("R", "1k", "R_0402", "", {"1": "JACK_TN", "2": "JACK_DET"}, "R21"),
+        ("R", "10k", "R_0402", "", {"1": "JACK_TIP", "2": "GND"}, "R22"),
         # Passive L+R mono sum into the earpiece (works unpowered).
-        ("R", "220R", "R_0603", "", {"1": "JACK_TIP", "2": "JACK_SUM"}),
-        ("R", "220R", "R_0603", "", {"1": "JACK_RING", "2": "JACK_SUM"}),
-        ("R", "0R", "R_0603", "", {"1": "JACK_SUM", "2": "JACK_SUM_OUT"}),
-        ("R", "DNP", "R_0603", "", {"1": "JACK_SUM_OUT", "2": "JACK_SLEEVE"}),
+        ("R", "220R", "R_0603", "", {"1": "JACK_TIP", "2": "JACK_SUM"}, "R23"),
+        ("R", "220R", "R_0603", "", {"1": "JACK_RING", "2": "JACK_SUM"}, "R24"),
+        ("R", "0R", "R_0603", "", {"1": "JACK_SUM", "2": "JACK_SUM_OUT"}, "R25"),
+        ("R", "DNP", "R_0603", "", {"1": "JACK_SUM_OUT", "2": "JACK_SLEEVE"}, "R26"),
         ("CONN4", "3.5mm JACK", "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical", "",
          {"1": "JACK_TIP", "2": "JACK_RING", "3": "JACK_SLEEVE", "4": "JACK_TN"}),
     ]),
@@ -216,19 +216,23 @@ SHEETS = [
          {"1": "DIAL_NSI_SW", "2": "GND", "3": "DIAL_NSA_SW", "4": "GND", "5": "AUX_SW", "6": "GND"}),
     ] + [
         part
-        for sig, sw, cap in [("HOOK", "HOOK_SW", "100n"), ("DIAL_NSI", "DIAL_NSI_SW", "10n"),
-                             ("DIAL_NSA", "DIAL_NSA_SW", "10n"), ("AUX_KEY", "AUX_SW", "100n")]
+        for sig, sw, cap, r_pu, r_ser, c_flt in [
+            ("HOOK", "HOOK_SW", "100n", "R27", "R28", "C25"),
+            ("DIAL_NSI", "DIAL_NSI_SW", "10n", "R29", "R30", "C26"),
+            ("DIAL_NSA", "DIAL_NSA_SW", "10n", "R31", "R32", "C27"),
+            ("AUX_KEY", "AUX_SW", "100n", "R33", "R34", "C28"),
+        ]
         for part in [
-            ("R", "10k", "R_0402", "", {"1": "+3V3", "2": sw}),
-            ("R", "1k", "R_0402", "", {"1": sw, "2": sig}),
-            ("C", cap, "C_0402", "", {"1": sig, "2": "GND"}),
+            ("R", "10k", "R_0402", "", {"1": "+3V3", "2": sw}, r_pu),
+            ("R", "1k", "R_0402", "", {"1": sw, "2": sig}, r_ser),
+            ("C", cap, "C_0402", "", {"1": sig, "2": "GND"}, c_flt),
         ]
     ]),
     ("iface", "ESP32 interface: series resistors & test points", [
         # USB D-/D+ and codec MCLK: 22R in series, close to the module pins (damping / EMI).
-        ("R", "22R", "R_0402", "", {"1": "USB_DN", "2": "USB_DN_ESP"}),
-        ("R", "22R", "R_0402", "", {"1": "USB_DP", "2": "USB_DP_ESP"}),
-        ("R", "22R", "R_0402", "", {"1": "I2S_MCLK", "2": "I2S_MCLK_ESP"}),
+        ("R", "22R", "R_0402", "", {"1": "USB_DN", "2": "USB_DN_ESP"}, "R35"),
+        ("R", "22R", "R_0402", "", {"1": "USB_DP", "2": "USB_DP_ESP"}, "R36"),
+        ("R", "22R", "R_0402", "", {"1": "I2S_MCLK", "2": "I2S_MCLK_ESP"}, "R37"),
         # Test points (bare pads, not assembled by JLCPCB).
         ("TP", "5V", "TestPoint:TestPoint_Pad_D1.0mm", "", {"1": "+5V"}),
         ("TP", "3V3", "TestPoint:TestPoint_Pad_D1.0mm", "", {"1": "+3V3"}),
@@ -242,33 +246,33 @@ SHEETS = [
         # Current-limited, soft-started 5 V switch: off at reset (EN pulled down), ~220 mA limit (R_ILIM 120k).
         ("TPS2553", "TPS2553DBVR", "Package_TO_SOT_SMD:SOT-23-6", "TPS2553DBVR",
          {"1": "+5V", "3": "BELL_EN", "5": "BELL_ILIM", "6": "VBST_IN", "4": "BELL_FAULT", "2": "GND"}),
-        ("C", "100n", "C_0402", "", {"1": "+5V", "2": "GND"}),
-        ("R", "120k", "R_0402", "", {"1": "BELL_ILIM", "2": "GND"}),
-        ("R", "100k", "R_0402", "", {"1": "BELL_EN", "2": "GND"}),
-        ("R", "10k", "R_0402", "", {"1": "+3V3", "2": "BELL_FAULT"}),
-        ("C", "10u", "C_0805", "", {"1": "VBST_IN", "2": "GND"}),
+        ("C", "100n", "C_0402", "", {"1": "+5V", "2": "GND"}, "C29"),
+        ("R", "120k", "R_0402", "", {"1": "BELL_ILIM", "2": "GND"}, "R38"),
+        ("R", "100k", "R_0402", "", {"1": "BELL_EN", "2": "GND"}, "R39"),
+        ("R", "10k", "R_0402", "", {"1": "+3V3", "2": "BELL_FAULT"}, "R40"),
+        ("C", "10u", "C_0805", "", {"1": "VBST_IN", "2": "GND"}, "C30"),
         # Boost to 1.229 V x (1 + 220k/10k) = 28.3 V. CTRL tied to VIN: the boost runs whenever the switch is on.
         ("TPS61170", "TPS61170DRVR", "Package_SON:WSON-6-1EP_2x2mm_P0.65mm", "TPS61170DRVR",
          {"6": "VBST_IN", "5": "VBST_IN", "2": "BST_COMP", "4": "BST_SW", "1": "BST_FB", "3": "GND", "7": "GND"}),
-        ("C", "100n", "C_0402", "", {"1": "VBST_IN", "2": "GND"}),
+        ("C", "100n", "C_0402", "", {"1": "VBST_IN", "2": "GND"}, "C31"),
         ("L", "10uH", "Inductor_SMD:L_4x4mm", "SWPA4030S100MT", {"1": "VBST_IN", "2": "BST_SW"}),
         ("SCHOTTKY", "B5819W", "Diode_SMD:D_SOD-123", "B5819W SL", {"1": "VBELL", "2": "BST_SW"}),
-        ("R", "10k", "R_0402", "", {"1": "BST_COMP", "2": "BST_CC"}),
-        ("C", "1n", "C_0402", "", {"1": "BST_CC", "2": "GND"}),
-        ("R", "220k", "R_0402", "", {"1": "VBELL", "2": "BST_FB"}),
-        ("R", "10k", "R_0402", "", {"1": "BST_FB", "2": "GND"}),
-        ("C", "4.7u 50V", "C_1206", "", {"1": "VBELL", "2": "GND"}),
+        ("R", "10k", "R_0402", "", {"1": "BST_COMP", "2": "BST_CC"}, "R41"),
+        ("C", "1n", "C_0402", "", {"1": "BST_CC", "2": "GND"}, "C32"),
+        ("R", "220k", "R_0402", "", {"1": "VBELL", "2": "BST_FB"}, "R42"),
+        ("R", "10k", "R_0402", "", {"1": "BST_FB", "2": "GND"}, "R43"),
+        ("C", "4.7u 50V", "C_1206", "", {"1": "VBELL", "2": "GND"}, "C33"),
         # Clamp on the 28 V rail (30 V stand-off, 33.3-36.8 V breakdown): below the 40 V switch and 45 V bridge.
         ("TVS", "SMAJ30A", "Diode_SMD:D_SMA", "SMAJ30A", {"1": "VBELL", "2": "GND"}),
         # H-bridge: IN1/IN2 pulled down, so the outputs are high-Z (coast, then sleep) at reset.
         ("DRV8871", "DRV8871DDAR", "Package_SO:HSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.1mm", "DRV8871DDAR",
          {"5": "VBELL", "3": "BELL_IN1", "2": "BELL_IN2", "4": "BELL_RILIM", "6": "BELL_A", "8": "BELL_B",
           "1": "GND", "7": "GND", "9": "GND"}),
-        ("C", "100n 50V", "C_0603", "", {"1": "VBELL", "2": "GND"}),
-        ("C", "4.7u 50V", "C_1206", "", {"1": "VBELL", "2": "GND"}),
-        ("R", "330k", "R_0402", "", {"1": "BELL_RILIM", "2": "GND"}),
-        ("R", "100k", "R_0402", "", {"1": "BELL_IN1", "2": "GND"}),
-        ("R", "100k", "R_0402", "", {"1": "BELL_IN2", "2": "GND"}),
+        ("C", "100n 50V", "C_0603", "", {"1": "VBELL", "2": "GND"}, "C34"),
+        ("C", "4.7u 50V", "C_1206", "", {"1": "VBELL", "2": "GND"}, "C35"),
+        ("R", "330k", "R_0402", "", {"1": "BELL_RILIM", "2": "GND"}, "R44"),
+        ("R", "100k", "R_0402", "", {"1": "BELL_IN1", "2": "GND"}, "R45"),
+        ("R", "100k", "R_0402", "", {"1": "BELL_IN2", "2": "GND"}, "R46"),
         # Bidirectional clamp across the bell coil (+-28 V drive, 30 V stand-off).
         ("TVS_BI", "SMAJ30CA", "Diode_SMD:D_SMA", "SMAJ30CA", {"1": "BELL_A", "2": "BELL_B"}),
         ("CONN2", "BELL", "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical", "",
@@ -284,11 +288,13 @@ SHEETS = [
 # Footprints come from EasyEDA via easyeda2kicad and live in footprints/jlc.pretty.
 PASSIVES = {
     ("R", "5.1k", "R_0402"): "C25905", ("R", "1M", "R_0402"): "C26083", ("R", "10k", "R_0402"): "C25744",
-    ("R", "1k", "R_0402"): "C11702", ("R", "2.2k", "R_0402"): "C25879", ("R", "100k", "R_0402"): "C25741",
+    ("R", "1k", "R_0402"): "C11702", ("R", "100R", "R_0402"): "C25076", ("R", "330R", "R_0402"): "C25104",
+    ("R", "2.2k", "R_0402"): "C25879", ("R", "100k", "R_0402"): "C25741",
     ("R", "0R", "R_0402"): "C17168", ("R", "22R", "R_0402"): "C25092", ("R", "33R", "R_0603"): "C23140", ("R", "220R", "R_0603"): "C22962",
     ("R", "0R", "R_0603"): "C21189", ("R", "150R 1/4W", "R_1206"): "C17917",
     ("C", "100n", "C_0402"): "C1525", ("C", "1u", "C_0402"): "C52923", ("C", "10n", "C_0402"): "C15195",
     ("C", "100p", "C_0402"): "C1546", ("C", "4.7n", "C_0402"): "C1538", ("C", "10u", "C_0805"): "C15850",
+    ("C", "4.7u 25V", "C_0805"): "C1779",
     ("C", "22u", "C_0805"): "C45783", ("C", "10u", "C_0603"): "C19702",
     # Bell driver
     ("R", "120k", "R_0402"): "C25750", ("R", "220k", "R_0402"): "C25767", ("R", "330k", "R_0402"): "C25778",
@@ -300,7 +306,7 @@ PACKAGE_FP = {"R_0402": "R0402", "R_0603": "R0603", "R_1206": "R1206",
 SINGLES = {
     "USBC": ("C165948", "USB-C_SMD-TYPE-C-31-M-12_1"),
     "USBLC6": ("C7519", "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BL"),
-    "F": ("C70078", "F1206"),
+    "F": ("C70082", "F1206"),
     "TP": ("", "TestPoint_Pad_D1.0mm"),  # no LCSC part: left out of the JLCPCB BOM
     "AP2112K": ("C51118", "SOT-25-5_L2.9-W1.6-P0.95-LS2.8-BL"),
     "FB": ("C1002", "L0603"),
@@ -326,10 +332,37 @@ SINGLES = {
     "TVS": ("C113965", "SMA_L4.3-W2.6-LS5.2-RD"),
     "TVS_BI": ("C85104", "SMA_L4.4-W2.6-LS5.0-BI"),
 }
-BASIC = {"C25905", "C26083", "C25744", "C11702", "C25879", "C25741", "C17168", "C25092", "C23140", "C22962",
-         "C21189", "C1525", "C52923", "C15195", "C1546", "C1538", "C15850", "C45783", "C19702",
+BASIC = {"C25905", "C26083", "C25744", "C11702", "C25076", "C25104", "C25879", "C25741", "C17168", "C25092", "C23140",
+         "C22962", "C21189", "C1525", "C52923", "C15195", "C1546", "C1538", "C15850", "C1779", "C45783", "C19702",
          "C1002", "C318884", "C2297", "C81598", "C20917", "C8545",
          "C1523", "C29823", "C14663", "C8598"}
+
+
+def iter_parts():
+    """Yield (sheet_key, sheet_title, idx, ref, skey, value, fp, mpn, conns) in schematic order."""
+    explicit = set()
+    for _, _, parts in SHEETS:
+        for p in parts:
+            if len(p) == 6 and p[5]:
+                assert p[5] not in explicit, f"duplicate explicit ref {p[5]}"
+                explicit.add(p[5])
+    counters = {}
+    seen = set()
+    for key, title, parts in SHEETS:
+        for idx, p in enumerate(parts):
+            skey, value, fp, mpn, conns = p[:5]
+            if len(p) == 6 and p[5]:
+                ref = p[5]
+            else:
+                prefix = SYMBOLS[skey]["ref"]
+                while True:
+                    counters[prefix] = counters.get(prefix, 0) + 1
+                    ref = f"{prefix}{counters[prefix]}"
+                    if ref not in explicit:
+                        break
+            assert ref not in seen, f"duplicate ref {ref}"
+            seen.add(ref)
+            yield key, title, idx, ref, skey, value, fp, mpn, conns
 
 
 def jlc(skey, value, fp):
@@ -430,18 +463,21 @@ def label_len(net):
 def build():
     os.makedirs(OUT, exist_ok=True)
     root_uuid = uid("root")
+    all_parts = list(iter_parts())
     sheet_nets = {}
-    for key, _, parts in SHEETS:
-        sheet_nets[key] = {n for p in parts for n in p[4].values() if n}
+    by_sheet = {}
+    for item in all_parts:
+        key, _, _, _, _, _, _, _, conns = item
+        sheet_nets.setdefault(key, set()).update(n for n in conns.values() if n)
+        by_sheet.setdefault(key, []).append(item)
     net_sheets = {}
     for key, nets in sheet_nets.items():
         for n in nets:
             net_sheets.setdefault(n, set()).add(key)
 
-    counters = {}
     bom = []
     blocks = []
-    for page, (key, title, parts) in enumerate(SHEETS, start=2):
+    for page, (key, title, _) in enumerate(SHEETS, start=2):
         block_uuid = uid("block", key)
         path = f"/{root_uuid}/{block_uuid}"
         used_syms = {}
@@ -450,7 +486,7 @@ def build():
         x_cursor, y_cursor, row_h = 20.32, 25.4, 0
         page_w = 400
         pwr_n = 0
-        for idx, (skey, value, fp, mpn, conns) in enumerate(parts):
+        for _, _, idx, ref, skey, value, fp, mpn, conns in by_sheet.get(key, []):
             s = SYMBOLS[skey]
             lib, text = lib_symbol(skey, s)
             used_syms[lib] = text
@@ -478,9 +514,6 @@ def build():
             x_cursor += w + 5.08
             row_h = max(row_h, h)
 
-            prefix = s["ref"]
-            counters[prefix] = counters.get(prefix, 0) + 1
-            ref = f"{prefix}{counters[prefix]}"
             lcsc, fpname = jlc(skey, value, fp)
             fp = f"jlc:{fpname}"
             bom.append((ref, value, fp, mpn, lcsc, title))
@@ -572,7 +605,7 @@ def build():
         f'(uuid {q(root_uuid)})', '(paper "A4")',
         '(title_block (title "Rotary phone USB/HA controller"))',
         '(lib_symbols)', *root_items,
-        f'(sheet_instances (path "/" (page "1")))',
+        '(sheet_instances (path "/" (page "1")))',
         ')'])
     with open(os.path.join(OUT, f"{PROJECT}.kicad_sch"), "w") as f:
         f.write(root + "\n")
@@ -591,7 +624,6 @@ def build():
         f.write("Comment,Designator,Footprint,LCSC Part #\n")
         for (lcsc, value, fpname), refs in sorted(groups.items(), key=lambda g: g[1][0]):
             f.write(f'"{value}","{",".join(refs)}","{fpname}","{lcsc}"\n')
-    single = sorted(n for n, s in net_sheets.items() if len(s) == 1 and n not in POWER_NETS)
     return bom, net_sheets
 
 
