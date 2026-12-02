@@ -45,13 +45,16 @@ SYMBOLS = {
     "D": two("D", "D", "K", "A"),
     "LED": two("LED", "D", "A", "K"),  # KT-0805G: pad 1 anode, pad 2 cathode
     "SW": two("SW_Push", "SW"),
+    "L": two("L", "L"),
+    "SCHOTTKY": two("D_Schottky", "D", "K", "A"),
+    "TVS": two("D_TVS", "D", "K", "A"),
+    "TVS_BI": two("D_TVS_Bidir", "D"),
     "TP": box("TestPoint", "TP", [("1", "1", P)], [], width=5.08),
     "NMOS": box("NMOS_GSD", "Q", [("1", "G", I), ("2", "S", P)], [("3", "D", P)], width=7.62),
     "CONN2": box("Conn_1x02", "J", [(str(i), f"P{i}", P) for i in range(1, 3)], [], width=5.08),
     "CONN3": box("Conn_1x03", "J", [(str(i), f"P{i}", P) for i in range(1, 4)], [], width=5.08),
     "CONN4": box("Conn_1x04", "J", [(str(i), f"P{i}", P) for i in range(1, 5)], [], width=5.08),
-    "CONN5": box("Conn_1x05", "J", [(str(i), f"P{i}", P) for i in range(1, 6)], [], width=5.08),
-    "CONN10": box("Conn_1x10", "J", [(str(i), f"P{i}", P) for i in range(1, 11)], [], width=5.08),
+    "CONN6": box("Conn_1x06", "J", [(str(i), f"P{i}", P) for i in range(1, 7)], [], width=5.08),
     "USBC": box(
         "USB_C_Receptacle_USB2.0_16P", "J",
         [("A4B9", "VBUS", W), ("B4A9", "VBUS", W),
@@ -64,6 +67,13 @@ SYMBOLS = {
                   [("5", "VBUS", W), ("2", "GND", W)], width=12.7),
     "AP2112K": box("AP2112K-3.3", "U", [("1", "VIN", W), ("3", "EN", I), ("2", "GND", W)],
                    [("5", "VOUT", "power_out"), ("4", "NC", NC)], width=12.7),
+    "TPS2553": box("TPS2553", "U", [("1", "IN", W), ("3", "EN", I), ("5", "ILIM", P)],
+                   [("6", "OUT", "power_out"), ("4", "~FAULT", O), ("2", "GND", W)], width=12.7),
+    "TPS61170": box("TPS61170", "U", [("6", "VIN", W), ("5", "CTRL", I), ("2", "COMP", P)],
+                    [("4", "SW", P), ("1", "FB", I), ("3", "GND", W), ("7", "EP", W)], width=12.7),
+    "DRV8871": box("DRV8871", "U", [("5", "VM", W), ("3", "IN1", I), ("2", "IN2", I), ("4", "ILIM", P)],
+                   [("6", "OUT1", O), ("8", "OUT2", O), ("1", "GND", W), ("7", "PGND", W), ("9", "EP", W)],
+                   width=12.7),
     "G6K2": box("Relay_DPDT", "K",
                 [("1", "COIL+", P), ("8", "COIL-", P)],
                 [("3", "COM1", P), ("2", "NC1", P), ("4", "NO1", P),
@@ -119,10 +129,10 @@ SHEETS = [
         ("WROOM", "ESP32-S3-WROOM-1-N16R8", "RF_Module:ESP32-S3-WROOM-1", "ESP32-S3-WROOM-1-N16R8",
          {"2": "+3V3", "3": "EN", "27": "BOOT", "39": "JACK_DET", "38": "RELAY_EN", "15": None,
           "4": "I2S_MCLK_ESP", "5": "I2S_BCLK", "6": "I2S_LRCK", "7": "I2S_DOUT", "12": "I2C_SDA",
-          "17": "I2C_SCL", "18": "HOOK", "19": "DIAL_NSI", "20": "DIAL_NSA", "21": "DIAL_NSR",
+          "17": "I2C_SCL", "18": "HOOK", "19": "DIAL_NSI", "20": "DIAL_NSA", "21": None,
           "22": "AUX_KEY", "8": "I2S_DIN", "9": None, "10": None, "11": None,
           "13": "USB_DN_ESP", "14": "USB_DP_ESP", "23": "LED_STATUS", "28": None, "29": None, "30": None,
-          "31": "EXP_IO38", "32": "EXP_IO39", "33": "EXP_IO40", "34": "EXP_IO41", "35": "EXP_IO42",
+          "31": "BELL_EN", "32": "BELL_IN1", "33": "BELL_IN2", "34": "BELL_FAULT", "35": "EXP_IO42",
           "37": "UART_TX", "36": "UART_RX", "26": None, "16": None, "24": None, "25": None,
           "1": "GND", "40": "GND", "41": "GND"}),
         ("C", "10u", "C_0805", "", {"1": "+3V3", "2": "GND"}),
@@ -136,9 +146,8 @@ SHEETS = [
         ("LED", "green", "LED_0805", "", {"1": "LED_A", "2": "GND"}),
         ("CONN3", "UART", "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical", "",
          {"1": "GND", "2": "UART_TX", "3": "UART_RX"}),
-        ("CONN10", "EXPANSION", "Connector_PinHeader_2.54mm:PinHeader_1x10_P2.54mm_Vertical", "",
-         {"1": "+5V", "2": "+3V3", "3": "GND", "4": "I2C_SDA", "5": "I2C_SCL", "6": "EXP_IO38",
-          "7": "EXP_IO39", "8": "EXP_IO40", "9": "EXP_IO41", "10": "EXP_IO42"}),
+        ("CONN6", "EXPANSION", "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical", "",
+         {"1": "+5V", "2": "+3V3", "3": "GND", "4": "I2C_SDA", "5": "I2C_SCL", "6": "EXP_IO42"}),
     ]),
     ("audio", "Codec, mic, earpiece driver", [
         ("ES8311", "ES8311", "Package_DFN_QFN:QFN-20-1EP_3x3mm_P0.4mm_EP1.65x1.65mm", "ES8311",
@@ -201,13 +210,14 @@ SHEETS = [
          {"1": "EAR_A", "2": "EAR_B", "3": "MIC_P", "4": "MIC_N"}),
         ("CONN2", "HOOK", "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical", "",
          {"1": "HOOK_SW", "2": "GND"}),
-        ("CONN5", "DIAL", "Connector_JST:JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical", "",
-         {"1": "DIAL_NSI_SW", "2": "DIAL_NSA_SW", "3": "DIAL_NSR_SW", "4": "AUX_SW", "5": "GND"}),
+        # FeTAp 791-1 dial (4 wires): nsi and nsr sit in parallel between yellow and green, nsa between
+        # white and brown. Each contact pair gets its own ground pin, so no crimp holds two wires.
+        ("CONN6", "DIAL", "Connector_JST:JST_XH_B6B-XH-A_1x06_P2.50mm_Vertical", "",
+         {"1": "DIAL_NSI_SW", "2": "GND", "3": "DIAL_NSA_SW", "4": "GND", "5": "AUX_SW", "6": "GND"}),
     ] + [
         part
         for sig, sw, cap in [("HOOK", "HOOK_SW", "100n"), ("DIAL_NSI", "DIAL_NSI_SW", "10n"),
-                             ("DIAL_NSA", "DIAL_NSA_SW", "10n"), ("DIAL_NSR", "DIAL_NSR_SW", "10n"),
-                             ("AUX_KEY", "AUX_SW", "100n")]
+                             ("DIAL_NSA", "DIAL_NSA_SW", "10n"), ("AUX_KEY", "AUX_SW", "100n")]
         for part in [
             ("R", "10k", "R_0402", "", {"1": "+3V3", "2": sw}),
             ("R", "1k", "R_0402", "", {"1": sw, "2": sig}),
@@ -228,11 +238,49 @@ SHEETS = [
         ("TP", "EN", "TestPoint:TestPoint_Pad_D1.0mm", "", {"1": "EN"}),
         ("TP", "BOOT", "TestPoint:TestPoint_Pad_D1.0mm", "", {"1": "BOOT"}),
     ]),
+    ("bell", "Bell driver: current-limited 5 V switch, 28 V boost, H-bridge", [
+        # Current-limited, soft-started 5 V switch: off at reset (EN pulled down), ~220 mA limit (R_ILIM 120k).
+        ("TPS2553", "TPS2553DBVR", "Package_TO_SOT_SMD:SOT-23-6", "TPS2553DBVR",
+         {"1": "+5V", "3": "BELL_EN", "5": "BELL_ILIM", "6": "VBST_IN", "4": "BELL_FAULT", "2": "GND"}),
+        ("C", "100n", "C_0402", "", {"1": "+5V", "2": "GND"}),
+        ("R", "120k", "R_0402", "", {"1": "BELL_ILIM", "2": "GND"}),
+        ("R", "100k", "R_0402", "", {"1": "BELL_EN", "2": "GND"}),
+        ("R", "10k", "R_0402", "", {"1": "+3V3", "2": "BELL_FAULT"}),
+        ("C", "10u", "C_0805", "", {"1": "VBST_IN", "2": "GND"}),
+        # Boost to 1.229 V x (1 + 220k/10k) = 28.3 V. CTRL tied to VIN: the boost runs whenever the switch is on.
+        ("TPS61170", "TPS61170DRVR", "Package_SON:WSON-6-1EP_2x2mm_P0.65mm", "TPS61170DRVR",
+         {"6": "VBST_IN", "5": "VBST_IN", "2": "BST_COMP", "4": "BST_SW", "1": "BST_FB", "3": "GND", "7": "GND"}),
+        ("C", "100n", "C_0402", "", {"1": "VBST_IN", "2": "GND"}),
+        ("L", "10uH", "Inductor_SMD:L_4x4mm", "SWPA4030S100MT", {"1": "VBST_IN", "2": "BST_SW"}),
+        ("SCHOTTKY", "B5819W", "Diode_SMD:D_SOD-123", "B5819W SL", {"1": "VBELL", "2": "BST_SW"}),
+        ("R", "10k", "R_0402", "", {"1": "BST_COMP", "2": "BST_CC"}),
+        ("C", "1n", "C_0402", "", {"1": "BST_CC", "2": "GND"}),
+        ("R", "220k", "R_0402", "", {"1": "VBELL", "2": "BST_FB"}),
+        ("R", "10k", "R_0402", "", {"1": "BST_FB", "2": "GND"}),
+        ("C", "4.7u 50V", "C_1206", "", {"1": "VBELL", "2": "GND"}),
+        # Clamp on the 28 V rail (30 V stand-off, 33.3-36.8 V breakdown): below the 40 V switch and 45 V bridge.
+        ("TVS", "SMAJ30A", "Diode_SMD:D_SMA", "SMAJ30A", {"1": "VBELL", "2": "GND"}),
+        # H-bridge: IN1/IN2 pulled down, so the outputs are high-Z (coast, then sleep) at reset.
+        ("DRV8871", "DRV8871DDAR", "Package_SO:HSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.1mm", "DRV8871DDAR",
+         {"5": "VBELL", "3": "BELL_IN1", "2": "BELL_IN2", "4": "BELL_RILIM", "6": "BELL_A", "8": "BELL_B",
+          "1": "GND", "7": "GND", "9": "GND"}),
+        ("C", "100n 50V", "C_0603", "", {"1": "VBELL", "2": "GND"}),
+        ("C", "4.7u 50V", "C_1206", "", {"1": "VBELL", "2": "GND"}),
+        ("R", "330k", "R_0402", "", {"1": "BELL_RILIM", "2": "GND"}),
+        ("R", "100k", "R_0402", "", {"1": "BELL_IN1", "2": "GND"}),
+        ("R", "100k", "R_0402", "", {"1": "BELL_IN2", "2": "GND"}),
+        # Bidirectional clamp across the bell coil (+-28 V drive, 30 V stand-off).
+        ("TVS_BI", "SMAJ30CA", "Diode_SMD:D_SMA", "SMAJ30CA", {"1": "BELL_A", "2": "BELL_B"}),
+        ("CONN2", "BELL", "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical", "",
+         {"1": "BELL_A", "2": "BELL_B"}),
+        ("TP", "VBELL", "TestPoint:TestPoint_Pad_D1.0mm", "", {"1": "VBELL"}),
+    ]),
 ]
 
 
 # ------------------------------------------------------------ JLC sourcing --
-# LCSC numbers checked against the JLCPCB parts library on 2026-12-01 (B = Basic, no setup fee).
+# LCSC numbers checked against the JLCPCB parts library on 2026-12-01, bell driver and 6-pin connectors on
+# 2026-12-02 (B = Basic, no setup fee).
 # Footprints come from EasyEDA via easyeda2kicad and live in footprints/jlc.pretty.
 PASSIVES = {
     ("R", "5.1k", "R_0402"): "C25905", ("R", "1M", "R_0402"): "C26083", ("R", "10k", "R_0402"): "C25744",
@@ -242,9 +290,12 @@ PASSIVES = {
     ("C", "100n", "C_0402"): "C1525", ("C", "1u", "C_0402"): "C52923", ("C", "10n", "C_0402"): "C15195",
     ("C", "100p", "C_0402"): "C1546", ("C", "4.7n", "C_0402"): "C1538", ("C", "10u", "C_0805"): "C15850",
     ("C", "22u", "C_0805"): "C45783", ("C", "10u", "C_0603"): "C19702",
+    # Bell driver
+    ("R", "120k", "R_0402"): "C25750", ("R", "220k", "R_0402"): "C25767", ("R", "330k", "R_0402"): "C25778",
+    ("C", "1n", "C_0402"): "C1523", ("C", "4.7u 50V", "C_1206"): "C29823", ("C", "100n 50V", "C_0603"): "C14663",
 }
 PACKAGE_FP = {"R_0402": "R0402", "R_0603": "R0603", "R_1206": "R1206",
-              "C_0402": "C0402", "C_0603": "C0603", "C_0805": "C0805"}
+              "C_0402": "C0402", "C_0603": "C0603", "C_0805": "C0805", "C_1206": "C1206"}
 # symbol key (or symbol key + value) -> (LCSC, footprint)
 SINGLES = {
     "USBC": ("C165948", "USB-C_SMD-TYPE-C-31-M-12_1"),
@@ -257,7 +308,8 @@ SINGLES = {
     "SW": ("C318884", "SW-SMD_4P-L5.1-W5.1-P3.70-LS6.5-TL_H1.5"),
     "LED": ("C2297", "LED0805-R-RD"),
     "CONN3": ("C49257", "HDR-TH_3P-P2.54-V-M-1"),
-    "CONN10": ("C57369", "HDR-TH_10P-P2.54-V-M-1"),
+    "CONN6": ("C492405", "HDR-TH_6P-P2.54-V-M"),  # expansion pin header
+    ("CONN6", "DIAL"): ("C144397", "CONN-TH_6P-P2.50_B6B-XH-A-LF-SN"),
     "ES8311": ("C962342", "WQFN-20_L3.0-W3.0-P0.40-BL-EP1.7"),
     "G6K2": ("C47190", "RELAY-SMD_G6K-2F-X-XX"),
     "D": ("C81598", "SOD-123F_L2.7-W1.6-LS3.8-RD"),
@@ -265,11 +317,19 @@ SINGLES = {
     ("NMOS", "2N7002"): ("C8545", "SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR"),
     "CONN2": ("C158012", "CONN-TH_B2B-XH-A-LF-SN"),
     "CONN4": ("C144395", "CONN-TH_B4B-XH-A-LF-SN"),
-    "CONN5": ("C157991", "CONN-TH_B5B-XH-A-LF-SN"),
+    # Bell driver
+    "TPS2553": ("C55266", "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR"),
+    "TPS61170": ("C15163", "QFN-6_L2.0-W2.0-P0.65-TL-EP"),
+    "DRV8871": ("C75864", "SO-8_L4.9-W3.9-P1.27-LS6.0-BL-EP"),
+    "L": ("C38117", "IND-SMD_L4.0-W4.0"),
+    "SCHOTTKY": ("C8598", "SOD-123_L2.7-W1.6-LS3.7-RD-1"),
+    "TVS": ("C113965", "SMA_L4.3-W2.6-LS5.2-RD"),
+    "TVS_BI": ("C85104", "SMA_L4.4-W2.6-LS5.0-BI"),
 }
 BASIC = {"C25905", "C26083", "C25744", "C11702", "C25879", "C25741", "C17168", "C25092", "C23140", "C22962",
          "C21189", "C1525", "C52923", "C15195", "C1546", "C1538", "C15850", "C45783", "C19702",
-         "C1002", "C318884", "C2297", "C81598", "C20917", "C8545"}
+         "C1002", "C318884", "C2297", "C81598", "C20917", "C8545",
+         "C1523", "C29823", "C14663", "C8598"}
 
 
 def jlc(skey, value, fp):

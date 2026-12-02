@@ -30,10 +30,9 @@ BOARD_W, BOARD_H = 90.0, 65.0
 ANTENNA_KEEPOUT = (63.5, 0.0, 84.5, 7.0)
 MOUNTING_HOLES = [(4.0, 4.0), (4.0, 61.0), (86.0, 61.0), (58.0, 4.0)]
 # Assembly fiducials: 1.0 mm copper dot, 2.0 mm mask opening, no net, three non-collinear spots.
-# The 2 mm mask openings must stay clear of copper; Freerouting does not see fiducials, so these spots
-# were picked from the finished routes.
+# The 2 mm mask openings must stay clear of copper: autoroute.py gives Freerouting an F.Cu keepout over each.
 FIDUCIALS = [(12.0, 6.5), (86.5, 4.0), (6.0, 37.5)]
-RC_X = {"HOOK": 50.0, "NSI": 53.5, "NSA": 57.0, "NSR": 60.5, "AUX": 64.0}
+RC_X = {"HOOK": 50.0, "NSI": 53.5, "NSA": 57.0, "AUX": 60.5}
 
 # ref -> (x mm, y mm, rotation degrees counterclockwise on screen)
 PLACEMENT = {
@@ -48,10 +47,12 @@ PLACEMENT = {
     "U3": (74.0, 16.39, 0), "C9": (60.9, 8.77, 180), "C10": (63.6, 8.49, 90),
     "R4": (62.4, 10.24, 0), "C11": (60.2, 10.24, 180),
     # 22R series resistors next to the module pins: USB D-/D+ (pins 13/14) and MCLK (pin 4)
-    "R37": (62.4, 22.74, 0), "R38": (62.4, 24.01, 0), "R39": (62.4, 11.31, 0),
+    "R35": (62.4, 22.74, 0), "R36": (62.4, 24.01, 0), "R37": (62.4, 11.31, 0),
     "SW1": (66.0, 33.0, 0), "SW2": (78.0, 33.0, 0), "R5": (78.0, 29.2, 0),
     "R6": (72.0, 28.6, 0), "D1": (72.0, 30.6, 0),
-    "J2": (72.0, 60.0, 0), "J3": (86.5, 40.0, 90),
+    # UART header on the right edge beside the module's UART pins; expansion header on the bottom edge,
+    # so the module's right-hand pins have a free corridor down to the bell driver.
+    "J2": (86.5, 25.5, 90), "J3": (73.0, 60.0, 0),
     # Codec (digital side faces the module, analog side faces the handset)
     "U4": (45.0, 22.0, 90),
     # Decoupling within ~1-3 mm of the pins: C12/C13 at DVDD/PVDD, C15 at AVDD, C17-C19 under VMID/ADCVREF/DACVREF.
@@ -70,8 +71,22 @@ PLACEMENT = {
     "R22": (6.0, 50.0, 90), "R23": (8.5, 50.0, 90), "R24": (11.0, 50.0, 90), "R25": (13.5, 50.0, 90),
     "R26": (16.0, 50.0, 90),
     # Connectors along the bottom edge (J5 turned so the mic pins face the codec, the earpiece pins face K1)
-    "J4": (14.5, 60.0, 0), "J5": (30.0, 60.0, 180), "J6": (42.0, 60.0, 0), "J7": (56.0, 60.0, 0),
+    "J4": (14.5, 60.0, 0), "J5": (30.0, 60.0, 180), "J6": (42.0, 60.0, 0), "J7": (56.0, 60.0, 180),
 }
+# Bell driver in the bottom-right corner, away from the codec (x < 53) and the antenna (y < 7).
+# 5 V switch U5 on top, boost row below it (L1 -> U6 SW -> D3 -> C33, one tight loop with U6 GND),
+# H-bridge U7 underneath with its VM caps on the left and the coil clamp D5 next to the bell connector J8.
+PLACEMENT.update({
+    "J8": (86.5, 53.0, 90),
+    "U5": (73.0, 38.8, 180), "C29": (70.0, 38.5, 90), "R39": (70.0, 41.3, 90), "R40": (68.6, 41.3, 90),
+    "R38": (76.3, 38.8, 90),
+    "C30": (74.5, 41.4, 0), "L1": (74.5, 45.0, 0), "U6": (79.0, 45.0, 180), "C31": (77.8, 47.7, 0),
+    "D3": (79.5, 42.0, 180), "C33": (83.2, 43.0, 270),
+    "R41": (80.4, 48.0, 0), "C32": (80.4, 49.3, 0), "R43": (82.6, 47.8, 90), "R42": (83.9, 47.8, 90),
+    "U7": (75.0, 52.5, 180), "R44": (71.5, 48.6, 90), "R45": (73.4, 47.9, 0), "R46": (75.6, 47.9, 0),
+    "C34": (70.6, 55.0, 90), "C35": (68.6, 53.5, 90), "D4": (66.0, 51.5, 90),
+    "D5": (80.0, 53.5, 90), "TP8": (66.0, 47.5, 0),
+})
 # Test points (TPn: +5V, +3V3, +3V3A, GND, GND, EN, BOOT)
 PLACEMENT.update({
     "TP1": (12.5, 4.0, 0),    # +5V, beside the polyfuse
@@ -84,7 +99,7 @@ PLACEMENT.update({
 })
 # Phone inputs: one column per signal (10k pull-up, 1k series, capacitor).
 for _sig, (_pu, _ser, _cap) in zip(RC_X, [("R27", "R28", "C25"), ("R29", "R30", "C26"), ("R31", "R32", "C27"),
-                                          ("R33", "R34", "C28"), ("R35", "R36", "C29")]):
+                                          ("R33", "R34", "C28")]):
     PLACEMENT[_pu] = (RC_X[_sig], 42.0, 90)
     PLACEMENT[_ser] = (RC_X[_sig], 45.5, 90)
     PLACEMENT[_cap] = (RC_X[_sig], 49.0, 90)

@@ -27,9 +27,12 @@ FREEROUTING = os.environ.get(
 
 # VBUS and +5V carry the full load; GND and the 3.3 V rails also reach 0.4 mm-pitch codec pins.
 USB_LAYER = None  # "F.Cu" pins the USB pair to one layer (use_layer); it left 4 connections unrouted, see README
-CLASSES = {"power": {"VBUS", "+5V"}, "supply": {"GND", "+3V3", "+3V3A", "RELAY_COIL_N"},
+# The bell boost input and switch node get 0.4 mm: wide enough for the ~1 A inductor peaks, narrow enough
+# for the 0.65 mm-pitch TPS61170 pins. The 28 V rail and the bell coil lines carry under 20 mA.
+CLASSES = {"power": {"VBUS", "+5V"}, "supply": {"GND", "+3V3", "+3V3A", "RELAY_COIL_N", "VBELL", "BELL_A", "BELL_B"},
+           "boost": {"VBST_IN", "BST_SW"},
            "usb": {"USB_DN", "USB_DP", "USB_DN_ESP", "USB_DP_ESP"}}
-WIDTH_UM = {"power": 500, "supply": 300, "usb": 250, "signal": 250}
+WIDTH_UM = {"power": 500, "supply": 300, "boost": 400, "usb": 250, "signal": 250}
 CLEARANCE_UM = 200
 VIA = (600, 300)  # diameter, drill in um
 # B.Cu is kept as a near-solid ground plane (Espressif 2-layer guidance): Freerouting gets a high per-layer
@@ -45,6 +48,7 @@ BCU_KEEPOUTS = [
     ("codec_analog", 38.0, 18.0, 49.0, 27.0),
     ("ldo", 16.5, 4.0, 27.0, 15.0),
     ("module", 64.3, 0.0, 83.7, 27.4),
+    ("bell_boost", 72.0, 40.4, 84.4, 47.0),  # boost switching loop: keep the plane under it whole
 ]
 # Ground stitching after routing: greedy spots on a 1 mm grid. Spacing is dense (5 mm) near the module,
 # the USB path and the codec, sparse (9 mm) elsewhere, plus a row along the board edges.
@@ -54,6 +58,20 @@ STITCH_DENSE, STITCH_SPARSE = 5.0, 9.0
 EDGE_PITCH, EDGE_INSETS = 5.0, (1.25, 1.0, 1.5)
 FIDUCIAL_CLEARANCE = 2.0
 MODULE_MARGIN, CODEC_MARGIN, USB_MARGIN = 3.0, 6.0, 3.0
+# Bell driver: fixed ground vias right beside the boost's GND returns (U6 GND/EP and C33, the input cap C30)
+# and the H-bridge pad, so the switching loop closes into the bottom plane within a few mm; the block also
+# gets the dense stitching grid.
+BELL_GND_VIAS = [(81.0, 44.0), (76.6, 40.3), (77.6, 52.5)]
+BELL_MARGIN = 2.0
+# The boost's high di/dt paths are fixed before routing, so Freerouting cannot detour them (left to itself it
+# ran the switch node 16 mm round the block through two vias): (net, layer, width mm, points).
+FIXED_WIRES = [
+    ("BST_SW", "F.Cu", 0.4, [(76.1, 44.35), (77.8, 44.35), (77.8, 42.0)]),   # L1.2 -> U6.4 SW -> D3 anode
+    ("VBELL", "F.Cu", 0.4, [(81.2, 41.7), (83.2, 41.7)]),                    # D3 cathode -> C33
+    ("GND", "F.Cu", 0.4, [(80.03, 44.35), (83.2, 44.35)]),                   # U6.3 GND -> C33 return
+    ("VBST_IN", "F.Cu", 0.4, [(73.3, 41.4), (73.3, 44.0)]),                  # C30 -> L1.1
+    ("VBST_IN", "F.Cu", 0.3, [(77.97, 45.0), (77.97, 46.3), (77.38, 46.9), (77.38, 47.7)]),  # U6.5/6 -> C31
+]
 
 
 def rot(x, y, deg):
@@ -157,7 +175,7 @@ def ground_stitching(tracks, vias):
 
     A spot is free when the via keeps STITCH_CLEARANCE from all other copper, stays off part bodies,
     the antenna area, the mounting holes, the fiducials and the board edge. Spots are taken greedily
-    on a grid, STITCH_DENSE apart near the module (body + 3 mm), the USB path (J1, U1, R37/R38 and
+    on a grid, STITCH_DENSE apart near the module (body + 3 mm), the USB path (J1, U1, R35/R36 and
     the USB_D tracks + 3 mm) and the codec (+- 6 mm), STITCH_SPARSE apart elsewhere, then a row along
     the board edges (EDGE_PITCH apart, 1-1.5 mm in from the edge).
     """
@@ -167,7 +185,8 @@ def ground_stitching(tracks, vias):
     boxes = list(bodies.values())
     ax0, ay0, ax1, ay1 = gb.ANTENNA_KEEPOUT
     dense = [(bodies["U3"], MODULE_MARGIN), (bodies["U4"], CODEC_MARGIN)]
-    dense += [(bodies[ref], USB_MARGIN + 1) for ref in ("J1", "U1", "R37", "R38")]
+    dense += [(bodies[ref], USB_MARGIN + 1) for ref in ("J1", "U1", "R35", "R36")]
+    dense += [(bodies[ref], BELL_MARGIN) for ref in ("U5", "U6", "L1", "D3", "C33", "U7")]
     usb = [(a, b) for t in tracks if t["net"].startswith("USB_D") for a, b in zip(t["points"], t["points"][1:])]
     taken = [tuple(v["at"]) for v in vias if v["net"] == "GND"]
     others = [tuple(v["at"]) for v in vias]
@@ -245,6 +264,10 @@ def write_dsn():
     out.append(f'    (keepout "antenna" (rect signal {um(x0)} {-um(y1)} {um(x1)} {-um(y0)}))')
     for name, x0, y0, x1, y1 in BCU_KEEPOUTS:
         out.append(f'    (keepout "{name}" (rect B.Cu {um(x0)} {-um(y1)} {um(x1)} {-um(y0)}))')
+    # Fiducials: keep top copper out of the 2 mm mask opening plus clearance.
+    for i, (fx, fy) in enumerate(gb.FIDUCIALS, start=1):
+        r = 1.0 + CLEARANCE_UM / 1000
+        out.append(f'    (keepout "fid{i}" (rect F.Cu {um(fx - r)} {-um(fy + r)} {um(fx + r)} {-um(fy - r)}))')
     out.append(f'    (via "via{VIA[0]}")')
     out.append('    (autoroute_settings (fanout off) (autoroute on) (postroute on) (vias on)'
                f' (via_costs {VIA_COST}) (plane_via_costs 5) (start_ripup_costs 100) (start_pass_no 1)')
@@ -292,13 +315,17 @@ def write_dsn():
     for cls, names in (("power", sorted(n for n in nets if n in CLASSES["power"])),
                        ("usb", sorted(n for n in nets if n in CLASSES["usb"])),
                        ("supply", sorted(n for n in nets if n in CLASSES["supply"])),
+                       ("boost", sorted(n for n in nets if n in CLASSES["boost"])),
                        ("signal", sorted(n for n in nets if n not in grouped))):
         out.append(f'    (class {cls} {" ".join(chr(34) + n + chr(34) for n in names)}'
                    f' (circuit (use_via "via{d}"){f" (use_layer {USB_LAYER})" if cls == "usb" and USB_LAYER else ""}) (rule (width {WIDTH_UM[cls]}) (clearance {CLEARANCE_UM})))')
     out.append('  )')
     out.append('  (wiring')
-    for x, y in stitch_vias():
+    for x, y in stitch_vias() + BELL_GND_VIAS:
         out.append(f'    (via "via{d}" {um(x)} {-um(y)} (net "GND") (type fix))')
+    for net, layer, width, pts in FIXED_WIRES:
+        coords = " ".join(f"{um(x)} {-um(y)}" for x, y in pts)
+        out.append(f'    (wire (path {layer} {um(width)} {coords}) (net "{net}") (type fix))')
     out.append('  )')
     out.append(')')
     with open(DSN, "w") as f:
@@ -553,18 +580,54 @@ def weld_stubs(tracks, vias, pads):
             t["points"][k] = best[1]
 
 
+def nudge_vias(tracks, vias, fixed):
+    """Move a via, with the track ends on it, by a few micrometres when it misses the clearance to another
+    net's track by under 10 um (Freerouting rounds coordinates; PCBcraft checks to the nanometre)."""
+    moved = 0
+    clr, r = CLEARANCE_UM / 1000, VIA[0] / 2000
+    for v in vias:
+        at = tuple(v["at"])
+        if (round(at[0], 3), round(at[1], 3)) in fixed:
+            continue
+        for t in tracks:
+            if t["net"] == v["net"]:
+                continue
+            for a, b in zip(t["points"], t["points"][1:]):
+                gap = _seg_dist(*at, *a, *b) - t["width"] / 2 - r
+                if not 0 < clr - gap < 0.01:
+                    continue
+                dx, dy = b[0] - a[0], b[1] - a[1]
+                k = max(0.0, min(1.0, ((at[0] - a[0]) * dx + (at[1] - a[1]) * dy) / max(dx * dx + dy * dy, 1e-12)))
+                cx, cy = a[0] + k * dx, a[1] + k * dy
+                d = math.hypot(at[0] - cx, at[1] - cy)
+                step = clr - gap + 0.002
+                new = (at[0] + (at[0] - cx) / d * step, at[1] + (at[1] - cy) / d * step)
+                for u in tracks:
+                    if u["net"] == v["net"]:
+                        u["points"] = [new if math.dist(q, at) < 1e-6 else q for q in u["points"]]
+                v["at"] = at = new
+                moved += 1
+    return moved
+
+
 def write_routes():
     """routes.json from the Freerouting session plus the fixed exposed-pad vias and ground stitching."""
     tracks, vias = read_ses()
+    have = {(t["net"], tuple((round(x, 2), round(y, 2)) for x, y in t["points"])) for t in tracks}
+    for net, layer, width, pts in FIXED_WIRES:
+        if (net, tuple((round(x, 2), round(y, 2)) for x, y in pts)) not in have:
+            tracks.append({"net": net, "layer": layer, "width": width, "points": [tuple(p) for p in pts]})
     before = short_segments(tracks)
     pads = world_pads()
     weld_stubs(tracks, vias, pads)
     for t in tracks:
         clean_track(t, tracks, vias, pads)
     tracks = [t for t in tracks if len(t["points"]) > 2 or math.dist(*t["points"]) >= MIN_SEGMENT]
+    fixed = {(round(x, 3), round(y, 3)) for x, y in stitch_vias() + BELL_GND_VIAS}
+    print(f"vias nudged to clearance: {nudge_vias(tracks, vias, fixed)}")
     print(f"segments < {MIN_SEGMENT} mm: {before} before cleaning, {short_segments(tracks)} after")
     known = {(round(v["at"][0], 3), round(v["at"][1], 3)) for v in vias}
-    vias += [{"net": "GND", "at": (x, y)} for x, y in stitch_vias() if (round(x, 3), round(y, 3)) not in known]
+    vias += [{"net": "GND", "at": (x, y)} for x, y in stitch_vias() + BELL_GND_VIAS if (round(x, 3), round(y, 3)) not in known]
     stitching = ground_stitching(tracks, vias)
     vias += [{"net": "GND", "at": (x, y)} for x, y in stitching]
     with open(ROUTES, "w") as f:

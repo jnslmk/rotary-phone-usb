@@ -25,9 +25,14 @@ BODY = {
     "SOT-25-5_L2.9-W1.6-P0.95-LS2.8-BL": ("ic", 1.1), "WQFN-20_L3.0-W3.0-P0.40-BL-EP1.7": ("qfn", 0.75),
     "WIRELM-SMD_ESP32-S3-WROOM-1": ("module", 3.1), "USB-C_SMD-TYPE-C-31-M-12_1": ("usbc", 3.2),
     "RELAY-SMD_G6K-2F-X-XX": ("relay", 5.2), "SW-SMD_4P-L5.1-W5.1-P3.70-LS6.5-TL_H1.5": ("switch", 1.5),
-    "HDR-TH_3P-P2.54-V-M-1": ("header", 2.5), "HDR-TH_10P-P2.54-V-M-1": ("header", 2.5),
+    "HDR-TH_3P-P2.54-V-M-1": ("header", 2.5), "HDR-TH_6P-P2.54-V-M": ("header", 2.5),
     "CONN-TH_B2B-XH-A-LF-SN": ("xh", 7.0), "CONN-TH_B4B-XH-A-LF-SN": ("xh", 7.0),
-    "CONN-TH_B5B-XH-A-LF-SN": ("xh", 7.0),
+    "CONN-TH_6P-P2.50_B6B-XH-A-LF-SN": ("xh", 7.0),
+    # Bell driver
+    "C1206": ("cap", 1.6), "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR": ("ic", 1.1),
+    "QFN-6_L2.0-W2.0-P0.65-TL-EP": ("qfn", 0.8), "SO-8_L4.9-W3.9-P1.27-LS6.0-BL-EP": ("ic", 1.6),
+    "IND-SMD_L4.0-W4.0": ("ind", 3.0), "SOD-123_L2.7-W1.6-LS3.7-RD-1": ("diode", 1.1),
+    "SMA_L4.3-W2.6-LS5.2-RD": ("diode", 2.3), "SMA_L4.4-W2.6-LS5.0-BI": ("diode", 2.3),
 }
 NUM = r"(-?[0-9.]+)"
 
