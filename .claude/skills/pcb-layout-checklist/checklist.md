@@ -1,6 +1,6 @@
 # PCB layout checklist: rotary-telephone USB-C board
 
-Target: 2-layer, 90 x 65 mm, JLCPCB fab + PCBA, all SMD on top. USB-C (FS via ESP32-S3 native USB) -> USBLC6-2SC6 -> PTC -> AP2112K-3.3; ESP32-S3-WROOM-1 (PCB antenna); ES8311 (QFN-20, 0.4 mm pitch, analog rail via ferrite); handset mic in; differential line out through a G6K-2F relay (MOSFET + flyback diode); 3.5 mm jack; rotary dial and hook inputs with RC filters on JST connectors. One GND net, poured on both layers and stitched.
+Target: 2-layer, 90 x 65 mm, JLCPCB fab + PCBA, all SMD on top. USB-C (FS via ESP32-S3 native USB) -> USBLC6-2SC6 -> PTC -> AP2112K-3.3; ESP32-S3-WROOM-1 (PCB antenna); ES8311 (QFN-20, 0.4 mm pitch, analog rail via ferrite); handset mic in; differential line out through a G6K-2F relay (MOSFET + flyback diode); 3.5 mm jack; rotary dial and hook inputs with RC filters on JST connectors; bell driver (TPS2553 current-limited 5 V switch -> TPS61170 1.2 MHz boost to 28 V -> DRV8871 H-bridge, TVS clamps) in the bottom-right corner. One GND net, poured on both layers and stitched.
 
 Tags: **[2L]** applies specifically to 2-layer boards. **(judgment)** marks a number that is engineering convention rather than a value printed in the cited source.
 
