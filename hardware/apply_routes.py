@@ -71,8 +71,35 @@ class Board:
         return r
 
 
+# JLCPCB 2-layer, 1.6 mm FR-4, 1 oz copper (35 um finished, nominal). Without these the board has no
+# copper thickness or layer distance, so pcb.analyze_track_capacity and pcb.analyze_voltage_drop
+# report "unknown".
+COPPER_NM = 35_000
+FINISHED_NM = 1_600_000
+
+
+def set_stackup(mcp, b):
+    """Write copper and dielectric thickness into the board setup; no-op when already set."""
+    inspected = mcp.call("inspect_project", {})
+    setup = inspected["project"]["board"]["setup"]
+    strata = setup["stackup"]["strata"]
+    n_copper = sum(s["kind"] == "copper" for s in strata)
+    dielectric = FINISHED_NM - n_copper * COPPER_NM
+    want = {"copper": COPPER_NM, "dielectric": dielectric}
+    if all(s.get("thickness_nm") == want[s["kind"]] for s in strata) and \
+            setup["stackup"].get("finished_thickness_nm") == FINISHED_NM:
+        return
+    for s in strata:
+        s["thickness_nm"] = want[s["kind"]]
+        if s["kind"] == "copper":
+            s["thickness_basis"] = "nominal"
+    setup["stackup"]["finished_thickness_nm"] = FINISHED_NM
+    b.run("pcb.set_board_setup", {"setup": setup})
+
+
 def apply(mcp, refill=True, check_design=True):
     b = Board(mcp)
+    set_stackup(mcp, b)
     if b.existing["tracks"] or b.existing["zones"]:
         raise SystemExit("board already has tracks or zones; start from a fresh import")
     w, h = gb.BOARD_W, gb.BOARD_H
