@@ -1,0 +1,36 @@
+{
+  "format": "pcbcraft-sheet/10",
+  "id": "a0344e23-0082-4361-a0f7-092dd0e64153",
+  "page": {"paper":"a4","orientation":"landscape","at_nm":[0,0],"template":{"library":"basic-frames","name":"default","revision":1}},
+  "net_labels": [
+  ],
+  "labels": [
+  ],
+  "subsheets": [
+    {"id":1,"child":"c6cd763d-673f-46a9-8217-000afc462be0","at":{"x_nm":30480000,"y_nm":30480000},"size":{"x_nm":50800000,"y_nm":25400000}}
+
+    ,
+    {"id":2,"child":"473339e2-c3fb-4ffc-b5bf-32ce4bfd1fba","at":{"x_nm":106680000,"y_nm":30480000},"size":{"x_nm":50800000,"y_nm":25400000}}
+
+    ,
+    {"id":3,"child":"2811802c-a81b-479a-8ce4-2a441a49be65","at":{"x_nm":182880000,"y_nm":30480000},"size":{"x_nm":50800000,"y_nm":25400000}}
+
+    ,
+    {"id":4,"child":"a7f09410-1d44-4a29-8b00-685df1244188","at":{"x_nm":30480000,"y_nm":81280000},"size":{"x_nm":50800000,"y_nm":25400000}}
+
+    ,
+    {"id":5,"child":"de081413-63e1-4fad-8940-98781f8aa50f","at":{"x_nm":106680000,"y_nm":81280000},"size":{"x_nm":50800000,"y_nm":25400000}}
+
+    ,
+    {"id":6,"child":"6ea784f3-2176-479b-9b63-54782d25d079","at":{"x_nm":182880000,"y_nm":81280000},"size":{"x_nm":50800000,"y_nm":25400000}}
+
+    ,
+    {"id":7,"child":"e0b88eba-e1c5-4025-b95d-ab7e7d0b3ee9","at":{"x_nm":30480000,"y_nm":132080000},"size":{"x_nm":50800000,"y_nm":25400000}}
+  ],
+  "symbols": [
+  ],
+  "junctions": [
+  ],
+  "wires": [
+  ]
+}

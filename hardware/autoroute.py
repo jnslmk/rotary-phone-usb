@@ -53,7 +53,7 @@ BCU_KEEPOUTS = [
     ("codec_analog", 38.0, 18.0, 49.0, 27.0),
     ("ldo", 16.5, 4.0, 27.0, 15.0),
     ("module", 64.3, 0.0, 83.7, 27.4),
-    ("bell_boost", 72.0, 40.4, 84.4, 47.0),  # boost switching loop: keep the plane under it whole
+    ("bell_boost", 71.5, 37.3, 83.7, 45.3),  # boost switching loop: keep the plane under it whole
 ]
 # Ground stitching after routing: greedy spots on a 1 mm grid. Spacing is dense (5 mm) near the module,
 # the USB path and the codec, sparse (9 mm) elsewhere, plus a row along the board edges.
@@ -63,10 +63,9 @@ STITCH_DENSE, STITCH_SPARSE = 5.0, 9.0
 EDGE_PITCH, EDGE_INSETS = 5.0, (1.25, 1.0, 1.5)
 FIDUCIAL_CLEARANCE = 2.0
 MODULE_MARGIN, CODEC_MARGIN, USB_MARGIN = 3.0, 6.0, 3.0
-# Bell driver: fixed ground vias right beside the boost's GND returns (U6 GND/EP and C33, the input cap C30)
-# and the H-bridge pad, so the switching loop closes into the bottom plane within a few mm; the block also
-# gets the dense stitching grid.
-BELL_GND_VIAS = [(81.0, 44.0), (76.6, 40.3), (77.6, 53.4)]
+# Bell driver: fixed ground vias beside U5 bulk cap C37, boost input cap C30, clamp D4, and VM caps C34/C35
+# (U6.7 and U7.9 EPs get dedicated stitched vias in stitch_vias()); the block also gets the dense stitching grid.
+BELL_GND_VIAS = [(63.8, 40.1), (75.0, 36.75), (86.0, 45.2), (77.0, 51.0), (75.6, 57.0)]
 BELL_MARGIN = 2.0
 # Fixed vias (net, x, y) for local GND returns, LDO thermals, and fixed trunk/USB transitions.
 FIXED_VIAS = [
@@ -106,18 +105,56 @@ FIXED_VIAS = [
     ("BELL_FAULT", 84.35, 15.12),
     ("BELL_IN2", 84.35, 16.39),
     ("BELL_IN1", 84.35, 17.66),
+    # Bell H-bridge escape & output bridge vias
+    ("BELL_IN2", 71.87, 56.24),
+    ("BELL_IN1", 73.14, 56.24),
+    ("BELL_A", 73.14, 46.70),
+    ("BELL_A", 77.45, 52.80),
+    ("BELL_B", 69.10, 48.80),
+    ("BELL_B", 77.45, 56.80),
 ]
 # Fixed wires before routing: bell boost loop, USB_EXT/USB flow-through pair, +3V3 main + codec star
 # trunks, +5V trunk, F.Cu EN reset chain, and local GND/VBUS connections to fixed vias.
 FIXED_WIRES = [
-    # Bell boost switching loop
-    ("BST_SW", "F.Cu", 0.4, [(76.1, 44.35), (77.8, 44.35), (77.97, 44.35)]),
-    ("BST_SW", "F.Cu", 0.4, [(77.8, 44.35), (77.8, 42.0)]),                  # L1.2/U6.4 SW -> D3 anode
-    ("VBELL", "F.Cu", 0.4, [(81.2, 41.7), (83.2, 41.7)]),                    # D3 cathode -> C33
-    ("GND", "F.Cu", 0.4, [(80.03, 44.35), (83.2, 44.35)]),                   # U6.3 GND -> C33 return
-    ("VBST_IN", "F.Cu", 0.4, [(73.3, 41.4), (73.3, 44.0)]),                  # C30 -> L1.1
-    ("VBST_IN", "F.Cu", 0.4, [(72.90, 45.00), (72.90, 47.25), (77.38, 47.25), (77.38, 47.70)]),  # L1.1 -> C31.1
-    ("VBST_IN", "F.Cu", 0.3, [(77.97, 45.0), (77.97, 46.3), (77.38, 46.89), (77.38, 47.25)]),  # U6.5/6 -> C31
+    # Bell boost switching loop, U5 input bulk decoupling, feedback/compensation, and direct F.Cu VBELL path
+    ("BST_SW", "F.Cu", 0.4, [(75.60, 41.35), (77.30, 41.35), (77.47, 41.35)]),
+    ("BST_SW", "F.Cu", 0.4, [(77.30, 41.35), (77.30, 38.50)]),              # L1.2/U6.4 SW -> D3 anode
+    ("GND", "F.Cu", 0.35, [(78.50, 42.00), (78.50, 41.35), (79.53, 41.35), (79.59, 41.29), (82.50, 41.29)]),  # U6.7 EP -> U6.3 -> C33 return
+    ("GND", "F.Cu", 0.30, [(77.72, 44.80), (78.50, 44.02), (78.50, 42.45)]),  # C31.2 -> U6.7 EP
+    ("GND", "F.Cu", 0.30, [(77.72, 44.80), (79.37, 44.80)]),                  # C31.2 -> R43.2 GND
+    ("GND", "F.Cu", 0.30, [(84.12, 43.20), (84.12, 41.29), (82.50, 41.29)]),  # C32.2 -> C33.2 GND
+    ("VBST_IN", "F.Cu", 0.4, [(69.85, 37.25), (72.05, 37.25), (73.00, 38.20), (73.00, 38.50),
+                              (73.00, 41.00), (72.40, 41.60), (72.40, 42.00)]),  # U5.6 -> C30.1 -> L1.1
+    ("VBST_IN", "F.Cu", 0.4, [(72.40, 42.00), (72.40, 44.25), (76.88, 44.25), (76.88, 44.80)]),  # L1.1 -> C31.1
+    ("VBST_IN", "F.Cu", 0.4, [(77.47, 42.00), (77.47, 43.40), (76.88, 43.99), (76.88, 44.80)]),  # U6.5/6 -> C31.1
+    ("BST_FB", "F.Cu", 0.25, [(79.53, 42.65), (79.53, 43.00), (80.23, 43.70), (80.23, 44.80), (81.77, 44.80)]),  # U6.1 -> R43.1 -> R42.2
+    ("BST_COMP", "F.Cu", 0.25, [(79.53, 42.00), (80.50, 42.00), (81.37, 42.87), (81.37, 43.20)]),  # U6.2 -> R41.1
+    ("BST_CC", "F.Cu", 0.25, [(82.23, 43.20), (83.28, 43.20)]),              # R41.2 -> C32.1
+    ("VBELL", "F.Cu", 0.4, [(80.70, 38.50), (81.09, 38.11), (82.50, 38.11), (85.50, 38.11),
+                            (85.50, 40.00), (85.50, 44.30), (85.00, 44.80), (82.63, 44.80),
+                            (81.60, 47.00), (79.00, 47.21), (76.40, 48.10), (74.41, 48.80)]),  # D3 -> C33 -> TP8 -> R42 -> D4 -> C35 -> C34 -> U7.5
+    ("BELL_A", "F.Cu", 0.30, [(73.14, 48.80), (73.14, 46.70)]),              # U7.6 -> via
+    ("BELL_A", "B.Cu", 0.30, [(73.14, 46.70), (74.80, 48.36), (74.80, 50.15), (77.45, 52.80)]),  # U7.6 bridge -> D5.1 side
+    ("BELL_A", "F.Cu", 0.30, [(77.45, 52.80), (79.50, 52.80), (85.45, 52.80), (86.50, 51.75)]),  # D5.1 -> J8.1
+    ("BELL_B", "F.Cu", 0.30, [(70.60, 48.80), (69.10, 48.80)]),              # U7.8 -> via
+    ("BELL_B", "B.Cu", 0.30, [(69.10, 48.80), (69.10, 58.50), (76.00, 58.50), (77.45, 57.05), (77.45, 56.80)]),  # U7.8 bridge -> D5.2 side
+    ("BELL_B", "F.Cu", 0.30, [(77.45, 56.80), (79.50, 56.80), (83.95, 56.80), (86.50, 54.25)]),  # D5.2 -> J8.2
+    ("BELL_RILIM", "F.Cu", 0.25, [(74.41, 54.80), (74.41, 57.17)]),          # U7.4 -> R44.1
+    ("BELL_IN1", "F.Cu", 0.25, [(73.14, 54.80), (73.14, 57.17)]),            # U7.3 -> R45.1
+    ("BELL_IN2", "F.Cu", 0.25, [(71.87, 54.80), (71.87, 57.17)]),            # U7.2 -> R46.1
+    ("BELL_ILIM", "F.Cu", 0.25, [(69.85, 38.20), (71.47, 38.20), (71.50, 38.17)]),  # U5.5 -> R38.1
+    ("BELL_EN", "F.Cu", 0.25, [(67.15, 39.15), (67.15, 40.22), (66.50, 40.87)]),    # U5.3 -> R39.1
+    ("BELL_FAULT", "F.Cu", 0.25, [(69.85, 39.15), (69.85, 40.52), (69.50, 40.87)]), # U5.4 -> R40.2
+    ("BOOT", "F.Cu", 0.25, [(81.00, 31.15), (83.00, 31.15)]),                       # SW2.1 -> TP7
+    ("+5V", "F.Cu", 0.50, [(63.80, 36.40), (65.12, 36.40), (65.70, 36.98), (66.88, 36.98), (67.15, 37.25)]),  # C37.1 -> C29.1 -> U5.1
+    ("GND", "F.Cu", 0.30, [(63.80, 38.40), (63.80, 40.10)]),                        # C37.2 -> local GND via
+    ("GND", "F.Cu", 0.30, [(65.70, 37.82), (66.08, 38.20), (67.15, 38.20)]),        # C29.2 -> U5.2 GND
+    ("GND", "F.Cu", 0.30, [(75.00, 38.50), (75.00, 36.75)]),                  # C30.2 -> local GND via
+    ("GND", "F.Cu", 0.30, [(86.00, 47.00), (86.00, 45.20)]),                  # D4.2 -> local GND via
+    ("GND", "F.Cu", 0.30, [(76.40, 49.50), (77.00, 51.00), (79.00, 50.39)]),  # C34.2/C35.2 -> local GND via
+    ("GND", "F.Cu", 0.30, [(71.87, 48.80), (71.87, 51.80)]),                  # U7.7 -> U7.9 EP
+    ("GND", "F.Cu", 0.30, [(70.60, 54.80), (70.60, 53.05), (71.60, 52.05)]),  # U7.1 -> U7.9 EP
+    ("GND", "F.Cu", 0.30, [(71.87, 58.03), (75.60, 58.03), (75.60, 57.00)]),  # R46/R45/R44.2 -> local GND via
     # USB-C -> U1 (USBLC6) flow-through at 0.25 mm (leaves CC1 & CC2 clear on F.Cu)
     ("USB_DN_EXT", "F.Cu", 0.25, [(7.07, 19.25), (9.00, 19.25), (9.65, 18.60), (12.20, 18.60), (12.65, 19.05)]),
     ("USB_DN_EXT", "F.Cu", 0.25, [(7.07, 20.25), (10.75, 20.25), (11.95, 19.05), (12.65, 19.05)]),
@@ -174,15 +211,22 @@ FIXED_WIRES = [
     # U4 (0.40 mm pitch QFN) clean 0.18 mm pad escapes and EP GND ties
     ("GND", "F.Cu", 0.18, [(46.50, 21.20), (45.50, 21.20)]),
     ("GND", "F.Cu", 0.18, [(44.20, 20.50), (44.20, 21.40)]),
+    ("GND", "F.Cu", 0.18, [(44.20, 20.50), (43.88, 20.18)]),
+    ("GND", "F.Cu", 0.30, [(43.88, 20.18), (42.00, 20.18)]),
     ("GND", "F.Cu", 0.18, [(45.80, 23.50), (45.80, 22.60)]),
+    ("GND", "F.Cu", 0.18, [(45.80, 23.50), (46.12, 23.82)]),
     ("+3V3", "F.Cu", 0.18, [(46.50, 21.60), (47.50, 21.60)]),
     ("+3V3", "F.Cu", 0.18, [(46.50, 22.00), (47.10, 22.00), (47.50, 21.60)]),
     ("I2S_MCLK", "F.Cu", 0.18, [(46.50, 22.40), (47.50, 22.40), (48.50, 23.40)]),
     ("I2C_SCL", "F.Cu", 0.18, [(46.50, 22.80), (47.10, 22.80), (48.10, 23.80)]),
     ("I2S_DOUT", "F.Cu", 0.18, [(44.60, 20.50), (44.60, 19.60), (44.30, 19.30)]),
+    ("I2S_DOUT", "F.Cu", 0.25, [(44.30, 19.30), (44.30, 18.58), (45.43, 17.45), (52.00, 17.45)]),
     ("I2S_LRCK", "F.Cu", 0.18, [(45.00, 20.50), (45.00, 19.30)]),
+    ("I2S_LRCK", "F.Cu", 0.25, [(45.00, 19.30), (45.00, 18.58), (45.48, 18.10), (52.00, 18.10)]),
     ("I2S_DIN", "F.Cu", 0.18, [(45.40, 20.50), (45.40, 19.60), (45.70, 19.30)]),
+    ("I2S_DIN", "F.Cu", 0.25, [(45.70, 19.30), (45.70, 19.05), (46.15, 18.60), (52.00, 18.60)]),
     ("I2S_BCLK", "F.Cu", 0.18, [(45.80, 20.50), (45.80, 19.80), (46.30, 19.30)]),
+    ("I2S_BCLK", "F.Cu", 0.25, [(46.30, 19.30), (52.00, 19.30)]),
     ("+3V3A", "F.Cu", 0.18, [(43.50, 21.20), (42.40, 21.20), (42.22, 21.02), (42.00, 21.02)]),
     ("CODEC_OUTP", "F.Cu", 0.18, [(43.50, 21.60), (41.20, 21.60), (40.65, 22.15), (37.75, 22.15), (36.60, 21.00)]),
     ("CODEC_OUTN", "F.Cu", 0.18, [(43.50, 22.00), (42.20, 22.00), (41.20, 23.00), (37.00, 23.00), (36.60, 23.40)]),
@@ -195,7 +239,7 @@ FIXED_WIRES = [
     ("CODEC_MICP", "F.Cu", 0.18, [(45.00, 23.50), (45.00, 24.45), (45.55, 25.00), (46.80, 26.25), (46.80, 26.98)]),
     ("I2C_SDA", "F.Cu", 0.18, [(45.40, 23.50), (45.40, 24.05), (46.20, 24.85), (47.55, 26.20)]),
     ("UART_TX_ESP", "F.Cu", 0.25, [(82.75, 11.31), (86.50, 11.31)]),
-    ("UART_TX", "F.Cu", 0.25, [(86.50, 12.17), (88.00, 12.17), (88.00, 24.00), (86.50, 25.50)]),
+    ("UART_TX", "F.Cu", 0.25, [(86.50, 12.17), (87.65, 12.17), (87.65, 24.35), (86.50, 25.50)]),
     ("UART_RX", "F.Cu", 0.25, [(82.75, 12.58), (85.15, 12.58), (85.15, 21.61), (86.50, 22.96)]),
     ("JACK_DET", "F.Cu", 0.25, [(82.75, 8.77), (84.35, 8.77)]),
     ("RELAY_EN", "F.Cu", 0.25, [(82.75, 10.04), (84.35, 10.04)]),
@@ -344,6 +388,27 @@ def check():
                 if p["kind"] == "smd" and _pad_dist(vx, vy, p) - vr < 0.25 - 1e-6:
                     print(f"fixed via ({net} {vx},{vy}) too close to SMD pad {p['ref']}.{p['pad']}: {_pad_dist(vx, vy, p) - vr:.3f} mm")
                     problems += 1
+        else:
+            for p in pads:
+                if p["kind"] == "smd" and p["net"] != "GND" and _pad_dist(vx, vy, p) - vr < 0.25 - 1e-6:
+                    print(f"EP stitch via ({net} {vx},{vy}) too close to non-GND SMD pad {p['ref']}.{p['pad']}: {_pad_dist(vx, vy, p) - vr:.3f} mm")
+                    problems += 1
+    # Check R42/R43 <-> J8 clearance (>= 2.0 mm between bodies and pads).
+    j8_box = boxes["J8"]
+    j8_pads = [p for p in pads if p["ref"] == "J8"]
+    for ref in ("R42", "R43"):
+        rbox = boxes[ref]
+        dx = max(j8_box[0] - rbox[2], rbox[0] - j8_box[2], 0.0)
+        dy = max(j8_box[1] - rbox[3], rbox[1] - j8_box[3], 0.0)
+        bdist = math.hypot(dx, dy)
+        pdist = min(
+            math.hypot(max(abs(rp["x"] - jp["x"]) - (rp["w"] + jp["w"]) / 2, 0.0),
+                       max(abs(rp["y"] - jp["y"]) - (rp["h"] + jp["h"]) / 2, 0.0))
+            for rp in pads if rp["ref"] == ref for jp in j8_pads
+        )
+        if min(bdist, pdist) < 2.0 - 1e-6:
+            print(f"{ref} <-> J8 clearance {min(bdist, pdist):.3f} < 2.000 mm (body={bdist:.3f}, pad={pdist:.3f})")
+            problems += 1
     fixed_tracks = [{"net": net, "layer": layer, "width": w, "points": pts} for net, layer, w, pts in FIXED_WIRES]
     fixed_via_dicts = [{"net": net, "at": (vx, vy)} for net, vx, vy in fixed_vias]
     for net, layer, w, pts in FIXED_WIRES:
@@ -379,15 +444,21 @@ def check():
 
 
 def stitch_vias():
-    """Ground vias inside the exposed pads of the ESP32 module and the codec (fixed before routing).
+    """Ground vias inside the exposed pads of the ESP32 module, codec, boost, and H-bridge (fixed before routing).
 
     The module footprint already carries nine via pads in its pad 41; the codec pad (1.7 mm) gets four
-    vias at its corners, 0.9 mm apart.
+    vias at its corners, 0.9 mm apart; TPS61170 EP (1.0 x 1.6 mm) gets two vias 0.9 mm apart vertically;
+    DRV8871 EP (3.2 x 2.5 mm) gets a 3x2 grid of six thermal vias.
     """
     vias = [(p["x"], p["y"]) for p in world_pads() if (p["ref"], p["pad"]) == ("U3", "41")]
     for p in world_pads():
         if (p["ref"], p["pad"]) == ("U4", "21"):
             vias += [(p["x"] + dx, p["y"] + dy) for dx in (-0.45, 0.45) for dy in (-0.45, 0.45)]
+        elif (p["ref"], p["pad"]) == ("U6", "7"):
+            vias += [(p["x"], p["y"] + dy) for dy in (-0.45, 0.45)]
+        elif (p["ref"], p["pad"]) == ("U7", "9"):
+            xs, ys = ((-0.95, 0.0, 0.95), (-0.50, 0.50)) if p["w"] >= p["h"] else ((-0.50, 0.50), (-0.95, 0.0, 0.95))
+            vias += [(p["x"] + dx, p["y"] + dy) for dx in xs for dy in ys]
     return vias
 
 
@@ -495,6 +566,8 @@ def write_dsn():
            '    (layer F.Cu (type signal) (property (index 0)))',
            '    (layer B.Cu (type signal) (property (index 1)))',
            f'    (boundary (path pcb 0 0 0 {um(gb.BOARD_W)} 0 {um(gb.BOARD_W)} {-um(gb.BOARD_H)} 0 {-um(gb.BOARD_H)} 0 0))']
+    ei = 0.105  # 0.105 + 0.20 DSN clearance = 0.305 mm > PCBcraft's 0.300 mm right-edge rule
+    out.append(f'    (keepout "edge_right" (rect signal {um(gb.BOARD_W - ei)} {-um(gb.BOARD_H)} {um(gb.BOARD_W)} 0))')
     x0, y0, x1, y1 = gb.ANTENNA_KEEPOUT
     out.append(f'    (keepout "antenna" (rect signal {um(x0)} {-um(y1)} {um(x1)} {-um(y0)}))')
     for i, (hx, hy) in enumerate(gb.MOUNTING_HOLES, start=1):
@@ -1013,6 +1086,26 @@ def audit():
 
     en_st = net_stats.get("EN", {"len": 0.0, "bcu": 0.0})
     print(f"EN: total={en_st['len']:.2f} mm, B.Cu={en_st['bcu']:.2f} mm")
+    vbell_st = net_stats.get("VBELL", {"len": 0.0, "bcu": 0.0})
+    boxes = body_boxes()
+    j8_box = boxes["J8"]
+    j8_pads = [p for p in pads if p["ref"] == "J8"]
+    fb_j8 = {}
+    for ref in ("R42", "R43"):
+        rbox = boxes[ref]
+        bdist = math.hypot(max(j8_box[0] - rbox[2], rbox[0] - j8_box[2], 0.0),
+                           max(j8_box[1] - rbox[3], rbox[1] - j8_box[3], 0.0))
+        pdist = min(
+            math.hypot(max(abs(rp["x"] - jp["x"]) - (rp["w"] + jp["w"]) / 2, 0.0),
+                       max(abs(rp["y"] - jp["y"]) - (rp["h"] + jp["h"]) / 2, 0.0))
+            for rp in pads if rp["ref"] == ref for jp in j8_pads
+        )
+        fb_j8[ref] = (bdist, pdist)
+    d3_c, d4_c, c33_c, u7_5 = (gb.PLACEMENT["D3"][:2], gb.PLACEMENT["D4"][:2],
+                              gb.PLACEMENT["C33"][:2], next((p["x"], p["y"]) for p in pads if (p["ref"], p["pad"]) == ("U7", "5")))
+    print(f"Bell: VBELL={vbell_st['len']:.2f} mm (B.Cu={vbell_st['bcu']:.2f} mm), "
+          f"D4<->D3/C33/U7.5={math.dist(d4_c, d3_c):.2f}/{math.dist(d4_c, c33_c):.2f}/{math.dist(d4_c, u7_5):.2f} mm, "
+          f"R42/R43<->J8 body={fb_j8['R42'][0]:.2f}/{fb_j8['R43'][0]:.2f} mm pad={fb_j8['R42'][1]:.2f}/{fb_j8['R43'][1]:.2f} mm")
 
     hole_track_intrusions = 0
     hole_via_intrusions = 0
@@ -1069,7 +1162,13 @@ def audit():
         for p in pads:
             if p["kind"] == "smd" and _pad_dist(vx, vy, p) < vr - 1e-6:
                 unexpected_pad_vias.append((v["net"], round(vx, 3), round(vy, 3), f"{p['ref']}.{p['pad']}"))
-    print(f"Min via-to-other-net-track clearance={min_via_track_clr:.4f} mm, short segments (<{MIN_SEGMENT} mm)={short_cnt}, unexpected vias in SMD pads={len(unexpected_pad_vias)}")
+    min_edge_clr = min(
+        [min(x - t["width"] / 2, gb.BOARD_W - x - t["width"] / 2, y - t["width"] / 2, gb.BOARD_H - y - t["width"] / 2)
+         for t in tracks for x, y in t["points"]]
+        + [min(vx - vr, gb.BOARD_W - vx - vr, vy - vr, gb.BOARD_H - vy - vr) for vx, vy in (v["at"] for v in vias)],
+        default=999.0,
+    )
+    print(f"Min via-to-other-net-track clearance={min_via_track_clr:.4f} mm, min edge clearance={min_edge_clr:.4f} mm, short segments (<{MIN_SEGMENT} mm)={short_cnt}, unexpected vias in SMD pads={len(unexpected_pad_vias)}")
     if unexpected_pad_vias:
         print("  unexpected pad vias:", unexpected_pad_vias[:10])
 

@@ -76,18 +76,19 @@ PLACEMENT = {
     "J4": (14.5, 60.0, 0), "J5": (30.0, 60.0, 180), "J6": (42.0, 60.0, 0), "J7": (56.0, 60.0, 180),
 }
 # Bell driver in the bottom-right corner, away from the codec (x < 53) and the antenna (y < 7).
-# 5 V switch U5 on top, boost row below it (L1 -> U6 SW -> D3 -> C33, one tight loop with U6 GND),
-# H-bridge U7 underneath with its VM caps on the left and the coil clamp D5 next to the bell connector J8.
+# 5 V switch U5 + bulk cap C37 on top-left, boost row beside/below it (L1 -> U6 SW -> D3 -> C33, with
+# R42/R43 FB tight at U6.1 and >= 2 mm clear of J8), VBELL directly on F.Cu through D4/C35/C34 into U7.5,
+# leaving the x >= 87 mm right-edge routing corridor open.
 PLACEMENT.update({
     "J8": (86.5, 53.0, 90),
-    "U5": (73.0, 38.8, 180), "C29": (70.0, 38.5, 90), "R39": (70.0, 41.3, 90), "R40": (68.6, 41.3, 90),
-    "R38": (76.3, 38.8, 90),
-    "C30": (74.5, 41.4, 0), "L1": (74.5, 45.0, 0), "U6": (79.0, 45.0, 180), "C31": (77.8, 47.7, 0),
-    "D3": (79.5, 42.0, 180), "C33": (83.2, 43.0, 270),
-    "R41": (80.4, 48.0, 0), "C32": (80.4, 49.3, 0), "R43": (82.6, 47.8, 90), "R42": (83.9, 47.8, 90),
-    "U7": (75.0, 53.4, 180), "R44": (71.5, 49.5, 90), "R45": (73.4, 48.8, 0), "R46": (75.6, 48.8, 0),
-    "C34": (70.6, 55.9, 90), "C35": (68.6, 54.4, 90), "D4": (66.0, 52.4, 90),
-    "D5": (80.0, 54.4, 90), "TP8": (66.0, 47.5, 0),
+    "U5": (68.5, 38.2, 180), "C29": (65.7, 37.4, 270), "C37": (63.8, 37.4, 270),
+    "R39": (66.5, 41.3, 270), "R40": (69.5, 41.3, 90), "R38": (71.5, 38.6, 270),
+    "C30": (74.0, 38.5, 0), "L1": (74.0, 42.0, 0), "U6": (78.5, 42.0, 180), "C31": (77.3, 44.8, 0),
+    "D3": (79.0, 38.5, 180), "C33": (82.5, 39.7, 270),
+    "R41": (81.8, 43.2, 0), "C32": (83.7, 43.2, 0), "R43": (79.8, 44.8, 180), "R42": (82.2, 44.8, 180),
+    "D4": (83.8, 47.0, 0), "TP8": (85.5, 40.0, 0),
+    "U7": (72.5, 51.8, 0), "R44": (74.41, 57.6, 270), "R45": (73.14, 57.6, 270), "R46": (71.87, 57.6, 270),
+    "C34": (76.4, 48.8, 270), "C35": (79.0, 48.8, 270), "D5": (79.5, 54.8, 270),
 })
 # Test points (TPn: +5V, +3V3, +3V3A, GND, GND, EN, BOOT)
 PLACEMENT.update({
@@ -97,7 +98,7 @@ PLACEMENT.update({
     "TP4": (34.0, 6.2, 0),    # GND, above the supply trunk
     "TP5": (10.0, 33.0, 0),   # GND, by the USB-C connector
     "TP6": (58.93, 12.6, 0),   # EN, by the module reset circuit
-    "TP7": (78.0, 38.0, 0),   # BOOT, below the boot button
+    "TP7": (83.0, 31.15, 0),   # BOOT, beside the boot button
 })
 # Phone inputs: one column per signal (10k pull-up, 1k series, capacitor).
 for _sig, (_pu, _ser, _cap) in zip(RC_X, [("R27", "R28", "C25"), ("R29", "R30", "C26"), ("R31", "R32", "C27"),

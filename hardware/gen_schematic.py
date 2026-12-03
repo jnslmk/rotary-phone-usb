@@ -243,14 +243,15 @@ SHEETS = [
         ("TP", "BOOT", "TestPoint:TestPoint_Pad_D1.0mm", "", {"1": "BOOT"}),
     ]),
     ("bell", "Bell driver: current-limited 5 V switch, 28 V boost, H-bridge", [
-        # Current-limited, soft-started 5 V switch: off at reset (EN pulled down), ~220 mA limit (R_ILIM 120k).
+        # Current-limited, soft-started 5 V switch: off at reset (EN pulled down), ~388 mA nom / 347 mA min (68k).
         ("TPS2553", "TPS2553DBVR", "Package_TO_SOT_SMD:SOT-23-6", "TPS2553DBVR",
          {"1": "+5V", "3": "BELL_EN", "5": "BELL_ILIM", "6": "VBST_IN", "4": "BELL_FAULT", "2": "GND"}),
         ("C", "100n", "C_0402", "", {"1": "+5V", "2": "GND"}, "C29"),
-        ("R", "120k", "R_0402", "", {"1": "BELL_ILIM", "2": "GND"}, "R38"),
+        ("C", "4.7u 25V", "C_0805", "CL21A475KAQNNNE", {"1": "+5V", "2": "GND"}, "C37"),
+        ("R", "68k", "R_0402", "0402WGF6802TCE", {"1": "BELL_ILIM", "2": "GND"}, "R38"),
         ("R", "100k", "R_0402", "", {"1": "BELL_EN", "2": "GND"}, "R39"),
         ("R", "10k", "R_0402", "", {"1": "+3V3", "2": "BELL_FAULT"}, "R40"),
-        ("C", "10u", "C_0805", "", {"1": "VBST_IN", "2": "GND"}, "C30"),
+        ("C", "22u", "C_0805", "", {"1": "VBST_IN", "2": "GND"}, "C30"),
         # Boost to 1.229 V x (1 + 220k/10k) = 28.3 V. CTRL tied to VIN: the boost runs whenever the switch is on.
         ("TPS61170", "TPS61170DRVR", "Package_SON:WSON-6-1EP_2x2mm_P0.65mm", "TPS61170DRVR",
          {"6": "VBST_IN", "5": "VBST_IN", "2": "BST_COMP", "4": "BST_SW", "1": "BST_FB", "3": "GND", "7": "GND"}),
@@ -264,15 +265,15 @@ SHEETS = [
         ("C", "4.7u 50V", "C_1206", "", {"1": "VBELL", "2": "GND"}, "C33"),
         # Clamp on the 28 V rail (30 V stand-off, 33.3-36.8 V breakdown): below the 40 V switch and 45 V bridge.
         ("TVS", "SMAJ30A", "Diode_SMD:D_SMA", "SMAJ30A", {"1": "VBELL", "2": "GND"}),
-        # H-bridge: IN1/IN2 pulled down, so the outputs are high-Z (coast, then sleep) at reset.
+        # H-bridge: 4.7k pull-downs overcome ESP32-S3 GPIO39 ~45k WPU (~0.31 V < V_IL), keeping outputs high-Z at reset.
         ("DRV8871", "DRV8871DDAR", "Package_SO:HSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.1mm", "DRV8871DDAR",
          {"5": "VBELL", "3": "BELL_IN1", "2": "BELL_IN2", "4": "BELL_RILIM", "6": "BELL_A", "8": "BELL_B",
           "1": "GND", "7": "GND", "9": "GND"}),
         ("C", "100n 50V", "C_0603", "", {"1": "VBELL", "2": "GND"}, "C34"),
         ("C", "4.7u 50V", "C_1206", "", {"1": "VBELL", "2": "GND"}, "C35"),
-        ("R", "330k", "R_0402", "", {"1": "BELL_RILIM", "2": "GND"}, "R44"),
-        ("R", "100k", "R_0402", "", {"1": "BELL_IN1", "2": "GND"}, "R45"),
-        ("R", "100k", "R_0402", "", {"1": "BELL_IN2", "2": "GND"}, "R46"),
+        ("R", "100k", "R_0402", "", {"1": "BELL_RILIM", "2": "GND"}, "R44"),
+        ("R", "4.7k", "R_0402", "0402WGF4701TCE", {"1": "BELL_IN1", "2": "GND"}, "R45"),
+        ("R", "4.7k", "R_0402", "0402WGF4701TCE", {"1": "BELL_IN2", "2": "GND"}, "R46"),
         # Bidirectional clamp across the bell coil (+-28 V drive, 30 V stand-off).
         ("TVS_BI", "SMAJ30CA", "Diode_SMD:D_SMA", "SMAJ30CA", {"1": "BELL_A", "2": "BELL_B"}),
         ("CONN2", "BELL", "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical", "",
@@ -297,7 +298,8 @@ PASSIVES = {
     ("C", "4.7u 25V", "C_0805"): "C1779",
     ("C", "22u", "C_0805"): "C45783", ("C", "10u", "C_0603"): "C19702",
     # Bell driver
-    ("R", "120k", "R_0402"): "C25750", ("R", "220k", "R_0402"): "C25767", ("R", "330k", "R_0402"): "C25778",
+    ("R", "68k", "R_0402"): "C36871", ("R", "4.7k", "R_0402"): "C25900",
+    ("R", "220k", "R_0402"): "C25767",
     ("C", "1n", "C_0402"): "C1523", ("C", "4.7u 50V", "C_1206"): "C29823", ("C", "100n 50V", "C_0603"): "C14663",
 }
 PACKAGE_FP = {"R_0402": "R0402", "R_0603": "R0603", "R_1206": "R1206",
@@ -335,7 +337,7 @@ SINGLES = {
 BASIC = {"C25905", "C26083", "C25744", "C11702", "C25076", "C25104", "C25879", "C25741", "C17168", "C25092", "C23140",
          "C22962", "C21189", "C1525", "C52923", "C15195", "C1546", "C1538", "C15850", "C1779", "C45783", "C19702",
          "C1002", "C318884", "C2297", "C81598", "C20917", "C8545",
-         "C1523", "C29823", "C14663", "C8598"}
+         "C36871", "C25900", "C1523", "C29823", "C14663", "C8598"}
 
 
 def iter_parts():
