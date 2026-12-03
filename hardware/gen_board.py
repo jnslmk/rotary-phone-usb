@@ -5,6 +5,7 @@ PCBcraft reads the footprints from this board when importing the schematic
 (`pcbcraft-cli import-kicad --board`). Parts are only laid out in a grid here;
 real placement happens in PCBcraft.
 """
+import math
 import os
 import re
 
@@ -34,7 +35,7 @@ MOUNTING_HOLES = [(4.0, 4.0), (4.0, 61.0), (86.0, 61.0), (58.0, 4.0)]
 FIDUCIALS = [(12.0, 6.5), (85.5, 33.5), (6.0, 37.5)]
 # Metal shell F.Cu keepout under J1 (x=0..cx+1.55, y=cy+-4.47); S1 shell legs sit at y=cy+-4.33.
 J1_SHELL_KEEPOUT = (0.0, 15.53, 6.15, 24.47)
-RC_X = {"HOOK": 50.0, "NSI": 53.5, "NSA": 57.0, "AUX": 60.5}
+RC_X = {"HOOK": 42.15, "NSI": 48.45, "NSA": 53.30, "AUX": 59.60}
 
 # ref -> (x mm, y mm, rotation degrees counterclockwise on screen)
 PLACEMENT = {
@@ -51,10 +52,11 @@ PLACEMENT = {
     # 22R series resistors next to the module pins: USB D-/D+ (pins 13/14) and MCLK (pin 4)
     "R35": (62.4, 22.74, 0), "R36": (62.4, 24.01, 0), "R37": (62.4, 11.8, 0),
     "SW1": (48.0, 5.1, 180), "SW2": (78.0, 33.0, 0), "R5": (78.0, 29.2, 0),
-    "R6": (72.0, 28.6, 0), "D1": (72.0, 30.6, 0),
+    "R6": (72.0, 30.6, 0), "D1": (72.0, 32.6, 0),
     # UART header on the right edge beside the module's UART pins (with R54 series resistor); expansion header
     # on the bottom edge, so the module's right-hand pins have a free corridor down to the bell driver.
-    "J2": (86.5, 25.5, 90), "R54": (86.5, 11.74, 270), "J3": (73.0, 60.0, 0),
+    "J2": (86.5, 25.5, 90), "R54": (86.5, 11.74, 270), "J3": (74.45, 61.2, 0),
+    "U10": (76.40, 57.2, 0), "C43": (76.40, 54.5, 90), "D8": (79.90, 57.2, 90), "R53": (82.15, 58.2, 90),
     # Codec (digital side faces the module, analog side faces the handset)
     "U4": (45.0, 24.0, 90),
     # Decoupling within ~1-3 mm of the pins: C12/C13/C14 at DVDD/PVDD, C15/C16 at AVDD, C17-C19 under VMID/ADCVREF/DACVREF.
@@ -78,8 +80,11 @@ PLACEMENT = {
     # Jack mono sum & sleeve ground lift
     "R22": (13.25, 53.8, 90), "R23": (19.2, 52.8, 90), "R24": (16.6, 52.8, 90),
     "R25": (18.5, 48.6, 90), "R26": (15.8, 47.2, 180),
-    # Connectors along the bottom edge (J5 turned so the mic pins face the codec, the earpiece pins face K1)
-    "J4": (14.5, 60.0, 0), "J5": (30.0, 59.0, 180), "J6": (42.0, 60.0, 0), "J7": (56.0, 60.0, 180),
+    # Connectors along the bottom edge (>= 2.0 mm gaps; J7 <-> J3 >= 2.5 mm; J5 turned for mic/earpiece alignment)
+    "J4": (13.85, 60.0, 0), "J5": (28.40, 59.0, 180), "J6": (40.40, 60.0, 0), "J7": (55.20, 59.5, 0),
+    # Hook/dial ESD clamps + decoupling caps inline directly north of J6/J7
+    "U8": (45.30, 54.4, 0), "C41": (45.30, 51.4, 90),
+    "U9": (56.45, 54.4, 0), "C42": (56.45, 51.4, 90),
 }
 # Bell driver in the bottom-right corner, away from the codec (x < 53) and the antenna (y < 7).
 # 5 V switch U5 + bulk cap C37 on top-left, boost row beside/below it (L1 -> U6 SW -> D3 -> C33, with
@@ -93,8 +98,8 @@ PLACEMENT.update({
     "D3": (79.0, 38.5, 180), "C33": (82.5, 39.7, 270),
     "R41": (81.8, 43.2, 0), "C32": (83.7, 43.2, 0), "R43": (79.8, 44.8, 180), "R42": (82.2, 44.8, 180),
     "D4": (83.8, 47.0, 0), "TP8": (85.5, 40.0, 0),
-    "U7": (72.5, 51.8, 0), "R44": (74.41, 57.6, 270), "R45": (73.14, 57.6, 270), "R46": (71.87, 57.6, 270),
-    "C34": (76.4, 48.8, 270), "C35": (79.0, 48.8, 270), "D5": (79.5, 54.8, 270),
+    "U7": (68.0, 49.5, 0), "R44": (69.91, 55.2, 270), "R45": (68.64, 55.2, 270), "R46": (67.37, 55.2, 270),
+    "C34": (76.6, 48.8, 270), "C35": (79.0, 48.8, 270), "D5": (73.6, 52.0, 270),
 })
 # Test points (TPn: +5V, +3V3, +3V3A, GND, GND, EN, BOOT)
 PLACEMENT.update({
@@ -106,12 +111,17 @@ PLACEMENT.update({
     "TP6": (58.93, 12.6, 0),   # EN, by the module reset circuit
     "TP7": (83.0, 31.15, 0),   # BOOT, beside the boot button
 })
-# Phone inputs: one column per signal (10k pull-up, 1k series, capacitor).
-for _sig, (_pu, _ser, _cap) in zip(RC_X, [("R27", "R28", "C25"), ("R29", "R30", "C26"), ("R31", "R32", "C27"),
-                                          ("R33", "R34", "C28")]):
-    PLACEMENT[_pu] = (RC_X[_sig], 42.0, 90)
-    PLACEMENT[_ser] = (RC_X[_sig], 45.5, 90)
-    PLACEMENT[_cap] = (RC_X[_sig], 49.0, 90)
+# Phone inputs: one column per signal (2.2k pull-up beside 1k series, 10n cap north) in matching X-order.
+PLACEMENT.update({
+    "R28": (RC_X["HOOK"], 49.6, 90), "R27": (RC_X["HOOK"] + 1.50, 50.6, 90),
+    "C25": (RC_X["HOOK"] - 0.42, 47.0, 180),
+    "R30": (RC_X["NSI"], 49.6, 90), "R29": (RC_X["NSI"] - 1.50, 50.6, 90),
+    "C26": (RC_X["NSI"] + 0.42, 47.0, 0),
+    "R32": (RC_X["NSA"], 49.6, 90), "R31": (RC_X["NSA"] + 1.50, 50.6, 90),
+    "C27": (RC_X["NSA"] - 0.42, 47.0, 180),
+    "R34": (RC_X["AUX"], 49.6, 90), "R33": (RC_X["AUX"] - 1.50, 50.6, 90),
+    "C28": (RC_X["AUX"] + 0.42, 47.0, 0),
+})
 
 
 def parts():
@@ -179,6 +189,123 @@ def rotate_pad(line, rot):
     return re.sub(r"\(at (\S+) (\S+?)(?: (\S+))?\)", turn, line, count=1)
 
 
+REF_AT = {}
+
+
+def _rot_pt(x, y, deg):
+    a = math.radians(deg)
+    return x * math.cos(a) + y * math.sin(a), -x * math.sin(a) + y * math.cos(a)
+
+
+def _rect_overlap(a, b, margin=0.0):
+    ax0, ay0, ax1, ay1 = a
+    bx0, by0, bx1, by1 = b
+    ox = min(ax1, bx1 + margin) - max(ax0, bx0 - margin)
+    oy = min(ay1, by1 + margin) - max(ay0, by0 - margin)
+    return max(0.0, ox) * max(0.0, oy)
+
+
+def _place_references(items):
+    """Choose Reference silkscreen positions outside each part's pads and fp_line/courtyard bbox.
+
+    items: list of (ref, cx, cy, rot, body_lines) where body_lines are footprint primitives.
+    Returns dict ref -> (lx, ly, text_angle) in footprint-local coordinates.
+    """
+    pad_rects = []
+    boxes = {}
+    centers = {}
+    for ref, cx, cy, r, body in items:
+        centers[ref] = (cx, cy, r)
+        pts = []
+        for line in body:
+            if line.startswith("(pad "):
+                m = re.match(r'\(pad "[^"]*" \S+ \S+ \(at (\S+) (\S+)(?: (\S+))?\) \(size (\S+) (\S+)\)', line)
+                if not m:
+                    continue
+                x, y, ang, w, h = float(m.group(1)), float(m.group(2)), float(m.group(3) or 0), float(m.group(4)), float(m.group(5))
+                if abs(((ang + r) % 180) - 90) < 1:
+                    w, h = h, w
+                dx, dy = _rot_pt(x, y, r)
+                px, py = cx + dx, cy + dy
+                pad_rects.append((px - w / 2, py - h / 2, px + w / 2, py + h / 2))
+                pts += [(dx - w / 2, dy - h / 2), (dx + w / 2, dy + h / 2)]
+            elif line.startswith("(fp_circle "):
+                mc = re.search(r"\(center (\S+) (\S+?)\)", line)
+                me = re.search(r"\(end (\S+) (\S+?)\)", line)
+                mw = re.search(r"\(width (\S+?)\)", line)
+                if mc and me:
+                    ccx, ccy = float(mc.group(1)), float(mc.group(2))
+                    eex, eey = float(me.group(1)), float(me.group(2))
+                    rc = math.hypot(eex - ccx, eey - ccy) + (float(mw.group(1)) / 2 if mw else 0.0)
+                    pts += [_rot_pt(ccx + dx, ccy + dy, r) for dx in (-rc, rc) for dy in (-rc, rc)]
+            elif line.startswith("(fp_"):
+                mw = re.search(r"\(width (\S+?)\)", line)
+                lw = float(mw.group(1)) / 2 if mw else 0.0
+                for m in re.finditer(r"\((?:start|end|xy) (\S+) (\S+?)\)", line):
+                    px0, py0 = float(m.group(1)), float(m.group(2))
+                    for sx in (-lw, lw):
+                        for sy in (-lw, lw):
+                            pts.append(_rot_pt(px0 + sx, py0 + sy, r))
+        boxes[ref] = (min(cx + x for x, _ in pts), min(cy + y for _, y in pts),
+                      max(cx + x for x, _ in pts), max(cy + y for _, y in pts))
+
+    all_boxes = list(boxes.values())
+    placed = []
+    out = {}
+    # Place smaller parts first? Actually largest connectors/ICs stay anchored while small passives tuck around.
+    order = sorted(centers, key=lambda ref: (boxes[ref][2] - boxes[ref][0]) * (boxes[ref][3] - boxes[ref][1]), reverse=True)
+    for ref in order:
+        cx, cy, r = centers[ref]
+        if ref in REF_AT:
+            out[ref] = REF_AT[ref]
+            continue
+        bx0, by0, bx1, by1 = boxes[ref]
+        tw = max(1.6, len(ref) * 0.85 + 0.25)
+        th = 1.15
+        rx0, ry0, rx1, ry1 = bx0 - 6.0, by0 - 6.0, bx1 + 6.0, by1 + 6.0
+        near_pads = [p for p in pad_rects if p[2] > rx0 and p[0] < rx1 and p[3] > ry0 and p[1] < ry1]
+        near_boxes = [b for b in all_boxes if b[2] > rx0 and b[0] < rx1 and b[3] > ry0 and b[1] < ry1]
+        near_placed = [p for p in placed if p[2] > rx0 and p[0] < rx1 and p[3] > ry0 and p[1] < ry1]
+        cands = []
+        for tang in (0, 90):
+            w, h = (tw, th) if tang == 0 else (th, tw)
+            for m in (0.30, 0.65, 1.10, 1.65, 2.30, 3.10, 4.00):
+                for slide in (0.0, -0.8, 0.8, -1.6, 1.6, -2.6, 2.6):
+                    mx, my = (bx0 + bx1) / 2, (by0 + by1) / 2
+                    cands.append((mx + slide, by0 - m - h / 2, w, h, tang))
+                    cands.append((mx + slide, by1 + m + h / 2, w, h, tang))
+                    cands.append((bx0 - m - w / 2, my + slide, w, h, tang))
+                    cands.append((bx1 + m + w / 2, my + slide, w, h, tang))
+        best_score, best = None, (cx, cy - 2.0, tw, th, 0)
+        for tx, ty, w, h, tang in cands:
+            tbox = (tx - w / 2, ty - h / 2, tx + w / 2, ty + h / 2)
+            score = 0.8 * math.hypot(tx - cx, ty - cy) + (0.25 if tang else 0.0)
+            if best_score is not None and score >= best_score:
+                continue
+            if tbox[0] < 0.6 or tbox[1] < 0.6 or tbox[2] > BOARD_W - 0.6 or tbox[3] > BOARD_H - 0.6:
+                score += 10000.0
+            for pr in near_pads:
+                ov = _rect_overlap(tbox, pr, margin=0.15)
+                if ov > 0:
+                    score += 2000.0 + ov * 500.0
+            for ob in near_boxes:
+                ov = _rect_overlap(tbox, ob, margin=0.18)
+                if ov > 0:
+                    score += 150.0 + ov * 40.0
+            for pb in near_placed:
+                ov = _rect_overlap(tbox, pb, margin=0.15)
+                if ov > 0:
+                    score += 80.0 + ov * 40.0
+            if best_score is None or score < best_score:
+                best_score = score
+                best = (tx, ty, w, h, tang)
+        tx, ty, w, h, tang = best
+        placed.append((tx - w / 2, ty - h / 2, tx + w / 2, ty + h / 2))
+        lx, ly = _rot_pt(tx - cx, ty - cy, -r)
+        out[ref] = (lx, ly, tang)
+    return out
+
+
 def build():
     plist = list(parts())
     nets = sorted({n for *_, conns in plist for n in conns.values() if n})
@@ -190,9 +317,18 @@ def build():
            ' (44 "Edge.Cuts" user) (46 "B.CrtYd" user) (47 "F.CrtYd" user) (48 "B.Fab" user) (49 "F.Fab" user))',
            '  (net 0 "")']
     out += [f'  (net {c} {gs.q(n)})' for n, c in code.items()]
-    for ref, skey, value, fpname, conns in plist:
-        body = load(fpname)
+
+    part_bodies = [(ref, skey, value, fpname, conns, load(fpname)) for ref, skey, value, fpname, conns in plist]
+    mh_pad = '(pad "" np_thru_hole circle (at 0 0) (size 3.2 3.2) (drill 3.2) (layers *.Cu *.Mask))'
+    fid_pad = '(pad "" smd circle (at 0 0) (size 2 2) (layers "F.Cu" "F.Mask"))'
+    ref_items = [(ref, *PLACEMENT[ref], body) for ref, _, _, _, _, body in part_bodies]
+    ref_items += [(f"H{i}", hx, hy, 0, [mh_pad]) for i, (hx, hy) in enumerate(MOUNTING_HOLES, start=1)]
+    ref_items += [(f"FID{i}", fx, fy, 0, [fid_pad]) for i, (fx, fy) in enumerate(FIDUCIALS, start=1)]
+    ref_pos = _place_references(ref_items)
+
+    for ref, skey, value, fpname, conns, body in part_bodies:
         cx, cy, rot = PLACEMENT[ref]
+        rx, ry, rang = ref_pos[ref]
         pads = []
         for line in body:
             if line.startswith("(pad "):
@@ -205,19 +341,24 @@ def build():
         out += [f'  (footprint {gs.q("jlc:" + fpname)} (layer "F.Cu")',
                 f'    (uuid {gs.q(gs.uid("fp", ref))})',
                 f'    (at {cx:.2f} {cy:.2f} {rot})',
-                f'    (property "Reference" {gs.q(ref)} (at 0 -2 0) (layer "F.SilkS"))',
+                f'    (property "Reference" {gs.q(ref)} (at {rx:.2f} {ry:.2f} {rang}) (layer "F.SilkS")'
+                ' (effects (font (size 1 1) (thickness 0.15))))',
                 f'    (property "Value" {gs.q(value)} (at 0 2 0) (layer "F.Fab"))',
                 *pads, '  )']
     for i, (hx, hy) in enumerate(MOUNTING_HOLES, start=1):
+        rx, ry, rang = ref_pos[f"H{i}"]
         out += ['  (footprint "jlc:MountingHole_3.2mm_M3" (layer "F.Cu") (attr board_only)',
                 f'    (uuid {gs.q(gs.uid("mh", i))}) (at {hx:.2f} {hy:.2f})',
-                f'    (property "Reference" "H{i}" (at 0 -3 0) (layer "F.SilkS"))',
+                f'    (property "Reference" "H{i}" (at {rx:.2f} {ry:.2f} {rang}) (layer "F.SilkS")'
+                ' (effects (font (size 1 1) (thickness 0.15))))',
                 '    (pad "" np_thru_hole circle (at 0 0) (size 3.2 3.2) (drill 3.2) (layers *.Cu *.Mask))',
                 '  )']
     for i, (fx, fy) in enumerate(FIDUCIALS, start=1):
+        rx, ry, rang = ref_pos[f"FID{i}"]
         out += ['  (footprint "jlc:Fiducial_1mm_Mask2mm" (layer "F.Cu") (attr smd board_only)',
                 f'    (uuid {gs.q(gs.uid("fid", i))}) (at {fx:.2f} {fy:.2f})',
-                f'    (property "Reference" "FID{i}" (at 0 -2 0) (layer "F.SilkS"))',
+                f'    (property "Reference" "FID{i}" (at {rx:.2f} {ry:.2f} {rang}) (layer "F.SilkS")'
+                ' (effects (font (size 1 1) (thickness 0.15))))',
                 '    (pad "" smd circle (at 0 0) (size 1 1) (layers "F.Cu" "F.Mask") (solder_mask_margin 0.5))',
                 '  )']
     out.append(")")

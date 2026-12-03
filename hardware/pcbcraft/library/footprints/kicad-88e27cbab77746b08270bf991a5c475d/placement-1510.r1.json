@@ -1,0 +1,456 @@
+{
+  "format": "pcbcraft-footprint/7",
+  "library": "kicad-88e27cbab77746b08270bf991a5c475d",
+  "id": "placement-1510",
+  "revision": 1,
+  "name": "CONN-TH_6P-P2.50_B6B-XH-A-LF-SN",
+  "license": "NOASSERTION",
+  "source": {
+    "kind": "kicad-board",
+    "reference": "jlc:CONN-TH_6P-P2.50_B6B-XH-A-LF-SN",
+    "locator": "98c7abf8-04d7-5fb0-a3e1-d1e4c5a7d034"
+  },
+  "pads": [
+    {
+      "number": "1",
+      "center": {
+        "x_nm": -6250000,
+        "y_nm": 0
+      },
+      "width_nm": 1800000,
+      "height_nm": 1800000,
+      "rotation": 180,
+      "shape": "rectangle",
+      "copper": "all_copper",
+      "drill_nm": 1000000
+    },
+    {
+      "number": "2",
+      "center": {
+        "x_nm": -3750000,
+        "y_nm": 0
+      },
+      "width_nm": 1800000,
+      "height_nm": 1800000,
+      "rotation": 180,
+      "shape": "circle",
+      "copper": "all_copper",
+      "drill_nm": 1000000
+    },
+    {
+      "number": "3",
+      "center": {
+        "x_nm": -1250000,
+        "y_nm": 0
+      },
+      "width_nm": 1800000,
+      "height_nm": 1800000,
+      "rotation": 180,
+      "shape": "circle",
+      "copper": "all_copper",
+      "drill_nm": 1000000
+    },
+    {
+      "number": "4",
+      "center": {
+        "x_nm": 1250000,
+        "y_nm": 0
+      },
+      "width_nm": 1800000,
+      "height_nm": 1800000,
+      "rotation": 180,
+      "shape": "circle",
+      "copper": "all_copper",
+      "drill_nm": 1000000
+    },
+    {
+      "number": "5",
+      "center": {
+        "x_nm": 3750000,
+        "y_nm": 0
+      },
+      "width_nm": 1800000,
+      "height_nm": 1800000,
+      "rotation": 180,
+      "shape": "circle",
+      "copper": "all_copper",
+      "drill_nm": 1000000
+    },
+    {
+      "number": "6",
+      "center": {
+        "x_nm": 6250000,
+        "y_nm": 0
+      },
+      "width_nm": 1800000,
+      "height_nm": 1800000,
+      "rotation": 180,
+      "shape": "circle",
+      "copper": "all_copper",
+      "drill_nm": 1000000
+    }
+  ],
+  "graphics": [],
+  "artwork": [
+    {
+      "purpose": "silkscreen",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": -8720000,
+            "y_nm": 3430000
+          },
+          "to": {
+            "x_nm": 8720000,
+            "y_nm": 3430000
+          }
+        },
+        "stroke_nm": 250000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "silkscreen",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": -8720000,
+            "y_nm": 3430000
+          },
+          "to": {
+            "x_nm": -8720000,
+            "y_nm": -1020000
+          }
+        },
+        "stroke_nm": 250000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "silkscreen",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": -8720000,
+            "y_nm": -2160000
+          },
+          "to": {
+            "x_nm": -8720000,
+            "y_nm": -2410000
+          }
+        },
+        "stroke_nm": 250000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "silkscreen",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": 8720000,
+            "y_nm": 3430000
+          },
+          "to": {
+            "x_nm": 8720000,
+            "y_nm": -1020000
+          }
+        },
+        "stroke_nm": 250000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "silkscreen",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": 8720000,
+            "y_nm": -2160000
+          },
+          "to": {
+            "x_nm": 8720000,
+            "y_nm": -2410000
+          }
+        },
+        "stroke_nm": 250000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "silkscreen",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": -8720000,
+            "y_nm": -2410000
+          },
+          "to": {
+            "x_nm": -7450000,
+            "y_nm": -2410000
+          }
+        },
+        "stroke_nm": 250000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "silkscreen",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": -5290000,
+            "y_nm": -2410000
+          },
+          "to": {
+            "x_nm": 5290000,
+            "y_nm": -2410000
+          }
+        },
+        "stroke_nm": 250000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "silkscreen",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": 7450000,
+            "y_nm": -2410000
+          },
+          "to": {
+            "x_nm": 8720000,
+            "y_nm": -2410000
+          }
+        },
+        "stroke_nm": 250000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "fabrication",
+      "graphic": {
+        "geometry": {
+          "type": "circle",
+          "center": {
+            "x_nm": -6250000,
+            "y_nm": 0
+          },
+          "radius_nm": 220000
+        },
+        "stroke_nm": 450000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "fabrication",
+      "graphic": {
+        "geometry": {
+          "type": "circle",
+          "center": {
+            "x_nm": -3750000,
+            "y_nm": 0
+          },
+          "radius_nm": 230000
+        },
+        "stroke_nm": 450000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "fabrication",
+      "graphic": {
+        "geometry": {
+          "type": "circle",
+          "center": {
+            "x_nm": -1250000,
+            "y_nm": 0
+          },
+          "radius_nm": 230000
+        },
+        "stroke_nm": 450000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "fabrication",
+      "graphic": {
+        "geometry": {
+          "type": "circle",
+          "center": {
+            "x_nm": 1250000,
+            "y_nm": 0
+          },
+          "radius_nm": 230000
+        },
+        "stroke_nm": 450000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "fabrication",
+      "graphic": {
+        "geometry": {
+          "type": "circle",
+          "center": {
+            "x_nm": 3750000,
+            "y_nm": 0
+          },
+          "radius_nm": 230000
+        },
+        "stroke_nm": 450000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "fabrication",
+      "graphic": {
+        "geometry": {
+          "type": "circle",
+          "center": {
+            "x_nm": 6250000,
+            "y_nm": 0
+          },
+          "radius_nm": 230000
+        },
+        "stroke_nm": 450000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "silkscreen",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": -6250000,
+            "y_nm": -2750000
+          },
+          "to": {
+            "x_nm": -6600000,
+            "y_nm": -3250000
+          }
+        },
+        "stroke_nm": 200000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "silkscreen",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": -6600000,
+            "y_nm": -3250000
+          },
+          "to": {
+            "x_nm": -5900000,
+            "y_nm": -3250000
+          }
+        },
+        "stroke_nm": 200000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "silkscreen",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": -5900000,
+            "y_nm": -3250000
+          },
+          "to": {
+            "x_nm": -6250000,
+            "y_nm": -2750000
+          }
+        },
+        "stroke_nm": 200000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "courtyard",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": -8880000,
+            "y_nm": -2450000
+          },
+          "to": {
+            "x_nm": 8880000,
+            "y_nm": -2450000
+          }
+        },
+        "stroke_nm": 50000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "courtyard",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": 8880000,
+            "y_nm": -2450000
+          },
+          "to": {
+            "x_nm": 8880000,
+            "y_nm": 3500000
+          }
+        },
+        "stroke_nm": 50000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "courtyard",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": 8880000,
+            "y_nm": 3500000
+          },
+          "to": {
+            "x_nm": -8880000,
+            "y_nm": 3500000
+          }
+        },
+        "stroke_nm": 50000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "courtyard",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": -8880000,
+            "y_nm": 3500000
+          },
+          "to": {
+            "x_nm": -8880000,
+            "y_nm": -2450000
+          }
+        },
+        "stroke_nm": 50000,
+        "fill": "none"
+      }
+    }
+  ]
+}

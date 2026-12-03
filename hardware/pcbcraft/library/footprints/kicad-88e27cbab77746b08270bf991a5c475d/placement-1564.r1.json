@@ -1,0 +1,24 @@
+{
+  "format": "pcbcraft-footprint/7",
+  "library": "kicad-88e27cbab77746b08270bf991a5c475d",
+  "id": "placement-1564",
+  "revision": 1,
+  "name": "MountingHole_3.2mm_M3",
+  "license": "NOASSERTION",
+  "source": {
+    "kind": "kicad-board",
+    "reference": "jlc:MountingHole_3.2mm_M3",
+    "locator": "298e4f99-9090-50d7-8b52-17d333ae3ab5"
+  },
+  "pads": [],
+  "non_plated_holes": [
+    {
+      "center": {
+        "x_nm": 0,
+        "y_nm": 0
+      },
+      "diameter_nm": 3200000
+    }
+  ],
+  "graphics": []
+}

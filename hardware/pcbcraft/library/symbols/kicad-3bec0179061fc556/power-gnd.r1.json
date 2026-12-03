@@ -1,0 +1,17 @@
+{"library":"kicad-3bec0179061fc556","format":"pcbcraft-symbol/4","id":"power-gnd","revision":1,"name":"power:GND","reference_prefix":"PWR","default_value":"GND","provenance":{"library_name":"Imported from KiCad","license":"NOASSERTION"},"behavior":{"type":"power","terminal":"1"}
+,
+  "terminals":[
+    {"id":"1","name":"GND","electrical_type":"power_in"}
+  ]
+  ,
+  "units":[
+    {"id":"main"
+    ,
+      "drawing":[
+        {"type":"graphic","graphic":{"geometry":{"type":"polyline","points":[{"x_nm":0,"y_nm":0},{"x_nm":0,"y_nm":1270000},{"x_nm":1270000,"y_nm":1270000},{"x_nm":0,"y_nm":2540000},{"x_nm":-1270000,"y_nm":1270000},{"x_nm":0,"y_nm":1270000}],"closed":false},"stroke_nm":152400,"fill":"none"}}
+      ]
+      ,
+      "pins":[
+        {"terminal":"1","at_nm":[0,0]}
+      ]}
+  ]}
