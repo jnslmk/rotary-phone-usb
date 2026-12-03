@@ -1,0 +1,65 @@
+{
+  "format": "pcbcraft-footprint/9",
+  "library": "kicad-4e686719f491446987f5a7d5cdd5a356",
+  "id": "placement-1419",
+  "revision": 1,
+  "name": "TestPoint_Pad_D1.0mm",
+  "license": "NOASSERTION",
+  "source": {
+    "kind": "kicad-board",
+    "reference": "jlc:TestPoint_Pad_D1.0mm",
+    "locator": "e8d4261b-5fae-51a4-a914-e3d9f0db7647"
+  },
+  "pads": [
+    {
+      "number": "1",
+      "center": {
+        "x_nm": 0,
+        "y_nm": 0
+      },
+      "width_nm": 1000000,
+      "height_nm": 1000000,
+      "rotation": 0,
+      "shape": "circle",
+      "copper": "component_side",
+      "pad_stack": {
+        "mounting_paste": {
+          "kind": "omitted"
+        }
+      }
+    }
+  ],
+  "graphics": [],
+  "artwork": [
+    {
+      "purpose": "silkscreen",
+      "graphic": {
+        "geometry": {
+          "type": "circle",
+          "center": {
+            "x_nm": 0,
+            "y_nm": 0
+          },
+          "radius_nm": 800000
+        },
+        "stroke_nm": 120000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "courtyard",
+      "graphic": {
+        "geometry": {
+          "type": "circle",
+          "center": {
+            "x_nm": 0,
+            "y_nm": 0
+          },
+          "radius_nm": 900000
+        },
+        "stroke_nm": 50000,
+        "fill": "none"
+      }
+    }
+  ]
+}

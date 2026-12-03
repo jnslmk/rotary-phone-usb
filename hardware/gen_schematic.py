@@ -51,6 +51,7 @@ SYMBOLS = {
     "TVS_BI": two("D_TVS_Bidir", "D"),
     "TP": box("TestPoint", "TP", [("1", "1", P)], [], width=5.08),
     "NMOS": box("NMOS_GSD", "Q", [("1", "G", IN), ("2", "S", P)], [("3", "D", P)], width=7.62),
+    "BAV99": box("BAV99", "D", [("1", "A1", P), ("2", "K2", P)], [("3", "IO", P)], width=7.62),
     "CONN2": box("Conn_1x02", "J", [(str(i), f"P{i}", P) for i in range(1, 3)], [], width=5.08),
     "CONN3": box("Conn_1x03", "J", [(str(i), f"P{i}", P) for i in range(1, 4)], [], width=5.08),
     "CONN4": box("Conn_1x04", "J", [(str(i), f"P{i}", P) for i in range(1, 5)], [], width=5.08),
@@ -125,10 +126,10 @@ SHEETS = [
     ]),
     ("mcu", "ESP32-S3", [
         ("WROOM", "ESP32-S3-WROOM-1-N16R8", "RF_Module:ESP32-S3-WROOM-1", "ESP32-S3-WROOM-1-N16R8",
-         {"2": "+3V3", "3": "EN", "27": "BOOT", "39": "JACK_DET", "38": "RELAY_EN", "15": None,
+         {"2": "+3V3", "3": "EN", "27": "BOOT", "39": None, "38": None, "15": None,
           "4": "I2S_MCLK_ESP", "5": "I2S_BCLK", "6": "I2S_LRCK", "7": "I2S_DOUT", "12": "I2C_SDA",
           "17": "I2C_SCL", "18": "HOOK", "19": "DIAL_NSI", "20": "DIAL_NSA", "21": None,
-          "22": "AUX_KEY", "8": "I2S_DIN", "9": None, "10": None, "11": None,
+          "22": "AUX_KEY", "8": "I2S_DIN", "9": "JACK_DET", "10": "RELAY_EN", "11": None,
           "13": "USB_DN_ESP", "14": "USB_DP_ESP", "23": "LED_STATUS", "28": None, "29": None, "30": None,
           "31": "BELL_EN", "32": "BELL_IN1", "33": "BELL_IN2", "34": "BELL_FAULT", "35": "EXP_IO42",
           "37": "UART_TX_ESP", "36": "UART_RX", "26": None, "16": None, "24": None, "25": None,
@@ -165,18 +166,26 @@ SHEETS = [
         ("C", "1u", "C_0402", "", {"1": "DACVREF", "2": "GND"}, "C19"),
         ("R", "2.2k", "R_0402", "", {"1": "+3V3", "2": "I2C_SDA"}, "R7"),
         ("R", "2.2k", "R_0402", "", {"1": "+3V3", "2": "I2C_SCL"}, "R8"),
-        # Microphone: electret bias (default) or carbon-capsule bias, chosen by which 0R is fitted.
-        ("R", "2.2k", "R_0402", "", {"1": "+3V3A", "2": "MICB_ELECTRET"}, "R9"),
+        # Microphone: 2-stage RC electret bias (default) or carbon-capsule bias, chosen by which 0R is fitted.
+        ("R", "1k", "R_0402", "", {"1": "+3V3A", "2": "MICB_FILT"}, "R9"),
+        ("C", "22u", "C_0805", "", {"1": "MICB_FILT", "2": "GND"}, "C40"),
+        ("R", "1.5k", "R_0402", "0402WGF1501TCE", {"1": "MICB_FILT", "2": "MICB_ELECTRET"}, "R48"),
         ("R", "150R 1/4W", "R_1206", "", {"1": "+5V", "2": "MICB_CARBON"}, "R10"),
         ("R", "0R", "R_0402", "", {"1": "MICB_ELECTRET", "2": "MIC_P"}, "R11"),   # electret bias (fitted)
         ("R", "DNP", "R_0402", "", {"1": "MICB_CARBON", "2": "MIC_P"}, "R12"),    # carbon bias: fit 0R, remove the one above
         ("C", "100p", "C_0402", "", {"1": "MIC_P", "2": "GND"}, "C20"),
-        ("C", "1u", "C_0402", "", {"1": "MIC_P", "2": "CODEC_MICP"}, "C21"),
+        ("R", "1k", "R_0402", "", {"1": "MIC_P", "2": "MIC_CLAMP"}, "R49"),
+        ("BAV99", "BAV99", "Package_TO_SOT_SMD:SOT-23", "BAV99,215",
+         {"1": "GND", "2": "+3V3", "3": "MIC_CLAMP"}, "D7"),
+        ("R", "1k", "R_0402", "", {"1": "MIC_CLAMP", "2": "MIC_FLT"}, "R50"),
+        ("C", "1u", "C_0402", "", {"1": "MIC_FLT", "2": "CODEC_MICP"}, "C21"),
         ("C", "1u", "C_0402", "", {"1": "MIC_N", "2": "CODEC_MICN"}, "C22"),
         ("R", "0R", "R_0402", "", {"1": "MIC_N", "2": "GND"}, "R13"),
-        # Earpiece driver: DC block + series resistors (tune to earpiece impedance).
+        # Earpiece driver: DC block, post-cap bleeders (anti-pop), and series resistors (tune to earpiece impedance).
         ("C", "22u", "C_0805", "", {"1": "CODEC_OUTP", "2": "OUTP_AC"}, "C23"),
         ("C", "22u", "C_0805", "", {"1": "CODEC_OUTN", "2": "OUTN_AC"}, "C24"),
+        ("R", "47k", "R_0402", "0402WGF4702TCE", {"1": "OUTP_AC", "2": "GND"}, "R51"),
+        ("R", "47k", "R_0402", "0402WGF4702TCE", {"1": "OUTN_AC", "2": "GND"}, "R52"),
         ("R", "33R", "R_0603", "", {"1": "OUTP_AC", "2": "AMP_P"}, "R14"),
         ("R", "33R", "R_0603", "", {"1": "OUTN_AC", "2": "AMP_N"}, "R15"),
     ]),
@@ -187,23 +196,28 @@ SHEETS = [
         ("D", "1N4148W", "Diode_SMD:D_SOD-123", "1N4148W", {"1": "+5V", "2": "RELAY_COIL_N"}),
         ("NMOS", "AO3400A", "Package_TO_SOT_SMD:SOT-23", "AO3400A",
          {"1": "RELAY_GATE", "2": "GND", "3": "RELAY_COIL_N"}),
-        ("R", "1k", "R_0402", "", {"1": "RELAY_EN", "2": "RELAY_GATE"}, "R16"),
+        ("R", "10k", "R_0402", "", {"1": "RELAY_EN", "2": "RELAY_GATE"}, "R16"),
         ("R", "100k", "R_0402", "", {"1": "RELAY_GATE", "2": "GND"}, "R17"),
-        # Hardware interlock: a plug in the jack forces the relay off.
-        ("NMOS", "2N7002", "Package_TO_SOT_SMD:SOT-23", "2N7002",
+        # Hardware interlock: a plug in the jack forces the relay off (AO3400A + tip-switch clamp/RC filter).
+        ("NMOS", "AO3400A", "Package_TO_SOT_SMD:SOT-23", "AO3400A",
          {"1": "JACK_DET_G", "2": "GND", "3": "RELAY_GATE"}),
-        ("R", "100k", "R_0402", "", {"1": "+3V3", "2": "JACK_TN"}, "R18"),
+        ("R", "1k", "R_0402", "", {"1": "JACK_TIP_SW", "2": "JACK_TN"}, "R47"),
+        ("BAV99", "BAV99", "Package_TO_SOT_SMD:SOT-23", "BAV99,215",
+         {"1": "GND", "2": "+3V3", "3": "JACK_TN"}, "D6"),
+        ("R", "47k", "R_0402", "0402WGF4702TCE", {"1": "+3V3", "2": "JACK_TN"}, "R18"),
         ("R", "10k", "R_0402", "", {"1": "JACK_TN", "2": "JACK_DET_G"}, "R19"),
         ("R", "1M", "R_0402", "", {"1": "JACK_DET_G", "2": "GND"}, "R20"),
-        ("R", "1k", "R_0402", "", {"1": "JACK_TN", "2": "JACK_DET"}, "R21"),
-        ("R", "10k", "R_0402", "", {"1": "JACK_TIP", "2": "GND"}, "R22"),
-        # Passive L+R mono sum into the earpiece (works unpowered).
-        ("R", "220R", "R_0603", "", {"1": "JACK_TIP", "2": "JACK_SUM"}, "R23"),
-        ("R", "220R", "R_0603", "", {"1": "JACK_RING", "2": "JACK_SUM"}, "R24"),
+        ("C", "100n", "C_0402", "", {"1": "JACK_DET_G", "2": "GND"}, "C39"),
+        ("R", "10k", "R_0402", "", {"1": "JACK_TN", "2": "JACK_DET"}, "R21"),
+        ("C", "100n", "C_0402", "", {"1": "JACK_DET", "2": "GND"}, "C38"),
+        ("R", "1k", "R_0402", "", {"1": "JACK_SLEEVE", "2": "GND"}, "R22"),
+        # Passive L+R mono sum into the earpiece (works unpowered; 1206 summing resistors + 2.2k DC return).
+        ("R", "220R", "R_1206", "1206W4F2200T5E", {"1": "JACK_TIP", "2": "JACK_SUM"}, "R23"),
+        ("R", "220R", "R_1206", "1206W4F2200T5E", {"1": "JACK_RING", "2": "JACK_SUM"}, "R24"),
         ("R", "0R", "R_0603", "", {"1": "JACK_SUM", "2": "JACK_SUM_OUT"}, "R25"),
-        ("R", "DNP", "R_0603", "", {"1": "JACK_SUM_OUT", "2": "JACK_SLEEVE"}, "R26"),
+        ("R", "2.2k", "R_0603", "0603WAF2201T5E", {"1": "JACK_SUM_OUT", "2": "JACK_SLEEVE"}, "R26"),
         ("CONN4", "3.5mm JACK", "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical", "",
-         {"1": "JACK_TIP", "2": "JACK_RING", "3": "JACK_SLEEVE", "4": "JACK_TN"}),
+         {"1": "JACK_TIP", "2": "JACK_RING", "3": "JACK_SLEEVE", "4": "JACK_TIP_SW"}),
     ]),
     ("phone", "Handset, hook & dial", [
         ("CONN4", "HANDSET", "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical", "",
@@ -290,8 +304,10 @@ SHEETS = [
 PASSIVES = {
     ("R", "5.1k", "R_0402"): "C25905", ("R", "1M", "R_0402"): "C26083", ("R", "10k", "R_0402"): "C25744",
     ("R", "1k", "R_0402"): "C11702", ("R", "100R", "R_0402"): "C25076", ("R", "330R", "R_0402"): "C25104",
-    ("R", "2.2k", "R_0402"): "C25879", ("R", "100k", "R_0402"): "C25741",
-    ("R", "0R", "R_0402"): "C17168", ("R", "22R", "R_0402"): "C25092", ("R", "33R", "R_0603"): "C23140", ("R", "220R", "R_0603"): "C22962",
+    ("R", "2.2k", "R_0402"): "C25879", ("R", "1.5k", "R_0402"): "C25867", ("R", "47k", "R_0402"): "C25792",
+    ("R", "100k", "R_0402"): "C25741",
+    ("R", "0R", "R_0402"): "C17168", ("R", "22R", "R_0402"): "C25092", ("R", "33R", "R_0603"): "C23140",
+    ("R", "2.2k", "R_0603"): "C4190", ("R", "220R", "R_0603"): "C22962", ("R", "220R", "R_1206"): "C17957",
     ("R", "0R", "R_0603"): "C21189", ("R", "150R 1/4W", "R_1206"): "C17917",
     ("C", "100n", "C_0402"): "C1525", ("C", "1u", "C_0402"): "C52923", ("C", "10n", "C_0402"): "C15195",
     ("C", "100p", "C_0402"): "C1546", ("C", "4.7n", "C_0402"): "C1538", ("C", "10u", "C_0805"): "C15850",
@@ -321,6 +337,7 @@ SINGLES = {
     "ES8311": ("C962342", "WQFN-20_L3.0-W3.0-P0.40-BL-EP1.7"),
     "G6K2": ("C47190", "RELAY-SMD_G6K-2F-X-XX"),
     "D": ("C81598", "SOD-123F_L2.7-W1.6-LS3.8-RD"),
+    "BAV99": ("C2500", "SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR"),
     ("NMOS", "AO3400A"): ("C20917", "SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR"),
     ("NMOS", "2N7002"): ("C8545", "SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR"),
     "CONN2": ("C158012", "CONN-TH_B2B-XH-A-LF-SN"),
@@ -334,10 +351,10 @@ SINGLES = {
     "TVS": ("C113965", "SMA_L4.3-W2.6-LS5.2-RD"),
     "TVS_BI": ("C85104", "SMA_L4.4-W2.6-LS5.0-BI"),
 }
-BASIC = {"C25905", "C26083", "C25744", "C11702", "C25076", "C25104", "C25879", "C25741", "C17168", "C25092", "C23140",
-         "C22962", "C21189", "C1525", "C52923", "C15195", "C1546", "C1538", "C15850", "C1779", "C45783", "C19702",
-         "C1002", "C318884", "C2297", "C81598", "C20917", "C8545",
-         "C36871", "C25900", "C1523", "C29823", "C14663", "C8598"}
+BASIC = {"C25905", "C26083", "C25744", "C11702", "C25076", "C25104", "C25879", "C25867", "C25792", "C25741",
+         "C17168", "C25092", "C23140", "C4190", "C22962", "C17957", "C21189", "C1525", "C52923", "C15195", "C1546",
+         "C1538", "C15850", "C1779", "C45783", "C19702", "C1002", "C318884", "C2297", "C81598", "C2500", "C20917",
+         "C8545", "C36871", "C25900", "C1523", "C29823", "C14663", "C8598"}
 
 
 def iter_parts():

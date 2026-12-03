@@ -1,0 +1,231 @@
+{
+  "format": "pcbcraft-footprint/7",
+  "library": "kicad-4e686719f491446987f5a7d5cdd5a356",
+  "id": "placement-1386",
+  "revision": 1,
+  "name": "SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR",
+  "license": "NOASSERTION",
+  "source": {
+    "kind": "kicad-board",
+    "reference": "jlc:SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR",
+    "locator": "2d10e083-7987-58ea-8eca-27dcc5e7ea64"
+  },
+  "pads": [
+    {
+      "number": "1",
+      "center": {
+        "x_nm": 1000000,
+        "y_nm": 950000
+      },
+      "width_nm": 1000000,
+      "height_nm": 650000,
+      "rotation": 0,
+      "shape": "rectangle",
+      "copper": "component_side"
+    },
+    {
+      "number": "2",
+      "center": {
+        "x_nm": 1000000,
+        "y_nm": -950000
+      },
+      "width_nm": 1000000,
+      "height_nm": 650000,
+      "rotation": 0,
+      "shape": "rectangle",
+      "copper": "component_side"
+    },
+    {
+      "number": "3",
+      "center": {
+        "x_nm": -1000000,
+        "y_nm": 0
+      },
+      "width_nm": 1000000,
+      "height_nm": 650000,
+      "rotation": 0,
+      "shape": "rectangle",
+      "copper": "component_side"
+    }
+  ],
+  "graphics": [],
+  "artwork": [
+    {
+      "purpose": "silkscreen",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": 730000,
+            "y_nm": -1530000
+          },
+          "to": {
+            "x_nm": -730000,
+            "y_nm": -1530000
+          }
+        },
+        "stroke_nm": 150000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "silkscreen",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": -730000,
+            "y_nm": -1530000
+          },
+          "to": {
+            "x_nm": -730000,
+            "y_nm": -490000
+          }
+        },
+        "stroke_nm": 150000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "silkscreen",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": 730000,
+            "y_nm": 1530000
+          },
+          "to": {
+            "x_nm": -730000,
+            "y_nm": 1530000
+          }
+        },
+        "stroke_nm": 150000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "silkscreen",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": -730000,
+            "y_nm": 1530000
+          },
+          "to": {
+            "x_nm": -730000,
+            "y_nm": 490000
+          }
+        },
+        "stroke_nm": 150000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "silkscreen",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": 730000,
+            "y_nm": -460000
+          },
+          "to": {
+            "x_nm": 730000,
+            "y_nm": 460000
+          }
+        },
+        "stroke_nm": 150000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "silkscreen",
+      "graphic": {
+        "geometry": {
+          "type": "circle",
+          "center": {
+            "x_nm": 1200000,
+            "y_nm": 1450000
+          },
+          "radius_nm": 30000
+        },
+        "stroke_nm": 60000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "courtyard",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": -650000,
+            "y_nm": 1450000
+          },
+          "to": {
+            "x_nm": -650000,
+            "y_nm": -1450000
+          }
+        },
+        "stroke_nm": 50000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "courtyard",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": -650000,
+            "y_nm": -1450000
+          },
+          "to": {
+            "x_nm": 650000,
+            "y_nm": -1450000
+          }
+        },
+        "stroke_nm": 50000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "courtyard",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": 650000,
+            "y_nm": -1450000
+          },
+          "to": {
+            "x_nm": 650000,
+            "y_nm": 1450000
+          }
+        },
+        "stroke_nm": 50000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "courtyard",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": 650000,
+            "y_nm": 1450000
+          },
+          "to": {
+            "x_nm": -650000,
+            "y_nm": 1450000
+          }
+        },
+        "stroke_nm": 50000,
+        "fill": "none"
+      }
+    }
+  ]
+}
