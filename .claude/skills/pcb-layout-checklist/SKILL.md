@@ -1,13 +1,12 @@
 ---
 name: pcb-layout-checklist
-description: Assess the rotary-phone PCB (2-layer, ESP32-S3 module, ES8311 codec, USB-C, relay) against a sourced 45-item layout and DFM checklist. Use after changing placement, routing, stitching or parts, before ordering from JLCPCB, or when asked whether the board follows PCB/routing best practice.
+description: Assess the rotary-phone PCB (4-layer JLC04161H-7628, ESP32-S3 module, ES8311 codec, USB-C, relay) against a sourced 45-item layout and DFM checklist. Use after changing placement, routing, stitching or parts, before ordering from JLCPCB, or when asked whether the board follows PCB/routing best practice.
 ---
 
 # PCB layout checklist
 
 [checklist.md](checklist.md) holds 45 items in sections A–K. It also has three settled decisions:
-- **D1:** the bottom layer is a near-solid GND plane.
-- **D2:** 2 layers are adequate for this design.
+- **D1 / D2:** 4-layer JLCPCB `JLC04161H-7628` (`1.6 mm`: `F.Cu` Sig / `In1.Cu` 100 % solid GND / `In2.Cu` 100 % solid GND / `B.Cu` Sig+GND), eliminating all return-plane slots under USB, I2S, codec analog, LDO, module, and boost.
 - **D3:** the codec uses one ground, not split.
 
 Each item cites Espressif, TI, ADI, ST, Omron or JLCPCB, or is tagged **(judgment)**. Treat D1–D3 as decided. Reopen one only with new evidence, such as a prototype that shows noise.
@@ -38,16 +37,20 @@ Each item cites Espressif, TI, ADI, ST, Omron or JLCPCB, or is tagged **(judgmen
 
 ## Measured baseline (`HEAD`)
 
-- **Schematic & BOM:** `137` parts (`128` assembled JLC parts across `59` BOM rows: `103` Basic, `25` Extended; `9` unassembled: `R12` DNP + `TP1–TP8`), `91` nets.
-- **Routing:** `1097` tracks (`1097` segments), `229` vias (`21` EP fixed + `103` `FIXED_VIAS` + `105` grid/edge stitching). Length: `F.Cu = 2579.99 mm`, `B.Cu = 444.66 mm (14.70 %)`, `Total = 3024.65 mm`.
-- **Keepouts & crossings:** `0` placement problems; `ANTENNA_KEEPOUT` (`0` tracks, `0` vias); `H1–H4 r=3.5 mm` (`0` tracks, `0` vias); `J1` metal-shell `F.Cu` (`0` non-GND tracks, `0` inner tracks, `0` vias); `K1` `F.Cu`/body (`0` non-audio tracks, `0` pad-keepout tracks, `0` vias); `9` `BCU_KEEPOUTS` (`0` `B.Cu` track entries); analog/codec `B.Cu` crossings = `3` (`+3V3A` under `AMP_N`, `AMP_P`, `MIC_N`); `I2S_MCLK/I2S_*` `B.Cu` crossings = `0`; `I2C/+5V` analog-zone intrusions = `0`.
-- **Clearances & DFM:** min via-to-other-net-track `0.2000 mm`, min track-to-track and pad-to-track `0.2017 mm`, min edge clearance `0.6010 mm`, short segments (`< 0.1 mm`) `0`, unexpected vias in SMD pads `0`, min via hole-to-hole `0.509 mm`. Bottom connector body gaps: `J4<->J5 = 2.11 mm`, `J5<->J6 = 2.08 mm`, `J6<->J7 = 2.22 mm`, `J7<->J3 = 2.75 mm` (`H2<->J4 = 3.63 mm`, `H3<->J3 = 3.90 mm`).
-- **PCBcraft reload DRC:** `total: 0`, `zones: 2` (`1097` tracks, `229` vias).
+- **Schematic & BOM:** `158` parts (`142` assembled JLC parts across `61` BOM rows: `111` Basic, `31` Extended; `16` unassembled: `R12` DNP + `TP1–TP15`), `98` nets.
+- **Stackup & Routing:** 4-layer `JLC04161H-7628` (`1.6 mm`, `In1.Cu` & `In2.Cu` 100 % solid GND planes, `0` inner-layer traces); `1157` tracks (`1157` segments), `247` vias (`153` GND, `94` signal; `21` EP fixed + `113` `FIXED_VIAS` + grid/edge/return stitching). Length: `F.Cu = 2523.63 mm`, `B.Cu = 478.85 mm (15.95 %)`, `In1.Cu = 0.00 mm`, `In2.Cu = 0.00 mm`, `Total = 3002.48 mm`.
+- **Keepouts & crossings:** `0` placement problems; `ANTENNA_KEEPOUT` (`0` tracks, `0` vias); `H1–H4 r=3.5 mm` (`0` tracks, `0` vias; `H4_NYLON` requires non-conductive nylon standoff); `J1` metal-shell `F.Cu` (`0` non-GND tracks, `0` inner tracks, `0` vias); `K1` `F.Cu`/body (`0` non-audio tracks, `0` pad-keepout tracks, `0` vias); `9` `BCU_KEEPOUTS` (`0` `B.Cu` track entries); `0` return-plane slots under USB, I2S, or analog (`In1.Cu`/`In2.Cu` unbroken); `I2C/+5V` analog-zone intrusions = `0`; right-edge GND stitching = `12` vias (`8.00 mm` max vertical gap).
+- **Clearances & DFM:** min via-to-other-net-track `0.2000 mm`, min edge clearance `0.5500 mm`, short segments (`< 0.1 mm`) `0`, unexpected vias in SMD pads `0`. Bottom connector body gaps: `J4<->J5 = 2.11 mm`, `J5<->J6 = 2.08 mm`, `J6<->J7 = 2.22 mm`, `J7<->J3 = 2.75 mm` (`H2<->J4 = 3.63 mm`, `H3<->J3 = 3.90 mm`).
+- **PCBcraft reload DRC:** `zones: 4` (`state: ready`, `problems: []`), `0` electrical/clearance/unconnected violations (`1157` tracks, `247` vias).
 
-## Closed items on record (2026-12-03)
+## Closed items on record (2026-12-07)
 
-- **G31:** Closed by `C36` (`100 nF` 0402, `C1525`) on `VBUS` directly at `U1.5` (`2.18 mm` pad-to-pad) with a dedicated local GND via `(19.05, 20.00)`.
-- **E27:** Reconciled with `README.md`: `JACK_SLEEVE` ground-lifts to `GND` via `R22` (`1 kΩ`) inside the analog/jack partition (`CODEC_GND_VIAS` at `(13.25, 52.00)`), keeping `JACK_TIP` isolated from direct board `GND`; `R26` (`2.2 kΩ`) provides the DC continuity/return path across `JACK_SUM_OUT`/`JACK_SLEEVE`; `R47` (`1 kΩ`) + `D6` (`BAV99`) clamp `JACK_TIP_SW`/`JACK_TN`; `J4` specifies a 4-pin switched TRS jack (or optional 5-pin isolated-switch TRS).
+- **A1 / A2 / A4 / A6 / C13 (4-layer + return vias + right-edge stitching):** Upgraded to 4-layer `JLC04161H-7628` (`F.Cu` / `In1.Cu` solid GND / `In2.Cu` solid GND / `B.Cu`), eliminating all ground-plane slots under USB, I2S, and analog (`0` inner-layer traces); added adjacent GND return vias beside `USB_DP_EXT` and `I2S_*` layer transitions; closed right-edge stitching gap from `48 mm` (`3` vias) to `8.00 mm` (`12` vias).
+- **Audio ESD & RF filtering (`J4`/`J5`):** Added 5× bidirectional 5 V ESD diodes (`D9–D13`, `LESD5D5.0CT1G`, `C383211`, SOD-523) with local GND vias on `JACK_TIP_EXT`/`RING_EXT`/`SLEEVE_EXT` and `EAR_A_EXT`/`EAR_B_EXT`, plus 7× `600 Ω @ 100 MHz` 0603 RF ferrite beads (`FB2–FB8`, `C1002` Basic) on all external handset and jack audio lines.
+- **VBUS / +5V overvoltage & surge protection:** Added `D14` (`SMF5.0A`, `C2836403`, 5 V 200 W unidirectional TVS) immediately after PTC `F1` on `+5V` with a dedicated `0.50 mm` GND via return to clamp hot-plug spikes and trip `F1` on sustained bad-charger overvoltage.
+- **K45 (Test points):** Added `TP9` (`VBUS`), `TP10` (`VBST_IN`), and `TP11–TP15` (`I2S_MCLK`/`BCLK`/`LRCK`/`DOUT`/`DIN`, inline with zero stubs) for bring-up of QFN `U4` and WSON `U6` (`15` test pads total).
+- **Bell boost DC-bias margin & `H4` standoff:** Added third parallel `4.7 µF 50 V` X7R 1206 cap (`C44`, `C29823` Basic) on `VBELL` (~5.7–8.4 µF effective at 28.3 V under 40–60 % DC-bias derating); silkscreened `H4_NYLON` to mandate a non-conductive nylon M3 standoff/screw near the antenna.
+- **G31 / E27:** Previously closed (`C36` at `U1.5`, jack ground-lift/interlock reconciled).
 
 ## Accepted deviations on record (2026-12-03)
 

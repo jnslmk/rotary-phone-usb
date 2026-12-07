@@ -1,10 +1,10 @@
 # PCB layout checklist: rotary-telephone USB-C board
 
-Target: 2-layer, 90 x 65 mm, JLCPCB fab + PCBA, all SMD on top (`137` parts / `128` assembled JLC parts across `59` BOM rows, `91` nets). USB-C (FS via ESP32-S3 native USB) -> USBLC6-2SC6 (`U1` + `C36` 100 nF on VBUS) -> 1 A PTC (`F1`) -> AP2112K-3.3 (`U2`); ESP32-S3-WROOM-1 (PCB antenna); ES8311 (`U4`, QFN-20, 0.4 mm pitch, analog rail via ferrite `FB1`); handset mic in (2-stage RC bias + `BAV99` clamp `D7`); differential line out (47 kΩ bleeders + `G6K-2F` relay `K1` + `AO3400A` MOSFET `Q1`/`Q2`); 4-pin switched 3.5 mm TRS jack (`J4`, `R22` 1 kΩ sleeve ground-lift + `R26` 2.2 kΩ DC path + `R47`/`D6` tip-switch clamp); rotary dial, hook, and expansion inputs with `USBLC6-2SC6`/`BAV99` ESD clamps and inline RC filters on JST/header connectors; bell driver (TPS2553 current-limited 5 V switch -> TPS61170 1.2 MHz boost to 28.3 V -> DRV8871 H-bridge, TVS clamps) in the bottom-right corner. One GND net, poured on both layers and stitched.
+Target: 4-layer (`JLC04161H-7628`, 1.6 mm: `F.Cu` Sig / `In1.Cu` Solid GND / `In2.Cu` Solid GND / `B.Cu` Sig+GND), 90 x 65 mm, JLCPCB fab + PCBA, all SMD on top (`158` parts / `142` assembled JLC parts across `61` BOM rows: `111` Basic, `31` Extended, `98` nets). USB-C (FS via ESP32-S3 native USB) -> USBLC6-2SC6 (`U1` + `C36` 100 nF on VBUS) -> 1 A PTC (`F1`) -> `SMF5.0A` 5 V power TVS (`D14`) -> AP2112K-3.3 (`U2`); ESP32-S3-WROOM-1 (PCB antenna, `H4_NYLON` standoff); ES8311 (`U4`, QFN-20, 0.4 mm pitch, analog rail via ferrite `FB1`); handset mic & earpiece (`D12–D13` bidirectional 5 V ESD + `FB2–FB3`/`FB7–FB8` 600R@100MHz RF ferrites, 2-stage RC bias + `BAV99` clamp `D7`); differential line out (47 kΩ bleeders + `G6K-2F` relay `K1` + `AO3400A` MOSFET `Q1`/`Q2`); 4-pin switched 3.5 mm TRS jack (`J4`, `D9–D11` bidirectional 5 V ESD + `FB4–FB6` 600R@100MHz RF ferrites, `R22` 1 kΩ sleeve ground-lift + `R26` 2.2 kΩ DC path + `R47`/`D6` tip-switch clamp); rotary dial, hook, and expansion inputs with `USBLC6-2SC6`/`BAV99` ESD clamps and inline RC filters; bell driver (TPS2553 current-limited 5 V switch -> TPS61170 1.2 MHz boost to 28.3 V with 3× `C29823` parallel caps -> DRV8871 H-bridge, TVS clamps) in the bottom-right corner; 15 top-side test pads (`TP1–TP15`). One GND net, unbroken on `In1.Cu` and `In2.Cu` and poured/stitched on `F.Cu` and `B.Cu`.
 
-Tags: **[2L]** applies specifically to 2-layer boards. **(judgment)** marks a number that is engineering convention rather than a value printed in the cited source.
+Tags: **[2L]** applies specifically to 2-layer boards (superseded by 4-layer `JLC04161H-7628`). **(judgment)** marks a number that is engineering convention rather than a value printed in the cited source.
 
-Researched 2026-12-01; board audit updated 2026-12-03 at `HEAD` (`1097` tracks, `229` vias). Vendor pages change, so re-check JLCPCB numbers against the live capabilities page before ordering.
+Researched 2026-12-01; board upgraded to 4-layer and re-audited 2026-12-07 at `HEAD` (`1157` tracks, `247` vias, `zones: 4`). Vendor pages change, so re-check JLCPCB numbers against the live capabilities page before ordering.
 
 ---
 
@@ -162,17 +162,18 @@ Researched 2026-12-01; board audit updated 2026-12-03 at `HEAD` (`1097` tracks, 
 ## K. Testability and bring-up
 
 45. [x] Add test pads (≥1 mm, on top) for VBUS (after the PTC), 3V3, AVDD (after the ferrite), GND (2 or more), CHIP_PU/EN, GPIO0 (boot strap) and U0TXD/U0RXD. Strapping pins GPIO0/3/45/46 must stay accessible and must not be loaded by test circuitry. Keep UART pads away from the antenna. https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/schematic-checklist.html and https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/pcb-layout-design.html
-    - *OK:* `8` top-side `1.0 mm` test pads (`TP1–TP8`: `+5V`, `+3V3`, `+3V3A`, `GND`×2, `EN`, `BOOT`, `VBELL`) + `J2` (`UART`, `R54 = 100 Ω`) clear of `ANTENNA_KEEPOUT`.
+    - *OK:* `15` top-side `1.0 mm` test pads (`TP1–TP15`: `+5V`, `+3V3`, `+3V3A`, `GND`×2, `EN`, `BOOT`, `VBELL`, `VBUS`, `VBST_IN`, `I2S_MCLK`, `I2S_BCLK`, `I2S_LRCK`, `I2S_DOUT`, `I2S_DIN`) + `J2` (`UART`, `R54 = 100 Ω`) clear of `ANTENNA_KEEPOUT`.
 
 ---
 
 ## Current board audit summary (`HEAD`)
 
-- **BOM & nets:** `137` parts (`128` assembled JLC parts across `59` rows: `103` Basic, `25` Extended; `9` unassembled: `R12` DNP + `TP1–TP8`), `91` nets.
-- **Tracks & vias:** `1097` tracks (`1097` segments), `229` vias (`21` EP fixed + `103` `FIXED_VIAS` + `105` grid/edge stitching). Length: `F.Cu = 2579.99 mm`, `B.Cu = 444.66 mm (14.70 %)`, `Total = 3024.65 mm`.
-- **Keepouts (`autoroute.py check && autoroute.py audit`):** `0` placement problems; `H1–H4 r=3.5 mm` (`0` tracks, `0` vias); `J1` metal-shell `F.Cu` (`0` non-GND tracks, `0` inner tracks, `0` vias); `K1` `F.Cu`/body (`0` non-audio tracks, `0` pad-keepout tracks, `0` vias); `ANTENNA_KEEPOUT` (`0` tracks, `0` vias, min USB dist `10.36 mm`); `9` `BCU_KEEPOUTS` (`0` `B.Cu` entries); bottom connector gaps `J4<->J5 = 2.11 mm`, `J5<->J6 = 2.08 mm`, `J6<->J7 = 2.22 mm`, `J7<->J3 = 2.75 mm`.
-- **Clearances & PCBcraft reload DRC:** Min via-to-track `0.2000 mm`, min track-to-track & pad-to-track `0.2017 mm`, min edge clearance `0.6010 mm`, `< 0.1 mm` segments `0`, unexpected SMD pad vias `0`; PCBcraft reload DRC `total: 0`, `zones: 2`.
-- **User-owned open items:** `D19` antenna enclosure/bell-gong clearance (`≥ 15 mm`), `D17` enclosure outline & `H1–H4` mounting hole placement, FeTAp 791-1 `GU` hook switch wiring/mounting decision (`J6`), and item `44`/`38` JLCPCB 2D preview CPL & `U4`/`U6`/`U7` EP paste checks before ordering.
+- **Stackup & planes:** 4-layer JLCPCB `JLC04161H-7628` (`1.6 mm`: `F.Cu` 35 µm / prepreg 210.4 µm / `In1.Cu` 15.2 µm solid GND / core 1065 µm / `In2.Cu` 15.2 µm solid GND / prepreg 210.4 µm / `B.Cu` 35 µm). `0` routed tracks on `In1.Cu`/`In2.Cu` → `0` return-plane slots under USB, I2S, codec analog, LDO, module, or boost.
+- **BOM & nets:** `158` parts (`142` assembled JLC parts across `61` rows: `111` Basic, `31` Extended; `16` unassembled: `R12` DNP + `TP1–TP15`), `98` nets.
+- **Tracks & vias:** `1157` tracks (`1157` segments), `247` vias (`153` GND, `94` signal; `21` EP fixed + `113` `FIXED_VIAS` + grid/edge/return stitching). Length: `F.Cu = 2523.63 mm`, `B.Cu = 478.85 mm (15.95 %)`, `Total = 3002.48 mm`. Right-edge stitching: `12` GND vias (`8.00 mm` max vertical gap).
+- **Keepouts (`autoroute.py check && autoroute.py audit`):** `0` placement problems; `H1–H4 r=3.5 mm` (`0` tracks, `0` vias; `H4_NYLON` mandates nylon standoff); `J1` metal-shell `F.Cu` (`0` non-GND tracks, `0` inner tracks, `0` vias); `K1` `F.Cu`/body (`0` non-audio tracks, `0` pad-keepout tracks, `0` vias); `ANTENNA_KEEPOUT` (`0` tracks, `0` vias, min USB dist `10.36 mm`); `9` `BCU_KEEPOUTS` (`0` `B.Cu` entries); bottom connector gaps `J4<->J5 = 2.11 mm`, `J5<->J6 = 2.08 mm`, `J6<->J7 = 2.22 mm`, `J7<->J3 = 2.75 mm`.
+- **Clearances & PCBcraft reload DRC:** Min via-to-track `0.2000 mm`, min edge clearance `0.5500 mm`, `< 0.1 mm` segments `0`, unexpected SMD pad vias `0`; PCBcraft reload refill + DRC: `zones: 4` (`state: ready`, `problems: []`), `0` electrical/clearance/unconnected violations.
+- **User-owned open items:** `D19` antenna enclosure/bell-gong clearance (`≥ 15 mm`, with nylon standoff at `H4_NYLON`), `D17` enclosure outline & `H1–H4` mounting hole placement, FeTAp 791-1 `GU` hook switch wiring/mounting decision (`J6`), and item `44`/`38` JLCPCB 2D preview CPL (`SW1`/`SW2`, `D1`, `D14`, `U4`, `K1`, `J7` vs `J4/J5/J6/J8`) & `U4`/`U6`/`U7` EP paste checks before ordering.
 
 ---
 

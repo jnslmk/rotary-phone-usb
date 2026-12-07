@@ -1,0 +1,48 @@
+{
+  "format": "pcbcraft-footprint/9",
+  "library": "kicad-39e0325cdc7f4a91b0604ad5b7cbb6e2",
+  "id": "placement-1735",
+  "revision": 1,
+  "name": "Fiducial_1mm_Mask2mm",
+  "license": "NOASSERTION",
+  "source": {
+    "kind": "kicad-board",
+    "reference": "jlc:Fiducial_1mm_Mask2mm",
+    "locator": "321e2100-7b7a-587f-9349-74a72e20b6cd"
+  },
+  "pads": [
+    {
+      "number": "IMP1",
+      "center": {
+        "x_nm": 0,
+        "y_nm": 0
+      },
+      "width_nm": 1000000,
+      "height_nm": 1000000,
+      "rotation": 0,
+      "shape": "circle",
+      "copper": "component_side",
+      "pad_stack": {
+        "mounting_mask": {
+          "kind": "shape",
+          "land": {
+            "geometry": {
+              "width_nm": 2000000,
+              "height_nm": 2000000,
+              "rotation": 0,
+              "shape": "circle"
+            },
+            "offset": {
+              "x_nm": 0,
+              "y_nm": 0
+            }
+          }
+        },
+        "mounting_paste": {
+          "kind": "omitted"
+        }
+      }
+    }
+  ],
+  "graphics": []
+}

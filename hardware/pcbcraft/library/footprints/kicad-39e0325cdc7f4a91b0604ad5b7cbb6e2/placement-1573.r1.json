@@ -1,0 +1,479 @@
+{
+  "format": "pcbcraft-footprint/14",
+  "library": "kicad-39e0325cdc7f4a91b0604ad5b7cbb6e2",
+  "id": "placement-1573",
+  "revision": 1,
+  "name": "USB-C_SMD-TYPE-C-31-M-12_1",
+  "license": "NOASSERTION",
+  "source": {
+    "kind": "kicad-board",
+    "reference": "jlc:USB-C_SMD-TYPE-C-31-M-12_1",
+    "locator": "e01daea3-e13a-52e7-8409-b405ddc5fe83"
+  },
+  "pads": [
+    {
+      "number": "B8",
+      "center": {
+        "x_nm": -1750000,
+        "y_nm": -2470000
+      },
+      "width_nm": 300000,
+      "height_nm": 1300000,
+      "rotation": 0,
+      "shape": "rectangle",
+      "copper": "component_side"
+    },
+    {
+      "number": "A5",
+      "center": {
+        "x_nm": -1250000,
+        "y_nm": -2470000
+      },
+      "width_nm": 300000,
+      "height_nm": 1300000,
+      "rotation": 0,
+      "shape": "rectangle",
+      "copper": "component_side"
+    },
+    {
+      "number": "B7",
+      "center": {
+        "x_nm": -750000,
+        "y_nm": -2470000
+      },
+      "width_nm": 300000,
+      "height_nm": 1300000,
+      "rotation": 0,
+      "shape": "rectangle",
+      "copper": "component_side"
+    },
+    {
+      "number": "A6",
+      "center": {
+        "x_nm": -250000,
+        "y_nm": -2470000
+      },
+      "width_nm": 300000,
+      "height_nm": 1300000,
+      "rotation": 0,
+      "shape": "rectangle",
+      "copper": "component_side"
+    },
+    {
+      "number": "A7",
+      "center": {
+        "x_nm": 250000,
+        "y_nm": -2470000
+      },
+      "width_nm": 300000,
+      "height_nm": 1300000,
+      "rotation": 0,
+      "shape": "rectangle",
+      "copper": "component_side"
+    },
+    {
+      "number": "B6",
+      "center": {
+        "x_nm": 750000,
+        "y_nm": -2470000
+      },
+      "width_nm": 300000,
+      "height_nm": 1300000,
+      "rotation": 0,
+      "shape": "rectangle",
+      "copper": "component_side"
+    },
+    {
+      "number": "A8",
+      "center": {
+        "x_nm": 1250000,
+        "y_nm": -2470000
+      },
+      "width_nm": 300000,
+      "height_nm": 1300000,
+      "rotation": 0,
+      "shape": "rectangle",
+      "copper": "component_side"
+    },
+    {
+      "number": "B5",
+      "center": {
+        "x_nm": 1750000,
+        "y_nm": -2470000
+      },
+      "width_nm": 300000,
+      "height_nm": 1300000,
+      "rotation": 0,
+      "shape": "rectangle",
+      "copper": "component_side"
+    },
+    {
+      "number": "A1B12",
+      "center": {
+        "x_nm": -3200000,
+        "y_nm": -2470000
+      },
+      "width_nm": 600000,
+      "height_nm": 1300000,
+      "rotation": 0,
+      "shape": "rectangle",
+      "copper": "component_side"
+    },
+    {
+      "number": "B1A12",
+      "center": {
+        "x_nm": 3200000,
+        "y_nm": -2470000
+      },
+      "width_nm": 600000,
+      "height_nm": 1300000,
+      "rotation": 0,
+      "shape": "rectangle",
+      "copper": "component_side"
+    },
+    {
+      "number": "B4A9",
+      "center": {
+        "x_nm": 2400000,
+        "y_nm": -2470000
+      },
+      "width_nm": 600000,
+      "height_nm": 1300000,
+      "rotation": 0,
+      "shape": "rectangle",
+      "copper": "component_side"
+    },
+    {
+      "number": "A4B9",
+      "center": {
+        "x_nm": -2400000,
+        "y_nm": -2470000
+      },
+      "width_nm": 600000,
+      "height_nm": 1300000,
+      "rotation": 0,
+      "shape": "rectangle",
+      "copper": "component_side"
+    },
+    {
+      "number": "S1",
+      "center": {
+        "x_nm": 4330000,
+        "y_nm": 2470000
+      },
+      "width_nm": 1200000,
+      "height_nm": 1800000,
+      "rotation": 0,
+      "shape": "oval",
+      "copper": "all_copper",
+      "plated_slot": {
+        "width_nm": 799998,
+        "length_nm": 1199998,
+        "rotation_mdeg": 90000
+      }
+    },
+    {
+      "number": "IMP1",
+      "center": {
+        "x_nm": 4330000,
+        "y_nm": -1710000
+      },
+      "width_nm": 1200000,
+      "height_nm": 2000000,
+      "rotation": 0,
+      "shape": "oval",
+      "copper": "all_copper",
+      "plated_slot": {
+        "width_nm": 799998,
+        "length_nm": 1499997,
+        "rotation_mdeg": 90000
+      }
+    },
+    {
+      "number": "IMP2",
+      "center": {
+        "x_nm": -4330000,
+        "y_nm": -1710000
+      },
+      "width_nm": 1200000,
+      "height_nm": 2000000,
+      "rotation": 0,
+      "shape": "oval",
+      "copper": "all_copper",
+      "plated_slot": {
+        "width_nm": 799998,
+        "length_nm": 1499997,
+        "rotation_mdeg": 90000
+      }
+    },
+    {
+      "number": "IMP3",
+      "center": {
+        "x_nm": -4330000,
+        "y_nm": 2470000
+      },
+      "width_nm": 1200000,
+      "height_nm": 1800000,
+      "rotation": 0,
+      "shape": "oval",
+      "copper": "all_copper",
+      "plated_slot": {
+        "width_nm": 799998,
+        "length_nm": 1199998,
+        "rotation_mdeg": 90000
+      }
+    }
+  ],
+  "non_plated_holes": [
+    {
+      "center": {
+        "x_nm": -2900000,
+        "y_nm": -1210000
+      },
+      "diameter_nm": 650000
+    },
+    {
+      "center": {
+        "x_nm": 2900000,
+        "y_nm": -1210000
+      },
+      "diameter_nm": 650000
+    }
+  ],
+  "user_layers": [
+    {
+      "id": "user-comments",
+      "name": "User Comments",
+      "visibility": "board"
+    }
+  ],
+  "layer_artwork": [
+    {
+      "kind": "shape",
+      "layer": {
+        "kind": "user",
+        "id": "user-comments"
+      },
+      "shape": {
+        "geometry": {
+          "type": "circle",
+          "center": {
+            "x_nm": 2900000,
+            "y_nm": -1210000
+          },
+          "radius_nm": 120000
+        },
+        "stroke_nm": 250000,
+        "fill": "none"
+      }
+    },
+    {
+      "kind": "shape",
+      "layer": {
+        "kind": "user",
+        "id": "user-comments"
+      },
+      "shape": {
+        "geometry": {
+          "type": "circle",
+          "center": {
+            "x_nm": -2900000,
+            "y_nm": -1210000
+          },
+          "radius_nm": 130000
+        },
+        "stroke_nm": 250000,
+        "fill": "none"
+      }
+    }
+  ],
+  "fields": [
+    {
+      "id": "field-2",
+      "name": "Value",
+      "value": "USB-C",
+      "visible": true,
+      "role": "value"
+    }
+  ],
+  "graphics": [],
+  "artwork": [
+    {
+      "purpose": "silkscreen",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": -4470000,
+            "y_nm": 1380000
+          },
+          "to": {
+            "x_nm": -4470000,
+            "y_nm": -490000
+          }
+        },
+        "stroke_nm": 250000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "silkscreen",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": 4470000,
+            "y_nm": 5090000
+          },
+          "to": {
+            "x_nm": -4470000,
+            "y_nm": 5090000
+          }
+        },
+        "stroke_nm": 250000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "silkscreen",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": -4470000,
+            "y_nm": 5090000
+          },
+          "to": {
+            "x_nm": -4470000,
+            "y_nm": 3610000
+          }
+        },
+        "stroke_nm": 250000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "silkscreen",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": 4470000,
+            "y_nm": 1380000
+          },
+          "to": {
+            "x_nm": 4470000,
+            "y_nm": -490000
+          }
+        },
+        "stroke_nm": 250000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "silkscreen",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": 4470000,
+            "y_nm": 5090000
+          },
+          "to": {
+            "x_nm": 4470000,
+            "y_nm": 3610000
+          }
+        },
+        "stroke_nm": 250000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "silkscreen",
+      "graphic": {
+        "geometry": {
+          "type": "circle",
+          "center": {
+            "x_nm": 4470000,
+            "y_nm": -2760000
+          },
+          "radius_nm": 30000
+        },
+        "stroke_nm": 60000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "courtyard",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": -4470000,
+            "y_nm": 5090000
+          },
+          "to": {
+            "x_nm": -4470000,
+            "y_nm": -2260000
+          }
+        },
+        "stroke_nm": 50000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "courtyard",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": -4470000,
+            "y_nm": -2260000
+          },
+          "to": {
+            "x_nm": 4470000,
+            "y_nm": -2260000
+          }
+        },
+        "stroke_nm": 50000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "courtyard",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": 4470000,
+            "y_nm": -2260000
+          },
+          "to": {
+            "x_nm": 4470000,
+            "y_nm": 5090000
+          }
+        },
+        "stroke_nm": 50000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "courtyard",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": 4470000,
+            "y_nm": 5090000
+          },
+          "to": {
+            "x_nm": -4470000,
+            "y_nm": 5090000
+          }
+        },
+        "stroke_nm": 50000,
+        "fill": "none"
+      }
+    }
+  ]
+}

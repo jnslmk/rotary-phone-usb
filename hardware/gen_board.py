@@ -43,7 +43,8 @@ PLACEMENT = {
     "J1": (4.6, 20.0, 270), "U1": (13.8, 20.0, 270), "C36": (17.55, 20.0, 0),
     "R1": (11.0, 15.0, 0), "R2": (11.0, 25.0, 0),
     # LDO: rotated 270° so +5V enters on the left, +3V3 exits right to C6/C4, and GND opens wide to the right.
-    "F1": (12.0, 9.5, 0), "C2": (16.4, 7.6, 90), "C3": (17.6, 12.6, 270), "U2": (21.0, 10.5, 270),
+    "F1": (12.0, 9.5, 0), "D14": (13.8, 12.5, 180),
+    "C2": (16.4, 7.6, 90), "C3": (17.6, 12.6, 270), "U2": (21.0, 10.5, 270),
     "C6": (24.2, 8.4, 90), "C4": (26.0, 7.8, 90),
     "FB1": (35.5, 19.2, 0), "C7": (40.8, 19.2, 0), "C8": (44.2, 19.2, 0),
     # ESP32-S3 module and its support parts
@@ -77,9 +78,15 @@ PLACEMENT = {
     "R18": (6.0, 45.0, 0), "R21": (8.5, 44.8, 90), "C38": (10.7, 43.2, 90),
     "R19": (12.2, 45.8, 90), "C39": (12.2, 43.2, 90), "R20": (14.0, 44.2, 90),
     "D6": (8.2, 49.5, 90), "R47": (10.75, 53.8, 90),
-    # Jack mono sum & sleeve ground lift
-    "R22": (13.25, 53.8, 90), "R23": (19.2, 52.8, 90), "R24": (16.6, 52.8, 90),
-    "R25": (18.5, 48.6, 90), "R26": (15.8, 47.2, 180),
+    # Jack mono sum, sleeve ground lift, ESD diodes (D9-D11) & RF ferrite beads (FB4-FB6)
+    "R22": (13.25, 49.8, 90), "R23": (19.2, 49.6, 90), "R24": (16.4, 49.6, 90),
+    "R25": (21.3, 46.8, 90), "R26": (16.0, 45.8, 180),
+    "D9": (17.60, 55.75, 0), "D10": (15.10, 55.75, 0), "D11": (12.60, 55.75, 0),
+    "FB4": (17.60, 53.60, 90), "FB5": (15.10, 53.60, 90), "FB6": (12.60, 53.60, 90),
+    # Handset ESD diodes (D12-D13) & RF ferrite beads (FB2-FB3, FB7-FB8) inline directly north of J5
+    "D12": (24.65, 54.80, 180), "D13": (27.15, 54.80, 0),
+    "FB2": (24.65, 51.80, 90), "FB3": (27.15, 51.80, 90),
+    "FB8": (32.15, 51.80, 90), "FB7": (34.65, 51.80, 90),
     # Connectors along the bottom edge (>= 2.0 mm gaps; J7 <-> J3 >= 2.5 mm; J5 turned for mic/earpiece alignment)
     "J4": (13.85, 60.0, 0), "J5": (28.40, 59.0, 180), "J6": (40.40, 60.0, 0), "J7": (55.20, 59.5, 0),
     # Hook/dial ESD clamps + decoupling caps inline directly north of J6/J7
@@ -95,21 +102,28 @@ PLACEMENT.update({
     "U5": (68.5, 38.2, 180), "C29": (65.7, 37.4, 270), "C37": (63.8, 37.4, 270),
     "R39": (66.5, 41.3, 270), "R40": (69.5, 41.3, 90), "R38": (71.5, 38.6, 270),
     "C30": (74.0, 38.5, 0), "L1": (74.0, 42.0, 0), "U6": (78.5, 42.0, 180), "C31": (77.3, 44.8, 0),
-    "D3": (79.0, 38.5, 180), "C33": (82.5, 39.7, 270),
+    "D3": (79.0, 38.5, 180), "C33": (82.5, 39.7, 270), "C44": (85.0, 39.7, 270),
     "R41": (81.8, 43.2, 0), "C32": (83.7, 43.2, 0), "R43": (79.8, 44.8, 180), "R42": (82.2, 44.8, 180),
-    "D4": (83.8, 47.0, 0), "TP8": (85.5, 40.0, 0),
+    "D4": (83.8, 47.0, 0), "TP8": (87.5, 38.1, 0),
     "U7": (68.0, 49.5, 0), "R44": (69.91, 55.2, 270), "R45": (68.64, 55.2, 270), "R46": (67.37, 55.2, 270),
     "C34": (76.6, 48.8, 270), "C35": (79.0, 48.8, 270), "D5": (73.6, 52.0, 270),
 })
-# Test points (TPn: +5V, +3V3, +3V3A, GND, GND, EN, BOOT)
+# Test points (TP1-TP7, TP9-TP15: +5V, +3V3, +3V3A, GNDx2, EN, BOOT, VBUS, VBST_IN, I2S MCLK/BCLK/LRCK/DOUT/DIN)
 PLACEMENT.update({
     "TP1": (12.5, 4.0, 0),    # +5V, beside the polyfuse
     "TP2": (29.0, 8.8, 0),    # +3V3, on the main trunk right of C4
     "TP3": (35.5, 21.1, 0),   # +3V3A, beside the codec supply filter
     "TP4": (34.0, 6.2, 0),    # GND, above the supply trunk
     "TP5": (10.0, 33.0, 0),   # GND, by the USB-C connector
-    "TP6": (58.93, 12.6, 0),   # EN, by the module reset circuit
-    "TP7": (83.0, 31.15, 0),   # BOOT, beside the boot button
+    "TP6": (58.93, 12.6, 0),  # EN, by the module reset circuit
+    "TP7": (83.0, 31.15, 0),  # BOOT, beside the boot button
+    "TP9": (8.0, 9.5, 0),     # VBUS, pre-PTC USB-C supply
+    "TP10": (71.5, 35.4, 0),  # VBST_IN, TPS2553 out / TPS61170 boost input
+    "TP11": (56.0, 24.4, 0),  # I2S_MCLK, codec <-> ESP32 corridor
+    "TP12": (54.8, 22.0, 0),  # I2S_BCLK
+    "TP13": (52.0, 19.6, 0),  # I2S_LRCK
+    "TP14": (49.5, 18.9, 0),  # I2S_DOUT
+    "TP15": (55.4, 20.0, 0),  # I2S_DIN
 })
 # Phone inputs: one column per signal (2.2k pull-up beside 1k series, 10n cap north) in matching X-order.
 PLACEMENT.update({
@@ -306,23 +320,41 @@ def _place_references(items):
     return out
 
 
-def build():
+def build(include_routes=False):
     plist = list(parts())
     nets = sorted({n for *_, conns in plist for n in conns.values() if n})
     code = {n: i for i, n in enumerate(nets, start=1)}
+    # 4-layer JLCPCB JLC04161H-7628 1.6 mm stackup:
+    # F.Cu (1 oz, Sig) / In1.Cu (0.5 oz, Solid GND) / In2.Cu (0.5 oz, Solid GND) / B.Cu (1 oz, Sig+GND)
     out = ['(kicad_pcb (version 20240108) (generator "gen_board")',
            '  (general (thickness 1.6))',
-           '  (layers (0 "F.Cu" signal) (31 "B.Cu" signal) (34 "B.Paste" user) (35 "F.Paste" user)'
+           '  (layers (0 "F.Cu" signal) (1 "In1.Cu" power) (2 "In2.Cu" power) (31 "B.Cu" signal)'
+           ' (34 "B.Paste" user) (35 "F.Paste" user)'
            ' (36 "B.SilkS" user) (37 "F.SilkS" user) (38 "B.Mask" user) (39 "F.Mask" user)'
            ' (44 "Edge.Cuts" user) (46 "B.CrtYd" user) (47 "F.CrtYd" user) (48 "B.Fab" user) (49 "F.Fab" user))',
+           '  (setup',
+           '    (stackup',
+           '      (layer "F.Cu" (type "copper") (thickness 0.035))',
+           '      (layer "dielectric 1" (type "prepreg") (thickness 0.2104) (material "FR4") (epsilon_r 4.05))',
+           '      (layer "In1.Cu" (type "copper") (thickness 0.0152))',
+           '      (layer "dielectric 2" (type "core") (thickness 1.065) (material "FR4") (epsilon_r 4.6))',
+           '      (layer "In2.Cu" (type "copper") (thickness 0.0152))',
+           '      (layer "dielectric 3" (type "prepreg") (thickness 0.2104) (material "FR4") (epsilon_r 4.05))',
+           '      (layer "B.Cu" (type "copper") (thickness 0.035))',
+           '    )',
+           '  )',
            '  (net 0 "")']
     out += [f'  (net {c} {gs.q(n)})' for n, c in code.items()]
+    w, h = BOARD_W, BOARD_H
+    for (x0, y0), (x1, y1) in (((0, 0), (w, 0)), ((w, 0), (w, h)), ((w, h), (0, h)), ((0, h), (0, 0))):
+        out.append(f'  (gr_line (start {x0:g} {y0:g}) (end {x1:g} {y1:g}) (stroke (width 0.1) (type default)) (layer "Edge.Cuts"))')
 
     part_bodies = [(ref, skey, value, fpname, conns, load(fpname)) for ref, skey, value, fpname, conns in plist]
     mh_pad = '(pad "" np_thru_hole circle (at 0 0) (size 3.2 3.2) (drill 3.2) (layers *.Cu *.Mask))'
     fid_pad = '(pad "" smd circle (at 0 0) (size 2 2) (layers "F.Cu" "F.Mask"))'
+    mh_labels = {i: ("H4_NYLON" if i == 4 else f"H{i}") for i in range(1, len(MOUNTING_HOLES) + 1)}
     ref_items = [(ref, *PLACEMENT[ref], body) for ref, _, _, _, _, body in part_bodies]
-    ref_items += [(f"H{i}", hx, hy, 0, [mh_pad]) for i, (hx, hy) in enumerate(MOUNTING_HOLES, start=1)]
+    ref_items += [(mh_labels[i], hx, hy, 0, [mh_pad]) for i, (hx, hy) in enumerate(MOUNTING_HOLES, start=1)]
     ref_items += [(f"FID{i}", fx, fy, 0, [fid_pad]) for i, (fx, fy) in enumerate(FIDUCIALS, start=1)]
     ref_pos = _place_references(ref_items)
 
@@ -346,10 +378,11 @@ def build():
                 f'    (property "Value" {gs.q(value)} (at 0 2 0) (layer "F.Fab"))',
                 *pads, '  )']
     for i, (hx, hy) in enumerate(MOUNTING_HOLES, start=1):
-        rx, ry, rang = ref_pos[f"H{i}"]
+        lbl = mh_labels[i]
+        rx, ry, rang = ref_pos[lbl]
         out += ['  (footprint "jlc:MountingHole_3.2mm_M3" (layer "F.Cu") (attr board_only)',
                 f'    (uuid {gs.q(gs.uid("mh", i))}) (at {hx:.2f} {hy:.2f})',
-                f'    (property "Reference" "H{i}" (at {rx:.2f} {ry:.2f} {rang}) (layer "F.SilkS")'
+                f'    (property "Reference" {gs.q(lbl)} (at {rx:.2f} {ry:.2f} {rang}) (layer "F.SilkS")'
                 ' (effects (font (size 1 1) (thickness 0.15))))',
                 '    (pad "" np_thru_hole circle (at 0 0) (size 3.2 3.2) (drill 3.2) (layers *.Cu *.Mask))',
                 '  )']
@@ -361,6 +394,32 @@ def build():
                 ' (effects (font (size 1 1) (thickness 0.15))))',
                 '    (pad "" smd circle (at 0 0) (size 1 1) (layers "F.Cu" "F.Mask") (solder_mask_margin 0.5))',
                 '  )']
+    if include_routes:
+        import json
+        routes_path = os.path.join(HERE, "routes.json")
+        routes = json.load(open(routes_path))
+        for t in routes["tracks"]:
+            nc = code[t["net"]]
+            pts = t["points"]
+            for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+                out.append(f'  (segment (start {ax:.4f} {ay:.4f}) (end {bx:.4f} {by:.4f})'
+                           f' (width {t["width"]:.3f}) (layer {gs.q(t["layer"])}) (net {nc}))')
+        for v in routes["vias"]:
+            vx, vy = v["at"]
+            nc = code[v["net"]]
+            out.append(f'  (via (at {vx:.4f} {vy:.4f}) (size 0.6) (drill 0.3) (layers "F.Cu" "B.Cu") (net {nc}))')
+        e = 0.3
+        ax0, _, ax1, ay1 = ANTENNA_KEEPOUT
+        poly = [(e, e), (ax0, e), (ax0, ay1), (ax1, ay1), (ax1, e), (w - e, e), (w - e, h - e), (e, h - e)]
+        pts_s = " ".join(f"(xy {x:.3f} {y:.3f})" for x, y in poly)
+        gnd_c = code["GND"]
+        for lyr in ("F.Cu", "In1.Cu", "In2.Cu", "B.Cu"):
+            out += [f'  (zone (net {gnd_c}) (net_name "GND") (layer "{lyr}")',
+                    '    (connect_pads (clearance 0.3))',
+                    '    (min_thickness 0.25)',
+                    '    (fill yes (thermal_gap 0.3) (thermal_bridge_width 0.4) (island_removal_mode 2) (island_area_min 1))',
+                    f'    (polygon (pts {pts_s}))',
+                    '  )']
     out.append(")")
     path = os.path.join(gs.OUT, f"{gs.PROJECT}.kicad_pcb")
     with open(path, "w") as f:
@@ -369,5 +428,6 @@ def build():
 
 
 if __name__ == "__main__":
-    path, n = build()
+    import sys
+    path, n = build(include_routes="--with-routes" in sys.argv)
     print(f"{n} footprints -> {path}")

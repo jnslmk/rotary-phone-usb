@@ -114,6 +114,9 @@ SHEETS = [
          {"1": "USB_DN_EXT", "6": "USB_DN", "3": "USB_DP_EXT", "4": "USB_DP", "5": "VBUS", "2": "GND"}, "U1"),
         ("C", "100n", "C_0402", "", {"1": "VBUS", "2": "GND"}, "C36"),
         ("F", "PTC 1A hold", "Fuse:Fuse_1206_3216Metric", "nSMD100-16V", {"1": "VBUS", "2": "+5V"}, "F1"),
+        # 5 V unidirectional power TVS immediately after PTC F1: clamps hot-plug spikes before AP2112K/TPS2553
+        # and trips F1 on sustained overvoltage from a faulty charger.
+        ("TVS", "SMF5.0A", "Diode_SMD:D_SOD-123FL", "SMF5.0A", {"1": "+5V", "2": "GND"}, "D14"),
         ("C", "4.7u 25V", "C_0805", "CL21A475KAQNNNE", {"1": "+5V", "2": "GND"}, "C2"),
         ("C", "100n", "C_0402", "", {"1": "+5V", "2": "GND"}, "C3"),
         ("AP2112K", "AP2112K-3.3", "Package_TO_SOT_SMD:SOT-23-5", "AP2112K-3.3TRG1",
@@ -223,11 +226,25 @@ SHEETS = [
         ("R", "0R", "R_0603", "", {"1": "JACK_SUM", "2": "JACK_SUM_OUT"}, "R25"),
         ("R", "2.2k", "R_0603", "0603WAF2201T5E", {"1": "JACK_SUM_OUT", "2": "JACK_SLEEVE"}, "R26"),
         ("CONN4", "3.5mm JACK", "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical", "",
-         {"1": "JACK_TIP", "2": "JACK_RING", "3": "JACK_SLEEVE", "4": "JACK_TIP_SW"}, "J4"),
+         {"1": "JACK_TIP_EXT", "2": "JACK_RING_EXT", "3": "JACK_SLEEVE_EXT", "4": "JACK_TIP_SW"}, "J4"),
+        # Bidirectional 5 V ESD diodes right at J4 (unpowered passive audio safe) + 600R@100MHz RF ferrite beads.
+        ("TVS_BI", "LESD5D5.0CT1G", "Diode_SMD:D_SOD-523", "LESD5D5.0CT1G", {"1": "JACK_TIP_EXT", "2": "GND"}, "D9"),
+        ("TVS_BI", "LESD5D5.0CT1G", "Diode_SMD:D_SOD-523", "LESD5D5.0CT1G", {"1": "JACK_RING_EXT", "2": "GND"}, "D10"),
+        ("TVS_BI", "LESD5D5.0CT1G", "Diode_SMD:D_SOD-523", "LESD5D5.0CT1G", {"1": "JACK_SLEEVE_EXT", "2": "GND"}, "D11"),
+        ("FB", "600R@100MHz", "Inductor_SMD:L_0603_1608Metric", "", {"1": "JACK_TIP_EXT", "2": "JACK_TIP"}, "FB4"),
+        ("FB", "600R@100MHz", "Inductor_SMD:L_0603_1608Metric", "", {"1": "JACK_RING_EXT", "2": "JACK_RING"}, "FB5"),
+        ("FB", "600R@100MHz", "Inductor_SMD:L_0603_1608Metric", "", {"1": "JACK_SLEEVE_EXT", "2": "JACK_SLEEVE"}, "FB6"),
     ]),
     ("phone", "Handset, hook & dial", [
         ("CONN4", "HANDSET", "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical", "",
-         {"1": "EAR_A", "2": "EAR_B", "3": "MIC_P", "4": "MIC_N"}, "J5"),
+         {"1": "EAR_A_EXT", "2": "EAR_B_EXT", "3": "MIC_P_EXT", "4": "MIC_N_EXT"}, "J5"),
+        # Bidirectional 5 V ESD diodes on earpiece pins + 600R@100MHz RF ferrite beads on all four handset cord lines.
+        ("TVS_BI", "LESD5D5.0CT1G", "Diode_SMD:D_SOD-523", "LESD5D5.0CT1G", {"1": "EAR_A_EXT", "2": "GND"}, "D12"),
+        ("TVS_BI", "LESD5D5.0CT1G", "Diode_SMD:D_SOD-523", "LESD5D5.0CT1G", {"1": "EAR_B_EXT", "2": "GND"}, "D13"),
+        ("FB", "600R@100MHz", "Inductor_SMD:L_0603_1608Metric", "", {"1": "EAR_A_EXT", "2": "EAR_A"}, "FB2"),
+        ("FB", "600R@100MHz", "Inductor_SMD:L_0603_1608Metric", "", {"1": "EAR_B_EXT", "2": "EAR_B"}, "FB3"),
+        ("FB", "600R@100MHz", "Inductor_SMD:L_0603_1608Metric", "", {"1": "MIC_P_EXT", "2": "MIC_P"}, "FB7"),
+        ("FB", "600R@100MHz", "Inductor_SMD:L_0603_1608Metric", "", {"1": "MIC_N_EXT", "2": "MIC_N"}, "FB8"),
         ("CONN2", "HOOK", "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical", "",
          {"1": "HOOK_EXT", "2": "GND"}, "J6"),
         # FeTAp 791-1 dial (4 wires): nsi and nsr sit in parallel between yellow and green, nsa between
@@ -267,6 +284,13 @@ SHEETS = [
         ("TP", "GND", "TestPoint:TestPoint_Pad_D1.0mm", "", {"1": "GND"}, "TP5"),
         ("TP", "EN", "TestPoint:TestPoint_Pad_D1.0mm", "", {"1": "EN"}, "TP6"),
         ("TP", "BOOT", "TestPoint:TestPoint_Pad_D1.0mm", "", {"1": "BOOT"}, "TP7"),
+        ("TP", "VBUS", "TestPoint:TestPoint_Pad_D1.0mm", "", {"1": "VBUS"}, "TP9"),
+        ("TP", "VBST_IN", "TestPoint:TestPoint_Pad_D1.0mm", "", {"1": "VBST_IN"}, "TP10"),
+        ("TP", "I2S_MCLK", "TestPoint:TestPoint_Pad_D1.0mm", "", {"1": "I2S_MCLK"}, "TP11"),
+        ("TP", "I2S_BCLK", "TestPoint:TestPoint_Pad_D1.0mm", "", {"1": "I2S_BCLK"}, "TP12"),
+        ("TP", "I2S_LRCK", "TestPoint:TestPoint_Pad_D1.0mm", "", {"1": "I2S_LRCK"}, "TP13"),
+        ("TP", "I2S_DOUT", "TestPoint:TestPoint_Pad_D1.0mm", "", {"1": "I2S_DOUT"}, "TP14"),
+        ("TP", "I2S_DIN", "TestPoint:TestPoint_Pad_D1.0mm", "", {"1": "I2S_DIN"}, "TP15"),
     ]),
     ("bell", "Bell driver: current-limited 5 V switch, 28 V boost, H-bridge", [
         # Current-limited, soft-started 5 V switch: off at reset (EN pulled down), ~388 mA nom / 347 mA min (68k).
@@ -297,6 +321,9 @@ SHEETS = [
           "1": "GND", "7": "GND", "9": "GND"}, "U7"),
         ("C", "100n 50V", "C_0603", "", {"1": "VBELL", "2": "GND"}, "C34"),
         ("C", "4.7u 50V", "C_1206", "", {"1": "VBELL", "2": "GND"}, "C35"),
+        # Third parallel 4.7uF 50V X7R 1206 (C29823) on VBELL: compensates ~40-60% DC-bias derating at 28.3 V
+        # (~5.7-8.4 uF combined effective across C33/C35/C44, inside TPS61170's 1-10 uF stability window).
+        ("C", "4.7u 50V", "C_1206", "", {"1": "VBELL", "2": "GND"}, "C44"),
         ("R", "100k", "R_0402", "", {"1": "BELL_RILIM", "2": "GND"}, "R44"),
         ("R", "4.7k", "R_0402", "0402WGF4701TCE", {"1": "BELL_IN1", "2": "GND"}, "R45"),
         ("R", "4.7k", "R_0402", "0402WGF4701TCE", {"1": "BELL_IN2", "2": "GND"}, "R46"),
@@ -361,7 +388,9 @@ SINGLES = {
     "L": ("C38117", "IND-SMD_L4.0-W4.0"),
     "SCHOTTKY": ("C8598", "SOD-123_L2.7-W1.6-LS3.7-RD-1"),
     "TVS": ("C113965", "SMA_L4.3-W2.6-LS5.2-RD"),
+    ("TVS", "SMF5.0A"): ("C2836403", "SOD-123FL_L2.8-W1.8-LS3.8-RD"),
     "TVS_BI": ("C85104", "SMA_L4.4-W2.6-LS5.0-BI"),
+    ("TVS_BI", "LESD5D5.0CT1G"): ("C383211", "SOD-523_L1.2-W0.8-LS1.6-BI"),
 }
 BASIC = {"C25905", "C26083", "C25744", "C11702", "C25076", "C25104", "C25879", "C25867", "C25792", "C25741",
          "C17168", "C25092", "C23140", "C4190", "C22962", "C17957", "C21189", "C1525", "C52923", "C15195", "C1546",

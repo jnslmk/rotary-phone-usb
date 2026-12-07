@@ -71,26 +71,41 @@ class Board:
         return r
 
 
-# JLCPCB 2-layer, 1.6 mm FR-4, 1 oz copper (35 um finished, nominal). Without these the board has no
-# copper thickness or layer distance, so pcb.analyze_track_capacity and pcb.analyze_voltage_drop
-# report "unknown".
-COPPER_NM = 35_000
+# JLCPCB 4-layer JLC04161H-7628, 1.6 mm FR-4 (1 oz outer / 0.5 oz inner copper, 210.4 um prepreg, 1065 um core).
+# Without copper thickness and layer distances, pcb.analyze_track_capacity and pcb.analyze_voltage_drop report "unknown".
+OUTER_COPPER_NM = 35_000
+INNER_COPPER_NM = 15_200
+PREPREG_NM = 210_400
+CORE_NM = 1_065_000
 FINISHED_NM = 1_600_000
 
 
 def set_stackup(mcp, b):
-    """Write copper and dielectric thickness into the board setup; no-op when already set."""
+    """Write copper and dielectric thicknesses into the board setup; no-op when already set."""
     inspected = mcp.call("inspect_project", {})
     setup = inspected["project"]["board"]["setup"]
     strata = setup["stackup"]["strata"]
-    n_copper = sum(s["kind"] == "copper" for s in strata)
-    dielectric = FINISHED_NM - n_copper * COPPER_NM
-    want = {"copper": COPPER_NM, "dielectric": dielectric}
-    if all(s.get("thickness_nm") == want[s["kind"]] for s in strata) and \
+    copper_idxs = [i for i, s in enumerate(strata) if s["kind"] == "copper"]
+    diel_idxs = [i for i, s in enumerate(strata) if s["kind"] == "dielectric"]
+    n_copper = len(copper_idxs)
+    want_t = {}
+    if n_copper == 4 and len(diel_idxs) == 3:
+        for pos, idx in enumerate(copper_idxs):
+            want_t[idx] = OUTER_COPPER_NM if pos in (0, 3) else INNER_COPPER_NM
+        want_t[diel_idxs[0]] = PREPREG_NM
+        want_t[diel_idxs[1]] = CORE_NM
+        want_t[diel_idxs[2]] = PREPREG_NM
+    else:
+        dielectric = FINISHED_NM - n_copper * OUTER_COPPER_NM
+        for idx in copper_idxs:
+            want_t[idx] = OUTER_COPPER_NM
+        for idx in diel_idxs:
+            want_t[idx] = dielectric // max(len(diel_idxs), 1)
+    if all(strata[i].get("thickness_nm") == want_t[i] for i in range(len(strata))) and \
             setup["stackup"].get("finished_thickness_nm") == FINISHED_NM:
         return
-    for s in strata:
-        s["thickness_nm"] = want[s["kind"]]
+    for i, s in enumerate(strata):
+        s["thickness_nm"] = want_t[i]
         if s["kind"] == "copper":
             s["thickness_basis"] = "nominal"
     setup["stackup"]["finished_thickness_nm"] = FINISHED_NM
@@ -123,14 +138,15 @@ def apply(mcp, refill=True, check_design=True):
                 "net": b.nets[v["net"]]}})
         except RuntimeError as e:
             failed.append(("via", v["net"], str(e)[:200]))
-    # Ground pour on both layers, with a notch under the ESP32 antenna.
+    # Ground pour on all copper layers (solid GND on Inner 1 & Inner 2, poured Top & Bottom), notched under the antenna.
     e = 0.3
     x0, _, x1, y1 = gb.ANTENNA_KEEPOUT
     outline = [pt(e, e), pt(x0, e), pt(x0, y1), pt(x1, y1), pt(x1, e), pt(w - e, e), pt(w - e, h - e), pt(e, h - e)]
     options = {"priority": 0, "clearance_nm": 300000, "thermal_gap_nm": 300000, "spoke_width_nm": 400000,
                "connection": "thermal", "min_island_area_nm2": 1_000_000, "remove_unconnected_islands": True}
-    for layer in ("Top", "Bottom"):
-        b.run("pcb.add_zone", {"layer": b.layers[layer], "net": b.nets["GND"], "points": outline, "options": options})
+    for layer in ("Top", "Inner 1", "Inner 2", "Bottom"):
+        if layer in b.layers:
+            b.run("pcb.add_zone", {"layer": b.layers[layer], "net": b.nets["GND"], "points": outline, "options": options})
     if refill:
         mcp.call("execute", {"command": "pcb.refill_zones", "params": {"board": b.board}, "inspect": False})
     check = (

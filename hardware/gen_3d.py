@@ -32,6 +32,7 @@ BODY = {
     "C1206": ("cap", 1.6), "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR": ("ic", 1.1),
     "QFN-6_L2.0-W2.0-P0.65-TL-EP": ("qfn", 0.8), "SO-8_L4.9-W3.9-P1.27-LS6.0-BL-EP": ("ic", 1.6),
     "IND-SMD_L4.0-W4.0": ("ind", 3.0), "SOD-123_L2.7-W1.6-LS3.7-RD-1": ("diode", 1.1),
+    "SOD-123FL_L2.8-W1.8-LS3.8-RD": ("diode", 1.1), "SOD-523_L1.2-W0.8-LS1.6-BI": ("diode", 0.7),
     "SMA_L4.3-W2.6-LS5.2-RD": ("diode", 2.3), "SMA_L4.4-W2.6-LS5.0-BI": ("diode", 2.3),
 }
 NUM = r"(-?[0-9.]+)"

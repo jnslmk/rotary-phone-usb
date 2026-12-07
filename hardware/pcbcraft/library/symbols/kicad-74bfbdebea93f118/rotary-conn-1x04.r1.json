@@ -1,0 +1,29 @@
+{"library":"kicad-74bfbdebea93f118","format":"pcbcraft-symbol/4","id":"rotary-conn-1x04","revision":1,"name":"rotary:Conn_1x04","reference_prefix":"J","default_value":"Conn_1x04","provenance":{"library_name":"Imported from KiCad","license":"NOASSERTION"}
+,
+  "terminals":[
+    {"id":"1","name":"P1","electrical_type":"passive"}
+    ,
+    {"id":"2","name":"P2","electrical_type":"passive"}
+    ,
+    {"id":"3","name":"P3","electrical_type":"passive"}
+    ,
+    {"id":"4","name":"P4","electrical_type":"passive"}
+  ]
+  ,
+  "units":[
+    {"id":"main"
+    ,
+      "drawing":[
+        {"type":"graphic","graphic":{"geometry":{"type":"rectangle","min":{"x_nm":-2540000,"y_nm":-7620000},"max":{"x_nm":2540000,"y_nm":5080000}},"stroke_nm":254000,"fill":"background"}}
+      ]
+      ,
+      "pins":[
+        {"terminal":"1","at_nm":[-5080000,-5080000],"appearance":{"orientation":"right","length_nm":2540000,"style":"line","show_name":true,"show_number":true,"name_height_nm":1270000,"number_height_nm":1270000,"name_offset_nm":508000}}
+        ,
+        {"terminal":"2","at_nm":[-5080000,-2540000],"appearance":{"orientation":"right","length_nm":2540000,"style":"line","show_name":true,"show_number":true,"name_height_nm":1270000,"number_height_nm":1270000,"name_offset_nm":508000}}
+        ,
+        {"terminal":"3","at_nm":[-5080000,0],"appearance":{"orientation":"right","length_nm":2540000,"style":"line","show_name":true,"show_number":true,"name_height_nm":1270000,"number_height_nm":1270000,"name_offset_nm":508000}}
+        ,
+        {"terminal":"4","at_nm":[-5080000,2540000],"appearance":{"orientation":"right","length_nm":2540000,"style":"line","show_name":true,"show_number":true,"name_height_nm":1270000,"number_height_nm":1270000,"name_offset_nm":508000}}
+      ]}
+  ]}

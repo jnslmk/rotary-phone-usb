@@ -1,0 +1,250 @@
+{
+  "format": "pcbcraft-footprint/14",
+  "library": "kicad-39e0325cdc7f4a91b0604ad5b7cbb6e2",
+  "id": "placement-1673",
+  "revision": 1,
+  "name": "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BL",
+  "license": "NOASSERTION",
+  "source": {
+    "kind": "kicad-board",
+    "reference": "jlc:SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BL",
+    "locator": "95efee6f-027a-519b-8b63-fa6e28213e5f"
+  },
+  "pads": [
+    {
+      "number": "1",
+      "center": {
+        "x_nm": -950000,
+        "y_nm": 1150000
+      },
+      "width_nm": 532000,
+      "height_nm": 1072000,
+      "rotation": 0,
+      "shape": "rectangle",
+      "copper": "component_side"
+    },
+    {
+      "number": "2",
+      "center": {
+        "x_nm": 0,
+        "y_nm": 1150000
+      },
+      "width_nm": 532000,
+      "height_nm": 1072000,
+      "rotation": 0,
+      "shape": "rectangle",
+      "copper": "component_side"
+    },
+    {
+      "number": "3",
+      "center": {
+        "x_nm": 950000,
+        "y_nm": 1150000
+      },
+      "width_nm": 532000,
+      "height_nm": 1072000,
+      "rotation": 0,
+      "shape": "rectangle",
+      "copper": "component_side"
+    },
+    {
+      "number": "4",
+      "center": {
+        "x_nm": 950000,
+        "y_nm": -1150000
+      },
+      "width_nm": 532000,
+      "height_nm": 1072000,
+      "rotation": 0,
+      "shape": "rectangle",
+      "copper": "component_side"
+    },
+    {
+      "number": "5",
+      "center": {
+        "x_nm": 0,
+        "y_nm": -1150000
+      },
+      "width_nm": 532000,
+      "height_nm": 1072000,
+      "rotation": 0,
+      "shape": "rectangle",
+      "copper": "component_side"
+    },
+    {
+      "number": "6",
+      "center": {
+        "x_nm": -950000,
+        "y_nm": -1150000
+      },
+      "width_nm": 532000,
+      "height_nm": 1072000,
+      "rotation": 0,
+      "shape": "rectangle",
+      "copper": "component_side"
+    }
+  ],
+  "user_layers": [
+    {
+      "id": "user-comments",
+      "name": "User Comments",
+      "visibility": "board"
+    }
+  ],
+  "layer_artwork": [
+    {
+      "kind": "shape",
+      "layer": {
+        "kind": "user",
+        "id": "user-comments"
+      },
+      "shape": {
+        "geometry": {
+          "type": "circle",
+          "center": {
+            "x_nm": -920000,
+            "y_nm": 1680000
+          },
+          "radius_nm": 100000
+        },
+        "stroke_nm": 200000,
+        "fill": "none"
+      }
+    }
+  ],
+  "fields": [
+    {
+      "id": "field-2",
+      "name": "Value",
+      "value": "USBLC6-2SC6",
+      "visible": true,
+      "role": "value"
+    }
+  ],
+  "graphics": [],
+  "artwork": [
+    {
+      "purpose": "silkscreen",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": 1540000,
+            "y_nm": 890000
+          },
+          "to": {
+            "x_nm": 1540000,
+            "y_nm": -890000
+          }
+        },
+        "stroke_nm": 150000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "silkscreen",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": -1540000,
+            "y_nm": 890000
+          },
+          "to": {
+            "x_nm": -1540000,
+            "y_nm": -890000
+          }
+        },
+        "stroke_nm": 150000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "silkscreen",
+      "graphic": {
+        "geometry": {
+          "type": "circle",
+          "center": {
+            "x_nm": -1880000,
+            "y_nm": 1300000
+          },
+          "radius_nm": 100000
+        },
+        "stroke_nm": 200000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "courtyard",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": -1460000,
+            "y_nm": -810000
+          },
+          "to": {
+            "x_nm": 1460000,
+            "y_nm": -810000
+          }
+        },
+        "stroke_nm": 50000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "courtyard",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": 1460000,
+            "y_nm": -810000
+          },
+          "to": {
+            "x_nm": 1460000,
+            "y_nm": 810000
+          }
+        },
+        "stroke_nm": 50000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "courtyard",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": 1460000,
+            "y_nm": 810000
+          },
+          "to": {
+            "x_nm": -1460000,
+            "y_nm": 810000
+          }
+        },
+        "stroke_nm": 50000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "courtyard",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": -1460000,
+            "y_nm": 810000
+          },
+          "to": {
+            "x_nm": -1460000,
+            "y_nm": -810000
+          }
+        },
+        "stroke_nm": 50000,
+        "fill": "none"
+      }
+    }
+  ]
+}
