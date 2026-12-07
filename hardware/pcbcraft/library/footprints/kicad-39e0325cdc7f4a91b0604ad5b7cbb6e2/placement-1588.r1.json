@@ -1,5 +1,5 @@
 {
-  "format": "pcbcraft-footprint/14",
+  "format": "pcbcraft-footprint/21",
   "library": "kicad-39e0325cdc7f4a91b0604ad5b7cbb6e2",
   "id": "placement-1588",
   "revision": 1,
@@ -635,6 +635,52 @@
       "value": "ESP32-S3-WROOM-1-N16R8",
       "visible": true,
       "role": "value"
+    }
+  ],
+  "rule_areas": [
+    {
+      "id": "rule-area-1",
+      "name": "ESP32-S3 antenna keepout",
+      "boundary": [
+        {
+          "x_nm": -10500000,
+          "y_nm": -16390000
+        },
+        {
+          "x_nm": 10500000,
+          "y_nm": -16390000
+        },
+        {
+          "x_nm": 10500000,
+          "y_nm": -9390000
+        },
+        {
+          "x_nm": -10500000,
+          "y_nm": -9390000
+        }
+      ],
+      "layers": [
+        {
+          "side": "mounting"
+        },
+        {
+          "side": "opposite"
+        },
+        {
+          "side": "inner",
+          "index": 1
+        },
+        {
+          "side": "inner",
+          "index": 2
+        }
+      ],
+      "disallow": [
+        "pours",
+        "tracks",
+        "vias",
+        "pads"
+      ]
     }
   ],
   "graphics": [],

@@ -370,6 +370,15 @@ def build(include_routes=False):
                     line = line[:-1] + f" (net {code[net]} {gs.q(net)}))"
                 line = rotate_pad(line, rot)
             pads.append("    " + line)
+        if ref == "U3":
+            x0, y0, x1, y1 = ANTENNA_KEEPOUT
+            pads += [
+                '    (zone (net 0) (layers "*.Cu") (name "ESP32-S3 antenna keepout")',
+                '      (keepout (tracks not_allowed) (vias not_allowed) (pads not_allowed)'
+                ' (copperpour not_allowed) (footprints allowed))',
+                f'      (polygon (pts (xy {x0:g} {y0:g}) (xy {x1:g} {y0:g})'
+                f' (xy {x1:g} {y1:g}) (xy {x0:g} {y1:g}))))',
+            ]
         out += [f'  (footprint {gs.q("jlc:" + fpname)} (layer "F.Cu")',
                 f'    (uuid {gs.q(gs.uid("fp", ref))})',
                 f'    (at {cx:.2f} {cy:.2f} {rot})',
@@ -413,7 +422,7 @@ def build(include_routes=False):
         poly = [(e, e), (ax0, e), (ax0, ay1), (ax1, ay1), (ax1, e), (w - e, e), (w - e, h - e), (e, h - e)]
         pts_s = " ".join(f"(xy {x:.3f} {y:.3f})" for x, y in poly)
         gnd_c = code["GND"]
-        for lyr in ("F.Cu", "In1.Cu", "In2.Cu", "B.Cu"):
+        for lyr in ("In1.Cu", "In2.Cu", "B.Cu"):
             out += [f'  (zone (net {gnd_c}) (net_name "GND") (layer "{lyr}")',
                     '    (connect_pads (clearance 0.3))',
                     '    (min_thickness 0.25)',

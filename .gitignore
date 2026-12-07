@@ -1,3 +1,4 @@
 hardware/pcbcraft-new/
 __pycache__/
 *.pcbcraft-lock
+.codex-tmp/
