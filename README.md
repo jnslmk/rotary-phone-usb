@@ -177,12 +177,16 @@ The hardware is the same for every mode.
 
 ## PCB
 
-The schematic and the footprints are in [`hardware/pcbcraft/`](hardware/pcbcraft/) as a PCBcraft project. They are generated from [`hardware/gen_schematic.py`](hardware/gen_schematic.py) (parts, nets, LCSC numbers) and [`hardware/gen_board.py`](hardware/gen_board.py) (footprints with pad nets), and those scripts are the source of truth. To change the design, edit the tables, regenerate, and re-import:
+Edit the parts, nets, and LCSC numbers in `hardware/gen_schematic.py`. Edit the footprint selection and placement in `hardware/gen_board.py`. To rebuild the routed project, use PCBcraft 0.2.0 with headless `file.save` support. The commands below were verified with build `31bb8b81`. Choose a new import destination.
+
+If you change placement or connectivity, regenerate `routes.json` with the routing commands in the next section before rebuilding.
 
 ```sh
 cd hardware
-python3 gen_schematic.py && python3 gen_board.py
-pcbcraft-cli import-kicad --board kicad-src/rotary-phone.kicad_pcb kicad-src/rotary-phone.kicad_sch pcbcraft-new   # destination must not exist
+python3 gen_schematic.py
+python3 gen_board.py --with-routes
+pcbcraft-cli import-kicad --board kicad-src/rotary-phone.kicad_pcb kicad-src/rotary-phone.kicad_sch pcbcraft-new
+python3 apply_routes.py --project pcbcraft-new --existing-routes
 ```
 
 ### Design rationale & protection summary
@@ -195,7 +199,7 @@ pcbcraft-cli import-kicad --board kicad-src/rotary-phone.kicad_pcb kicad-src/rot
 
 ### Placement and routing
 
-Placement is the `PLACEMENT` table in `gen_board.py` (board 90 × 65 mm, four M3 holes `H1–H4`, three fiducials `FID1–FID3`). The ESP32-S3 module sits flush with the top edge, and `ANTENNA_KEEPOUT` (x 63.5–84.5, y 0–7.0 mm: the module's 6.5 mm antenna area across its full width plus 1 mm each side) has no copper, via or pour on either layer. PCBcraft has no autorouter, so `autoroute.py` routes the board with [Freerouting](https://github.com/freerouting/freerouting) and writes `routes.json`:
+The `PLACEMENT` table in `gen_board.py` defines the component positions on the 90 × 65 mm board. The ESP32-S3 module sits flush with the top edge. Its native footprint rule area excludes tracks, vias, pad copper, and pours on all four copper layers within `ANTENNA_KEEPOUT` (x 63.5 to 84.5 mm, y 0 to 7 mm). The Freerouting input enforces the same antenna keepout. Use [Freerouting](https://github.com/freerouting/freerouting) via `autoroute.py` to regenerate the complete board routing in `routes.json`.
 
 ```sh
 python3 autoroute.py check    # placement, keepouts, connector gaps, and FIXED_WIRES clearance check
@@ -213,26 +217,36 @@ Rules and measured `HEAD` metrics (`158` parts, `142` assembled JLC parts across
 - **USB pair:** `USB_DP`/`USB_DN` (`U1 → R35/R36`) measure `55.89/54.67 mm` (`0.00 mm` `B.Cu`, skew `1.22 mm`), `USB_DP_ESP`/`USB_DN_ESP` `2.42/2.42 mm` (`0.00 mm` `B.Cu`), and `USB_DP_EXT`/`USB_DN_EXT` `10.89/12.11 mm` (`1.88 mm` `B.Cu` pin-swap bridge on `USB_DP_EXT` across `2` vias at `J1 → U1`). Total `USB_DP`/`USB_DN` (`+EXT/+ESP`) length is **`69.20/69.20 mm` (`0.00 mm` skew)**, `10.36 mm` min distance from `ANTENNA_KEEPOUT`, over unbroken `In1.Cu` GND (`0` return-plane slots).
 - **Cleaning, return vias & stitching:** `autoroute.py` welds `< 0.1 mm` stubs, removes `< 0.1 mm` segments (`MIN_SEGMENT`), deduplicates segments, nudges rounded vias back to `0.20 mm` clearance (`nudge_vias`), places `21` fixed exposed-pad GND vias (`U3.41`: `9`, `U4.21`: `4`, `U6.7`: `2`, `U7.9`: `6`) and `113` `FIXED_VIAS` (including local GND vias for `D9`–`D14` and `C44`), places adjacent GND return vias beside high-speed/clock layer transitions (`USB_DP_EXT`, `I2S_MCLK`, `I2S_*`), and adds grid/edge GND stitching vias including **12 right-edge stitching vias (`x ≥ 88 mm`, `8.00 mm` max vertical gap)**.
 
-`apply_routes.py` writes the 4-layer JLCPCB `JLC04161H-7628` 1.6 mm stackup (`35 µm` outer / `15.2 µm` inner copper, `210.4 µm` prepreg, `1065 µm` core), the board outline, tracks, vias and ground pours on all 4 copper layers (notched under the antenna) into PCBcraft, refills all 4 zones, and runs `pcb.check_design`. `gen_board.py --with-routes` also writes the complete routed 4-layer board into `kicad-src/rotary-phone.kicad_pcb` for direct `pcbcraft-cli import-kicad --board` import (PCBcraft refill + DRC verified across `zones: 4`: `0` electrical/clearance/unconnected violations).
+`apply_routes.py` configures the four-layer JLCPCB stackup and ground pours, applies the assembly settings, and checks PCBcraft's routed copper and nets against `routes.json`. With `--existing-routes`, it keeps matching imported tracks and vias. PCBcraft's KiCad importer skips the source pours because their island-area threshold cannot be imported. The script adds the three native GND pours (`Inner 1`, `Inner 2`, `Bottom`), refills them, runs `pcb.check_design`, and verifies full `pcb.export_fabrication` output before saving. Top stays pour-free over the continuous `Inner 1` GND plane so dense 0603 pad gaps do not create sub-micron slivers.
+
+If you import a placement-only board from `gen_board.py`, omit `--existing-routes` to apply the tracks and vias over MCP. Regenerate and reimport older boards that lack the native U3 antenna rule. The headless script saves after route, fill, and electrical validation, then reopens the project to verify the save. Use `--dry-run` to perform the same checks without writing the project.
 
 ```sh
-python3 apply_routes.py --project /path/to/copy             # headless rehearsal (zone refill + DRC)
-python3 apply_routes.py --connect PORT --token-file FILE    # apply to open editor, then save & reload
+python3 apply_routes.py --project pcbcraft-new --existing-routes --dry-run
+python3 apply_routes.py --connect PORT --token-file FILE --existing-routes
 ```
 
-`routing-preview.png` shows an earlier routing preview (note it does not draw the GND pours).
+For a live connection, save from the editor after validation. Run `autoroute.py check` and `autoroute.py audit` for the net-specific J1 and K1 exceptions, board-coordinate keepouts, ground return paths, and stitching constraints. PCBcraft's `pcb.route_quality_report` provides extra diagnostics. On this board, `pcb.placement_report` requires accepted schematic-to-board connectivity.
+
+The design check reports `0` electrical/clearance/unconnected findings, `0` zone fabrication findings, and `336` non-blocking silkscreen clearance findings (299 between `0.15` and `0.25 mm`, `0` overlapping solder mask). Full Gerber, drill, and via-protection export succeeds natively via `pcb.export_fabrication`.
+
+`routing-preview.png` shows an earlier routing preview without ground pours.
 
 ### 3D view
 
-`python3 gen_3d.py` writes `board-3d.html`, an orbitable three.js model of the routed board. Open it in a browser. It draws copper, pads, vias and silkscreen from the generators and `routes.json`. Each part is a simplified body sized from its footprint courtyard, with a nominal datasheet height; these are not vendor 3D models. PCBcraft's own 3D render does not show part models yet ([pcbcraft#86](https://github.com/tangency-labs/pcbcraft/issues/86)).
+`python3 gen_3d.py` writes `board-3d.html`. Open it in a browser to inspect copper, pads, vias, silkscreen, and simplified component bodies. The component bodies use footprint courtyards and nominal datasheet heights. The desktop PCBcraft 3D view covers board geometry, and the component model workflow is tracked upstream. [PCBcraft issue #86](https://github.com/tangency-labs/pcbcraft/issues/86).
 
 ### JLCPCB assembly
 
 Every part on the board has an LCSC number for JLCPCB assembly, except the one DNP resistor (`R12`) and fifteen bare test pads (`TP1`–`TP15`) — **`158` parts total (`142` assembled across `61` BOM rows: `111` Basic, `31` Extended)**.
 
-- `bom.csv` lists all `158` parts with footprint, MPN, LCSC number and JLC class (`Basic` or `Extended`).
-- `jlcpcb-bom.csv` is the `142`-part (`61`-line) assembly BOM in JLC's upload format.
-- The pick-and-place file (CPL) can be generated from `PLACEMENT` in `gen_board.py`; it is not committed yet.
+Export from the saved PCBcraft board. Run this command from `hardware/`.
+
+```sh
+python3 export_assembly.py --project pcbcraft --output-dir ../.codex-tmp/assembly
+```
+
+The script uses PCBcraft's native BOM and placement output. `bom.csv` includes the DNP resistor and test points for reference. `jlcpcb-bom.csv` groups fitted parts by LCSC number, value, and footprint. `jlcpcb-cpl.csv` uses the native footprint origins, rotation, board origin, and side. The two JLCPCB files must contain the same 142 designators. In the native grouped BOM, the bare test pads appear as footprint records. Their position-file exclusion keeps them out of the native placement export.
 
 The footprints in `hardware/footprints/jlc.pretty` are JLC's own EasyEDA footprints, converted with `easyeda2kicad`. `gen_board.py` fixes three things on import:
 
@@ -250,15 +264,16 @@ These pin numbers follow the datasheets:
 - `U5` (`TPS2553`, `C55266`): `1` IN, `2` GND, `3` EN, `4` FAULT, `5` ILIM, `6` OUT. `U6` (`TPS61170`, `C15163`): `1` FB, `2` COMP, `3` GND, `4` SW, `5` CTRL, `6` VIN, `7` EP. `U7` (`DRV8871`, `C75864`): `1` GND, `2` IN2, `3` IN1, `4` ILIM, `5` VM, `6` OUT1, `7` PGND, `8` OUT2, `9` EP.
 - `J7` (dial) uses JLC's `B6B-XH-A` (`C144397`) footprint with `2.50 mm` pitch and `1.00 mm` drills; `J2` uses `1.70 mm` pads with `1.10 mm` drills; `J2`–`J8` all have a square Pad 1 and a Pin-1 silkscreen triangle.
 
-**Pre-order JLCPCB CPL & paste checks:**
+#### JLCPCB checks before ordering
 
-- **Verify CPL rotations in JLCPCB's 2D preview** before confirming PCBA:
+- **Verify CPL alignment and rotation in JLCPCB's 2D preview** before confirming PCBA:
   - **`SW1`/`SW2` (`C318884`, `TS-1187A`):** A 90° CPL rotation error rotates the internally bridged pin pairs across pads 1–3, **shorting `RESET_SW`/`BOOT` (and loading `+3V3` via `R4`/`R5`) directly to `GND`**.
   - **`D1` (`LED0805-R-RD`, `C2297`) & `D14` (`SMF5.0A`, `C2836403`):** Check **180°** polarity alignment (`D1` pad 1 anode; `D14` pad 1 cathode on `+5V`).
   - **`H4` (`H4_NYLON`):** Use a **non-conductive nylon M3 standoff/screw** at `H4` (`(58.0, 4.0)`) so metal stays ≥ 15 mm clear of the ESP32-S3 PCB antenna.
   - **`U4` (`WQFN-20`, `C962342`):** Check Pin-1 dot orientation at `90°` placement.
   - **`K1` (`G6K-2F-Y DC5`, `C47190`):** Coil pins `1(+)` / `8(−)` are polarized; confirm 0° vs 180° against the Pin-1 triangle.
   - **`J7` vs `J4/J5/J6/J8`:** EasyEDA's `B6B-XH-A` (`J7`) defines Pin 1 on `-x` (`0°` 3D model rotation), whereas `B4B-XH-A` (`J4`, `J5`) and `B2B-XH-A` (`J6`, `J8`) define Pin 1 on `+x` (`180°` 3D model rotation). Verify keyway/Pin-1 alignment separately for `J7` vs `J4/J5/J6/J8`.
-- **Exposed pads (`U3`, `U4`, `U6`, `U7`):** Order with **tented vias** (JLC's default) so solder does not wick down the `0.6/0.3 mm` EP vias (`21` total). Because the EasyEDA footprints for `U4` (`1.70 × 1.70 mm` EP), `U6` (`1.00 × 1.60 mm` EP), and `U7` (`3.20 × 2.50 mm` EP) export a solid full-pad `F.Paste` aperture, consider editing the Gerber paste layer to a **windowpane solder-paste aperture** (especially on `U4` EP alongside its `4` small vias, and `U6`/`U7` EPs) to prevent QFN floating or solder voids during reflow.
+- **Exposed pads.** PCBcraft writes four stencil openings for `U4.21` (64% paste coverage) and two for `U6.7` (about 87%, using TI's 1.00 × 0.70 mm opening dimensions). `U3` retains its nine sourced apertures. Keep the existing solid opening for `U7.9` because its 8 mm² land is already smaller than TI's 9.21 mm² PowerPAD stencil example at 0.125 mm thickness. Confirm the stencil with the assembler. [TPS61170 stencil drawing](https://www.ti.com/lit/ds/symlink/tps61170.pdf#page=36), [DRV8871 stencil drawing](https://www.ti.com/lit/ds/symlink/drv8871.pdf#page=26).
+- **Via finish.** The native via schedule specifies filled and capped vias for the 21 exposed-pad drills and tenting for the other 226 vias. For a JLCPCB quote, supply the via schedule and identify the 21 vias for selective epoxy fill and copper capping. Confirm the finish in JLCPCB's production files. [JLCPCB via covering](https://jlcpcb.com/help/article/pcb-via-covering).
 
-Status: the schematic, footprints, placement, and 4-layer (`JLC04161H-7628`) routing are done at `HEAD` (`158` parts / `142` assembled across `61` BOM rows, `98` nets, `1157` tracks, `247` vias) and applied in `hardware/pcbcraft/`: `autoroute.py check` reports `0` placement problems, `autoroute.py audit` passes all keepout and `>= 0.200 mm` clearance checks, PCBcraft refills all 4 `GND` zones (`zones: 4`, `state: ready`) with `0` electrical/clearance/unconnected DRC violations, `0` unexpected vias sit in SMD pads, `In1.Cu` and `In2.Cu` are 100 % unbroken solid `GND` planes (`0` return-plane slots under USB, I2S, or analog), right-edge stitching is closed to `12` vias (`8.00 mm` max gap), and the ESP32 antenna sits flush with the top edge in a copper-free area (with nylon standoff required at `H4_NYLON`). `USB_DP`/`USB_DN` (+ESP) stay 100 % on `F.Cu` (`69.20/69.20 mm` matched total with `1.88 mm` `B.Cu` bridge on `USB_DP_EXT` at `J1`). The 90 × 65 mm outline, `H1–H4` mounting holes, and FeTAp 791-1 `GU` hook switch wiring remain open until matched to the target telephone enclosure.
+Status: the schematic, footprints, placement, and 4-layer (`JLC04161H-7628`) routing are done at `HEAD` (`158` parts / `142` assembled across `61` BOM rows, `98` nets, `1157` tracks, `247` vias) and applied in `hardware/pcbcraft/`: `autoroute.py check` reports `0` placement problems, `autoroute.py audit` passes all keepout and `>= 0.200 mm` clearance checks, PCBcraft refills all 3 `GND` zones (`Inner 1`, `Inner 2`, `Bottom`; `zones: 3`, `state: ready`) with `0` electrical/clearance/unconnected/zone-fabrication DRC violations and clean full Gerber/drill export, `0` unexpected vias sit in SMD pads, `In1.Cu` and `In2.Cu` are 100 % unbroken solid `GND` planes (`0` return-plane slots under USB, I2S, or analog), right-edge stitching is closed to `12` vias (`8.00 mm` max gap), and the ESP32 antenna sits flush with the top edge in a copper-free area (with nylon standoff required at `H4_NYLON`). `USB_DP`/`USB_DN` (+ESP) stay 100 % on `F.Cu` (`69.20/69.20 mm` matched total with `1.88 mm` `B.Cu` bridge on `USB_DP_EXT` at `J1`). The 90 × 65 mm outline, `H1–H4` mounting holes, and FeTAp 791-1 `GU` hook switch wiring remain open until matched to the target telephone enclosure.

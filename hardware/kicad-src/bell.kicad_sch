@@ -844,6 +844,7 @@
 (label "BELL_B" (at 213.36 76.2 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "f68e13c8-e584-5974-919d-998eeb7d2dc2"))
 (symbol (lib_id "rotary:TestPoint") (at 248.92 73.66 0) (unit 1)
   (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+  (in_pos_files no)
   (uuid "742a95fb-5097-5599-b30b-7d60114171a3")
   (property "Reference" "TP8" (at 252.73 71.12 0) (effects (font (size 1.27 1.27)) (justify left)))
   (property "Value" "VBELL" (at 252.73 76.2 0) (effects (font (size 1.27 1.27)) (justify left)))

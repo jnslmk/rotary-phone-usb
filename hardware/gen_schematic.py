@@ -535,7 +535,6 @@ def build():
         for n in nets:
             net_sheets.setdefault(n, set()).add(key)
 
-    bom = []
     blocks = []
     for page, (key, title, _) in enumerate(SHEETS, start=2):
         block_uuid = uid("block", key)
@@ -576,7 +575,6 @@ def build():
 
             lcsc, fpname = jlc(skey, value, fp)
             fp = f"jlc:{fpname}"
-            bom.append((ref, value, fp, mpn, lcsc, title))
             su = uid("sym", key, idx)
             props = [
                 f'  (property "Reference" {q(ref)} (at {fnum(ox + x1 + 1.27)} {fnum(oy - y0)} 0) {font(" (justify left)")})',
@@ -590,6 +588,7 @@ def build():
             items.append("\n".join(
                 [f'(symbol (lib_id {q(lib)}) (at {fnum(ox)} {fnum(oy)} 0) (unit 1)',
                  '  (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp ' + ("yes" if value == "DNP" else "no") + ')',
+                 *(['  (in_pos_files no)'] if skey == "TP" else []),
                  f'  (uuid {q(su)})'] + props +
                 [f'  (pin {q(p[0])} (uuid {q(uid("pin", key, idx, p[0]))}))' for p in pins] +
                 [f'  (instances (project {q(PROJECT)} (path {q(path)} (reference {q(ref)}) (unit 1))))', ')']))
@@ -670,23 +669,9 @@ def build():
     with open(os.path.join(OUT, f"{PROJECT}.kicad_sch"), "w") as f:
         f.write(root + "\n")
 
-    with open(os.path.join(OUT, "..", "bom.csv"), "w") as f:
-        f.write("Reference,Value,Footprint,MPN,LCSC,JLC class,Sheet\n")
-        for ref, value, fp, mpn, lcsc, title in bom:
-            cls = "" if not lcsc else ("Basic" if lcsc in BASIC else "Extended")
-            f.write(",".join(f'"{c}"' for c in (ref, value, fp, mpn, lcsc, cls, title)) + "\n")
-    # JLCPCB assembly BOM: one row per LCSC part, DNP parts left out.
-    groups = {}
-    for ref, value, fp, mpn, lcsc, title in bom:
-        if lcsc:
-            groups.setdefault((lcsc, value, fp.split(":", 1)[1]), []).append(ref)
-    with open(os.path.join(OUT, "..", "jlcpcb-bom.csv"), "w") as f:
-        f.write("Comment,Designator,Footprint,LCSC Part #\n")
-        for (lcsc, value, fpname), refs in sorted(groups.items(), key=lambda g: g[1][0]):
-            f.write(f'"{value}","{",".join(refs)}","{fpname}","{lcsc}"\n')
-    return bom, net_sheets
+    return len(all_parts), net_sheets
 
 
 if __name__ == "__main__":
-    bom, nets = build()
-    print(f"{len(bom)} parts, {len(nets)} nets -> {OUT}")
+    part_count, nets = build()
+    print(f"{part_count} parts, {len(nets)} nets -> {OUT}")
