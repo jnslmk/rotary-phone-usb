@@ -8,6 +8,18 @@ An old rotary phone used three ways:
 
 The board also reads the original rotary dial and rings the original bell. See [Rotary dial](#rotary-dial-fetap-791-1) and [Bell](#bell-ringer).
 
+## FeTAp 791-1 fit trial
+
+The [fit board](hardware/kicad-src/rotary-phone-fetap-fit.kicad_pcb) is an **unrouted mechanical prototype**. It replaces the rectangular outline and four provisional M3 holes with the photographed profile, plastic-tab opening and GU switch pattern. U3 and the bell circuitry move to clear the mechanism. The routed KiCad and PCBcraft projects, assembly files and routing checks below still describe the 90 × 65 mm revision.
+
+Print the [A4 template](hardware/fetap-fit.svg) and verify both 50 mm lines. With the bells on the right, align the eight switch pins. Check the two large holes, centre hole, 20 × 5.5 mm slot and bell clearance against the original. Check the switch body, cradle travel and USB plug access in the case before routing.
+
+Trial 5 moves both switch rows 0.20 mm right and 0.35 mm up based on photos of the original board over trial 4. The large holes remain 21 mm below the top of the GU shelf and the centre hole remains 35.25 mm below that edge. The paper buckled at the rear pins, so the spare 1:1 strip adds 6 mm of support beyond the dashed board edge. Pre-punch the eight 1.4 mm pin holes before trimming the strip. The extra margin is for paper only. Verify the hole heights and 43.2 mm horizontal spacing directly against the original board before routing.
+
+The photo shows about 18.5 pixels per 5 mm square at paper height. The raised PCB appears larger. The trial assumes a 5 mm pitch for adjacent contacts spaced about 18.9 pixels apart, giving 3.78 pixels/mm at board height. A 1% scale error shifts a feature 1 mm over 100 mm. The assumed 1.4 mm pin drills, 3.8 mm mounting holes and 2.2 mm centre hole need physical measurement. GU1 has eight isolated plated pads. Identify the dry contact pair by continuity in both cradle positions before connecting it to J6.
+
+Edit [fetap_fit.py](hardware/fetap_fit.py) in millimetres from the upper left of the bounding box. From `hardware/`, run `python3 gen_board.py --fetap-fit`, `python3 fetap_fit.py` and `python3 -m unittest test_fetap_fit`. Do not reuse the rectangular board's routes or fabrication files.
+
 ## Architecture
 
 ```

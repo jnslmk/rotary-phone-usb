@@ -146,7 +146,8 @@ def parts():
 
 def load(name):
     """Return the footprint body (pads and graphics) in KiCad 6+ pad syntax."""
-    text = open(os.path.join(LIB, name + ".kicad_mod")).read()
+    with open(os.path.join(LIB, name + ".kicad_mod")) as source:
+        text = source.read()
     body = []
     lines = text.splitlines()
     i = 0
@@ -175,14 +176,19 @@ def load(name):
 
 def fix_pad(pad, fpname):
     m = re.match(r'\(pad ("[^"]*"|\S+) (\S+) (\S+) (.*)\)$', pad)
+    if not m:
+        raise ValueError(f"Malformed pad in {fpname}: {pad}")
     number, kind, shape, rest = m.groups()
     number = number.strip('"')
     if shape == "custom":
         # EasyEDA exports plain rectangles as custom polygons; turn them back into rect pads.
         xs = [float(x) for x in re.findall(r"\(xy (\S+) \S+\)", rest)]
         ys = [float(y) for y in re.findall(r"\(xy \S+ (\S+)\)", rest)]
-        at = re.search(r"\(at [^)]*\)", rest).group(0)
-        layers = re.search(r"\(layers [^)]*\)", rest).group(0)
+        at_match = re.search(r"\(at [^)]*\)", rest)
+        layer_match = re.search(r"\(layers [^)]*\)", rest)
+        if not at_match or not layer_match:
+            raise ValueError(f"Malformed custom pad in {fpname}: {pad}")
+        at, layers = at_match.group(), layer_match.group()
         rest = f"{at} (size {max(xs) - min(xs):.3f} {max(ys) - min(ys):.3f}) {layers}"
         shape = "rect"
     if kind == "thru_hole" and number == "":
@@ -219,13 +225,13 @@ def _rect_overlap(a, b, margin=0.0):
     return max(0.0, ox) * max(0.0, oy)
 
 
-def _place_references(items):
+def _place_references(items, width=BOARD_W, height=BOARD_H, obstacles=()):
     """Choose Reference silkscreen positions outside each part's pads and fp_line/courtyard bbox.
 
     items: list of (ref, cx, cy, rot, body_lines) where body_lines are footprint primitives.
     Returns dict ref -> (lx, ly, text_angle) in footprint-local coordinates.
     """
-    pad_rects = []
+    pad_rects: list[tuple[float, float, float, float]] = list(obstacles)
     boxes = {}
     centers = {}
     for ref, cx, cy, r, body in items:
@@ -296,7 +302,7 @@ def _place_references(items):
             score = 0.8 * math.hypot(tx - cx, ty - cy) + (0.25 if tang else 0.0)
             if best_score is not None and score >= best_score:
                 continue
-            if tbox[0] < 0.6 or tbox[1] < 0.6 or tbox[2] > BOARD_W - 0.6 or tbox[3] > BOARD_H - 0.6:
+            if tbox[0] < 0.6 or tbox[1] < 0.6 or tbox[2] > width - 0.6 or tbox[3] > height - 0.6:
                 score += 10000.0
             for pr in near_pads:
                 ov = _rect_overlap(tbox, pr, margin=0.15)
@@ -320,7 +326,23 @@ def _place_references(items):
     return out
 
 
-def build(include_routes=False):
+def build(include_routes=False, *, fetap=False):
+    placement, mounts, fiducials = PLACEMENT, MOUNTING_HOLES, FIDUCIALS
+    antenna = ANTENNA_KEEPOUT
+    outline = [(0, 0), (BOARD_W, 0), (BOARD_W, BOARD_H), (0, BOARD_H)]
+    obstacles = []
+    extra = []
+    name = gs.PROJECT
+    if fetap:
+        import fetap_fit as fit
+
+        if include_routes:
+            raise ValueError("The rectangular board routes do not fit the FeTAp placement")
+        name += "-fetap-fit"
+        placement, mounts, fiducials = fit.placement(PLACEMENT), [], fit.FIDUCIALS
+        antenna, outline = fit.ANTENNA, fit.OUTLINE
+        obstacles = fit.obstacles()
+        extra = list(fit.mechanics())
     plist = list(parts())
     nets = sorted({n for *_, conns in plist for n in conns.values() if n})
     code = {n: i for i, n in enumerate(nets, start=1)}
@@ -345,33 +367,37 @@ def build(include_routes=False):
            '  )',
            '  (net 0 "")']
     out += [f'  (net {c} {gs.q(n)})' for n, c in code.items()]
-    w, h = BOARD_W, BOARD_H
-    for (x0, y0), (x1, y1) in (((0, 0), (w, 0)), ((w, 0), (w, h)), ((w, h), (0, h)), ((0, h), (0, 0))):
+    w, h = map(max, zip(*outline))
+    out.extend(extra)
+    for (x0, y0), (x1, y1) in zip(outline, outline[1:] + outline[:1]):
         out.append(f'  (gr_line (start {x0:g} {y0:g}) (end {x1:g} {y1:g}) (stroke (width 0.1) (type default)) (layer "Edge.Cuts"))')
 
     part_bodies = [(ref, skey, value, fpname, conns, load(fpname)) for ref, skey, value, fpname, conns in plist]
     mh_pad = '(pad "" np_thru_hole circle (at 0 0) (size 3.2 3.2) (drill 3.2) (layers *.Cu *.Mask))'
     fid_pad = '(pad "" smd circle (at 0 0) (size 2 2) (layers "F.Cu" "F.Mask"))'
-    mh_labels = {i: ("H4_NYLON" if i == 4 else f"H{i}") for i in range(1, len(MOUNTING_HOLES) + 1)}
-    ref_items = [(ref, *PLACEMENT[ref], body) for ref, _, _, _, _, body in part_bodies]
-    ref_items += [(mh_labels[i], hx, hy, 0, [mh_pad]) for i, (hx, hy) in enumerate(MOUNTING_HOLES, start=1)]
-    ref_items += [(f"FID{i}", fx, fy, 0, [fid_pad]) for i, (fx, fy) in enumerate(FIDUCIALS, start=1)]
-    ref_pos = _place_references(ref_items)
+    mh_labels = {i: ("H4_NYLON" if i == 4 else f"H{i}") for i in range(1, len(mounts) + 1)}
+    ref_items = [(ref, *placement[ref], body) for ref, _, _, _, _, body in part_bodies]
+    ref_items += [(mh_labels[i], hx, hy, 0, [mh_pad]) for i, (hx, hy) in enumerate(mounts, start=1)]
+    ref_items += [(f"FID{i}", fx, fy, 0, [fid_pad]) for i, (fx, fy) in enumerate(fiducials, start=1)]
+    ref_pos = _place_references(ref_items, w, h, obstacles)
 
     for ref, skey, value, fpname, conns, body in part_bodies:
-        cx, cy, rot = PLACEMENT[ref]
+        cx, cy, rot = placement[ref]
         rx, ry, rang = ref_pos[ref]
         pads = []
         for line in body:
             if line.startswith("(pad "):
-                number = re.match(r'\(pad "([^"]*)"', line).group(1)
+                match = re.match(r'\(pad "([^"]*)"', line)
+                if not match:
+                    raise ValueError(f'Invalid pad for {ref}: {line}')
+                number = match.group(1)
                 net = conns.get(number)
                 if net:
                     line = line[:-1] + f" (net {code[net]} {gs.q(net)}))"
                 line = rotate_pad(line, rot)
             pads.append("    " + line)
         if ref == "U3":
-            x0, y0, x1, y1 = ANTENNA_KEEPOUT
+            x0, y0, x1, y1 = antenna
             pads += [
                 '    (zone (net 0) (layers "*.Cu") (name "ESP32-S3 antenna keepout")',
                 '      (keepout (tracks not_allowed) (vias not_allowed) (pads not_allowed)'
@@ -386,7 +412,7 @@ def build(include_routes=False):
                 ' (effects (font (size 1 1) (thickness 0.15))))',
                 f'    (property "Value" {gs.q(value)} (at 0 2 0) (layer "F.Fab"))',
                 *pads, '  )']
-    for i, (hx, hy) in enumerate(MOUNTING_HOLES, start=1):
+    for i, (hx, hy) in enumerate(mounts, start=1):
         lbl = mh_labels[i]
         rx, ry, rang = ref_pos[lbl]
         out += ['  (footprint "jlc:MountingHole_3.2mm_M3" (layer "F.Cu") (attr board_only)',
@@ -395,7 +421,7 @@ def build(include_routes=False):
                 ' (effects (font (size 1 1) (thickness 0.15))))',
                 '    (pad "" np_thru_hole circle (at 0 0) (size 3.2 3.2) (drill 3.2) (layers *.Cu *.Mask))',
                 '  )']
-    for i, (fx, fy) in enumerate(FIDUCIALS, start=1):
+    for i, (fx, fy) in enumerate(fiducials, start=1):
         rx, ry, rang = ref_pos[f"FID{i}"]
         out += ['  (footprint "jlc:Fiducial_1mm_Mask2mm" (layer "F.Cu") (attr smd board_only)',
                 f'    (uuid {gs.q(gs.uid("fid", i))}) (at {fx:.2f} {fy:.2f})',
@@ -418,7 +444,7 @@ def build(include_routes=False):
             nc = code[v["net"]]
             out.append(f'  (via (at {vx:.4f} {vy:.4f}) (size 0.6) (drill 0.3) (layers "F.Cu" "B.Cu") (net {nc}))')
         e = 0.3
-        ax0, _, ax1, ay1 = ANTENNA_KEEPOUT
+        ax0, _, ax1, ay1 = antenna
         poly = [(e, e), (ax0, e), (ax0, ay1), (ax1, ay1), (ax1, e), (w - e, e), (w - e, h - e), (e, h - e)]
         pts_s = " ".join(f"(xy {x:.3f} {y:.3f})" for x, y in poly)
         gnd_c = code["GND"]
@@ -430,7 +456,7 @@ def build(include_routes=False):
                     f'    (polygon (pts {pts_s}))',
                     '  )']
     out.append(")")
-    path = os.path.join(gs.OUT, f"{gs.PROJECT}.kicad_pcb")
+    path = os.path.join(gs.OUT, f"{name}.kicad_pcb")
     with open(path, "w") as f:
         f.write("\n".join(out) + "\n")
     return path, len(plist)
@@ -438,5 +464,5 @@ def build(include_routes=False):
 
 if __name__ == "__main__":
     import sys
-    path, n = build(include_routes="--with-routes" in sys.argv)
+    path, n = build(include_routes="--with-routes" in sys.argv, fetap="--fetap-fit" in sys.argv)
     print(f"{n} footprints -> {path}")
