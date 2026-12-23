@@ -1,13 +1,15 @@
 """Run from hardware with python3 -m unittest test_fetap_fit."""
 
+import json
 import unittest
-from itertools import combinations
+from itertools import combinations, pairwise
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from xml.etree import ElementTree
 
 import autoroute as router
+import enclosure
 import fetap_fit as fit
 import gen_board as board
 
@@ -52,7 +54,8 @@ class FitTest(unittest.TestCase):
 
     def test_clearances(self):
         with (
-            patch.object(board, "PLACEMENT", fit.placement(board.PLACEMENT)),
+            patch.object(board, "PLACEMENT", board.TRIAL_PLACEMENT),
+            patch.object(board, "parts", return_value=list(board.trial_parts())),
             patch.object(board, "MOUNTING_HOLES", []),
         ):
             boxes = router.body_boxes()
@@ -74,3 +77,53 @@ class FitTest(unittest.TestCase):
             self.assertEqual(
                 board._rect_overlap((x - w, y - h, x + w, y + h), fit.ANTENNA), 0, p
             )
+
+    def test_routed_mechanics(self):
+        path = Path(board.gs.OUT) / "rotary-phone.kicad_pcb"
+        pcb = router.parse(path.read_text())
+        trial = router.parse(path.with_name("rotary-phone-fetap-fit.kicad_pcb").read_text())
+        for item in ("gr_line", "gr_rect"):
+            self.assertEqual(list(router.find(pcb, item)), list(router.find(trial, item)))
+        (gu,) = [fp for fp in router.find(pcb, "footprint") if fp[1] == "FeTAp:GU"]
+        ox, oy = map(float, next(router.find(gu, "at"))[1:3])
+        actual = []
+        for pad in router.find(gu, "pad"):
+            self.assertFalse(list(router.find(pad, "net")))
+            x, y = map(float, next(router.find(pad, "at"))[1:3])
+            actual.append((round(ox + x, 4), round(oy + y, 4), float(next(router.find(pad, "drill"))[1])))
+        self.assertEqual(actual, [(x, y, fit.PIN_DRILL) for x, y in fit.PINS] + fit.HOLES)
+
+    def test_hanger(self):
+        boxes = router.body_boxes()
+        self.assertEqual(list(enclosure.conflicts(boxes, board.parts())), [])
+        for ref, area in [("U3", enclosure.GU_FIXED["left_ear"]), ("TP5", enclosure.ARM),
+                          ("J1", (1, 15, 15, 20))]:
+            self.assertTrue(list(enclosure.conflicts({**boxes, ref: area}, board.parts())))
+        routes = json.loads(Path(router.ROUTES).read_text())
+        for area in router.ROUTE_BLOCKS.values():
+            for track in routes["tracks"]:
+                for a, b in pairwise(track["points"]):
+                    self.assertGreaterEqual(router._seg_box_dist(a, b, area), track["width"] / 2)
+            for via in routes["vias"]:
+                self.assertGreaterEqual(router._box_dist(via["at"][0], via["at"][1], area), router.VIA[0] / 2000)
+
+    def test_panel_usb(self):
+        pins = [p for p in router.world_pads() if p["ref"] == "J1"]
+        self.assertEqual([p["net"] for p in sorted(pins, key=lambda p: p["pad"])],
+                         ["GND", "USB_DP_EXT", "USB_DN_EXT", None, None, "VBUS"])
+        self.assertEqual([p["x"] for p in pins], [14, 12, 10, 8, 6, 4])
+        self.assertFalse({"R1", "R2"} & {r for r, *_ in board.parts()})
+
+    def test_native_board(self):
+        (path,) = Path(__file__).parent.glob("pcbcraft/boards/*/board.json")
+        native = json.loads(path.read_text())
+        loops = [
+            [(p["x_nm"] / 1e6, p["y_nm"] / 1e6) for p in item["points"]]
+            for item in native["graphics"]["items"] if item.get("closed")
+        ]
+        x, y, u, v = fit.SLOT
+        self.assertIn(fit.OUTLINE, loops)
+        self.assertIn([(x, y), (u, y), (u, v), (x, v)], loops)
+        (gu,) = [fp for fp in native["footprints"] if fp.get("board_reference") == "GU1"]
+        self.assertFalse(gu["mapping"])
+        self.assertEqual(gu["unconnected_pads"], list("12345678"))

@@ -1,0 +1,319 @@
+{
+  "format": "pcbcraft-footprint/22",
+  "library": "kicad-1f22301be68f67cdf7b8de1fd2db97f5",
+  "id": "placement-1648",
+  "revision": 1,
+  "name": "C0402",
+  "license": "NOASSERTION",
+  "source": {
+    "kind": "kicad-board",
+    "reference": "jlc:C0402",
+    "locator": "e908791a-029d-551f-96ce-e0502a810a58"
+  },
+  "pads": [
+    {
+      "number": "2",
+      "center": {
+        "x_nm": 420000,
+        "y_nm": 0
+      },
+      "width_nm": 500000,
+      "height_nm": 540000,
+      "rotation": 0,
+      "shape": "rectangle",
+      "copper": "component_side"
+    },
+    {
+      "number": "1",
+      "center": {
+        "x_nm": -420000,
+        "y_nm": 0
+      },
+      "width_nm": 500000,
+      "height_nm": 540000,
+      "rotation": 0,
+      "shape": "rectangle",
+      "copper": "component_side"
+    }
+  ],
+  "fields": [
+    {
+      "id": "field-2",
+      "name": "Value",
+      "value": "10n",
+      "visible": true,
+      "role": "value"
+    }
+  ],
+  "graphics": [],
+  "artwork": [
+    {
+      "purpose": "fabrication",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": -720000,
+            "y_nm": -500000
+          },
+          "to": {
+            "x_nm": -220000,
+            "y_nm": -500000
+          }
+        },
+        "stroke_nm": 150000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "fabrication",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": -870000,
+            "y_nm": 350000
+          },
+          "to": {
+            "x_nm": -870000,
+            "y_nm": -350000
+          }
+        },
+        "stroke_nm": 150000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "fabrication",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": -220000,
+            "y_nm": 500000
+          },
+          "to": {
+            "x_nm": -720000,
+            "y_nm": 500000
+          }
+        },
+        "stroke_nm": 150000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "fabrication",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": 720000,
+            "y_nm": 500000
+          },
+          "to": {
+            "x_nm": 220000,
+            "y_nm": 500000
+          }
+        },
+        "stroke_nm": 150000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "fabrication",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": 220000,
+            "y_nm": -500000
+          },
+          "to": {
+            "x_nm": 720000,
+            "y_nm": -500000
+          }
+        },
+        "stroke_nm": 150000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "fabrication",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": 870000,
+            "y_nm": -350000
+          },
+          "to": {
+            "x_nm": 870000,
+            "y_nm": 350000
+          }
+        },
+        "stroke_nm": 150000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "fabrication",
+      "graphic": {
+        "geometry": {
+          "type": "circle",
+          "center": {
+            "x_nm": -500000,
+            "y_nm": 250000
+          },
+          "radius_nm": 30000
+        },
+        "stroke_nm": 60000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "fabrication",
+      "graphic": {
+        "geometry": {
+          "type": "arc",
+          "center": {
+            "x_nm": 720000,
+            "y_nm": -350000
+          },
+          "radius_nm": 150000,
+          "start_degrees": 0,
+          "sweep_degrees": -90
+        },
+        "stroke_nm": 150000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "fabrication",
+      "graphic": {
+        "geometry": {
+          "type": "arc",
+          "center": {
+            "x_nm": 720000,
+            "y_nm": 350000
+          },
+          "radius_nm": 150000,
+          "start_degrees": 90,
+          "sweep_degrees": -90
+        },
+        "stroke_nm": 150000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "fabrication",
+      "graphic": {
+        "geometry": {
+          "type": "arc",
+          "center": {
+            "x_nm": -720000,
+            "y_nm": 350000
+          },
+          "radius_nm": 150000,
+          "start_degrees": 180,
+          "sweep_degrees": -90
+        },
+        "stroke_nm": 150000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "fabrication",
+      "graphic": {
+        "geometry": {
+          "type": "arc",
+          "center": {
+            "x_nm": -720000,
+            "y_nm": -350000
+          },
+          "radius_nm": 150000,
+          "start_degrees": -90,
+          "sweep_degrees": -90
+        },
+        "stroke_nm": 150000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "courtyard",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": -500000,
+            "y_nm": 250000
+          },
+          "to": {
+            "x_nm": -500000,
+            "y_nm": -250000
+          }
+        },
+        "stroke_nm": 50000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "courtyard",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": -500000,
+            "y_nm": -250000
+          },
+          "to": {
+            "x_nm": 500000,
+            "y_nm": -250000
+          }
+        },
+        "stroke_nm": 50000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "courtyard",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": 500000,
+            "y_nm": -250000
+          },
+          "to": {
+            "x_nm": 500000,
+            "y_nm": 250000
+          }
+        },
+        "stroke_nm": 50000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "courtyard",
+      "graphic": {
+        "geometry": {
+          "type": "line",
+          "from": {
+            "x_nm": 500000,
+            "y_nm": 250000
+          },
+          "to": {
+            "x_nm": -500000,
+            "y_nm": 250000
+          }
+        },
+        "stroke_nm": 50000,
+        "fill": "none"
+      }
+    }
+  ],
+  "reference": "pcbcraft-technical-1",
+  "reference_offset": {
+    "x_nm": 0,
+    "y_nm": -436250
+  }
+}

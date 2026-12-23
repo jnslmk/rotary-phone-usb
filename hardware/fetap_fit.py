@@ -99,22 +99,23 @@ def placement(base):
     return result
 
 
-def mechanics():
+def mechanics(origin_x=0):
+    """Keep local pad offsets below PCBcraft's 100 mm limit on the production board."""
     x0, y0, x1, y1 = SLOT
     yield (
         f"  (gr_rect (start {x0} {y0}) (end {x1} {y1})"
         ' (stroke (width 0.1) (type default)) (fill none) (layer "Edge.Cuts"))'
     )
-    yield '  (footprint "FeTAp:GU" (layer "F.Cu") (at 0 0) (attr through_hole board_only exclude_from_bom exclude_from_pos_files)'
-    yield '    (property "Reference" "GU1" (at 68 8) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))'
+    yield f'  (footprint "FeTAp:GU" (layer "F.Cu") (at {origin_x} 0) (attr through_hole board_only exclude_from_bom exclude_from_pos_files)'
+    yield f'    (property "Reference" "GU1" (at {68 - origin_x} 8) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))'
     for i, (x, y) in enumerate(PINS, 1):
         yield (
-            f'    (pad "{i}" thru_hole circle (at {x} {y}) (size 2.4 2.4)'
+            f'    (pad "{i}" thru_hole circle (at {x - origin_x:g} {y}) (size 2.4 2.4)'
             f' (drill {PIN_DRILL}) (layers "*.Cu" "*.Mask"))'
         )
     for x, y, drill in HOLES:
         yield (
-            f'    (pad "" np_thru_hole circle (at {x} {y}) (size {drill} {drill})'
+            f'    (pad "" np_thru_hole circle (at {x - origin_x:g} {y}) (size {drill} {drill})'
             f' (drill {drill}) (layers "*.Cu" "*.Mask"))'
         )
     yield "  )"

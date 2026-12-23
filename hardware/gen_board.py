@@ -1,14 +1,14 @@
-#!/usr/bin/env python3
 """Write kicad-src/rotary-phone.kicad_pcb: every part with its JLC footprint and pad nets.
 
 PCBcraft reads the footprints from this board when importing the schematic
-(`pcbcraft-cli import-kicad --board`). Parts are only laid out in a grid here;
-real placement happens in PCBcraft.
+(`pcbcraft-cli import-kicad --board`). The placement and copper use FeTAp coordinates.
 """
 import math
 import os
 import re
+from itertools import pairwise
 
+import fetap_fit as fit
 import gen_schematic as gs
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -23,18 +23,11 @@ PAD_RENAME = {
 }
 
 
-# Board: 90 x 65 mm, origin top left, Y down. All parts on the top side.
-BOARD_W, BOARD_H = 90.0, 65.0
-# ESP32 antenna area: no copper on either layer (module antenna sits at the top edge).
-# The module sits flush with the top edge; its antenna is the top 6.5 mm of the 18 mm body (x 64.5-83.5),
-# plus 1 mm margin each side (and 0.5 mm below, where pads 1 and 40 start at y = 7.05).
-ANTENNA_KEEPOUT = (63.5, 0.0, 84.5, 7.0)
-MOUNTING_HOLES = [(4.0, 4.0), (4.0, 61.0), (86.0, 61.0), (58.0, 4.0)]
-# Assembly fiducials: 1.0 mm copper dot, 2.0 mm mask opening, no net, three non-collinear spots.
-# The 2 mm mask openings must stay clear of copper: autoroute.py gives Freerouting an F.Cu keepout over each.
-FIDUCIALS = [(12.0, 6.5), (85.5, 33.5), (6.0, 37.5)]
-# Metal shell F.Cu keepout under J1 (x=0..cx+1.55, y=cy+-4.47); S1 shell legs sit at y=cy+-4.33.
-J1_SHELL_KEEPOUT = (0.0, 15.53, 6.15, 24.47)
+OUTLINE = fit.OUTLINE
+BOARD_W, BOARD_H = map(max, zip(*OUTLINE))
+ANTENNA_KEEPOUT = (0, 13, 7, 33.5)
+MOUNTING_HOLES = [(x, y) for x, y, _ in fit.HOLES[:2]]
+FIDUCIALS = [(52, 4), (96, 59), (6, 50.5)]
 RC_X = {"HOOK": 42.15, "NSI": 48.45, "NSA": 53.30, "AUX": 59.60}
 
 # ref -> (x mm, y mm, rotation degrees counterclockwise on screen)
@@ -138,10 +131,43 @@ PLACEMENT.update({
 })
 
 
+TRIAL_PLACEMENT = fit.placement(PLACEMENT)
+PLACEMENT = {r: pos for r, pos in TRIAL_PLACEMENT.items() if r not in {"R1", "R2"}}
+for ref in ("U1", "C36"):
+    x, y, angle = TRIAL_PLACEMENT[ref]
+    PLACEMENT[ref] = x, y + 7, angle
+for ref in ("F1", "D14", "U2", "C2", "C3", "C4", "C6", "TP1", "TP2", "TP9"):
+    x, y, angle = TRIAL_PLACEMENT[ref]
+    PLACEMENT[ref] = x + 20, y - 2, angle
+PLACEMENT.update({
+    "U3": (16.39, 23, 90), "C9": (9.0, 33.65, 180), "C10": (9.1, 35.1, 180),
+    "R35": (22.74, 34.6, 90), "R36": (24.01, 34.6, 90),
+    "R37": (13.5, 34.6, 90), "C11": (17, 34.5, 0), "TP6": (21, 33.9, 0),
+    "J1": (14, 45, 180), "TP5": (7, 37, 0), "TP2": (49, 20.5, 0), "R4": (15, 34.6, 90), "R55": (19, 34.5, 180),
+    "SW1": (35, 28, 180), "SW2": (53, 17, 0), "TP4": (30, 30, 0),
+    "R5": (53, 13, 0), "TP7": (58, 15.15, 0), "R6": (48, 9, 0), "D1": (48, 11, 0),
+    "R54": (28, 15, 270), "J2": (5, 78, 0),
+    "TP11": (28, 32, 0), "TP12": (30, 32, 0), "TP13": (28, 28, 0),
+    "TP14": (28, 26, 0), "TP15": (28, 24, 0),
+})
+
+
 def parts():
     """Yield (ref, symbol key, value, footprint name, {pin: net}) in schematic order."""
     for _, _, _, ref, skey, value, fp, _, conns in gs.iter_parts():
         yield ref, skey, value, gs.jlc(skey, value, fp)[1], conns
+
+
+def trial_parts():
+    """Reproduce the accepted fit coupon with its original USB parts."""
+    yield "J1", "USBC", "USB-C", "USB-C_SMD-TYPE-C-31-M-12_1", {
+        "A4B9": "VBUS", "B4A9": "VBUS", "A5": "CC1", "B5": "CC2",
+        "A6": "USB_DP_EXT", "B6": "USB_DP_EXT", "A7": "USB_DN_EXT", "B7": "USB_DN_EXT",
+        "A1B12": "GND", "B1A12": "GND", "S1": "GND",
+    }
+    for i in (1, 2):
+        yield f"R{i}", "R", "5.1k", "R0402", {"1": f"CC{i}", "2": "GND"}
+    yield from (part for part in parts() if part[0] != "J1")
 
 
 def load(name):
@@ -215,6 +241,18 @@ REF_AT = {}
 def _rot_pt(x, y, deg):
     a = math.radians(deg)
     return x * math.cos(a) + y * math.sin(a), -x * math.sin(a) + y * math.cos(a)
+
+
+def modern_arc(line):
+    """KiCad 8+ uses three points instead of the legacy centre/start/sweep."""
+    match = re.fullmatch(r"\(fp_arc \(start (\S+) (\S+)\) \(end (\S+) (\S+)\) \(angle (\S+)\) (.*)", line)
+    if not match:
+        raise ValueError(f"Unrecognized legacy footprint arc: {line}")
+    cx, cy, x, y, sweep = map(float, match.groups()[:5])
+    mx, my = _rot_pt(x - cx, y - cy, -sweep / 2)
+    ex, ey = _rot_pt(x - cx, y - cy, -sweep)
+    return (f"(fp_arc (start {x:g} {y:g}) (mid {cx + mx:.6f} {cy + my:.6f}) "
+            f"(end {cx + ex:.6f} {cy + ey:.6f}) {match[6]}")
 
 
 def _rect_overlap(a, b, margin=0.0):
@@ -326,34 +364,35 @@ def _place_references(items, width=BOARD_W, height=BOARD_H, obstacles=()):
     return out
 
 
+# Inset the bevel by 0.3 mm normal to its edge. Both tools clip the
+# planes at the internal Edge.Cuts slot and the unconnected GU lands.
+POUR = [(7.3, 13.3), (45.3, 13.3), (45.3, 0.3), (114.7, 0.3),
+        (114.7, 20.3), (132.2, 20.3), (132.2, 28.38), (101.7, 61.38),
+        (101.7, 81.7), (0.3, 81.7), (0.3, 33.8), (7.3, 33.8)]
+
+
 def build(include_routes=False, *, fetap=False):
-    placement, mounts, fiducials = PLACEMENT, MOUNTING_HOLES, FIDUCIALS
-    antenna = ANTENNA_KEEPOUT
-    outline = [(0, 0), (BOARD_W, 0), (BOARD_W, BOARD_H), (0, BOARD_H)]
-    obstacles = []
-    extra = []
+    placement = TRIAL_PLACEMENT if fetap else PLACEMENT
+    fiducials = fit.FIDUCIALS if fetap else FIDUCIALS
+    antenna, outline = (fit.ANTENNA if fetap else ANTENNA_KEEPOUT), OUTLINE
+    obstacles = fit.obstacles()
+    extra = list(fit.mechanics(origin_x=0 if fetap else 89))
     name = gs.PROJECT
     if fetap:
-        import fetap_fit as fit
-
         if include_routes:
-            raise ValueError("The rectangular board routes do not fit the FeTAp placement")
+            raise ValueError("The fit-only board must remain unrouted")
         name += "-fetap-fit"
-        placement, mounts, fiducials = fit.placement(PLACEMENT), [], fit.FIDUCIALS
-        antenna, outline = fit.ANTENNA, fit.OUTLINE
-        obstacles = fit.obstacles()
-        extra = list(fit.mechanics())
-    plist = list(parts())
+    plist = list(trial_parts() if fetap else parts())
     nets = sorted({n for *_, conns in plist for n in conns.values() if n})
     code = {n: i for i, n in enumerate(nets, start=1)}
     # 4-layer JLCPCB JLC04161H-7628 1.6 mm stackup:
     # F.Cu (1 oz, Sig) / In1.Cu (0.5 oz, Solid GND) / In2.Cu (0.5 oz, Solid GND) / B.Cu (1 oz, Sig+GND)
     out = ['(kicad_pcb (version 20240108) (generator "gen_board")',
            '  (general (thickness 1.6))',
-           '  (layers (0 "F.Cu" signal) (1 "In1.Cu" power) (2 "In2.Cu" power) (31 "B.Cu" signal)'
+           ('  (layers (0 "F.Cu" signal) (1 "In1.Cu" power) (2 "In2.Cu" power) (31 "B.Cu" signal)'
            ' (34 "B.Paste" user) (35 "F.Paste" user)'
            ' (36 "B.SilkS" user) (37 "F.SilkS" user) (38 "B.Mask" user) (39 "F.Mask" user)'
-           ' (44 "Edge.Cuts" user) (46 "B.CrtYd" user) (47 "F.CrtYd" user) (48 "B.Fab" user) (49 "F.Fab" user))',
+           ' (44 "Edge.Cuts" user) (46 "B.CrtYd" user) (47 "F.CrtYd" user) (48 "B.Fab" user) (49 "F.Fab" user))'),
            '  (setup',
            '    (stackup',
            '      (layer "F.Cu" (type "copper") (thickness 0.035))',
@@ -373,11 +412,8 @@ def build(include_routes=False, *, fetap=False):
         out.append(f'  (gr_line (start {x0:g} {y0:g}) (end {x1:g} {y1:g}) (stroke (width 0.1) (type default)) (layer "Edge.Cuts"))')
 
     part_bodies = [(ref, skey, value, fpname, conns, load(fpname)) for ref, skey, value, fpname, conns in plist]
-    mh_pad = '(pad "" np_thru_hole circle (at 0 0) (size 3.2 3.2) (drill 3.2) (layers *.Cu *.Mask))'
     fid_pad = '(pad "" smd circle (at 0 0) (size 2 2) (layers "F.Cu" "F.Mask"))'
-    mh_labels = {i: ("H4_NYLON" if i == 4 else f"H{i}") for i in range(1, len(mounts) + 1)}
     ref_items = [(ref, *placement[ref], body) for ref, _, _, _, _, body in part_bodies]
-    ref_items += [(mh_labels[i], hx, hy, 0, [mh_pad]) for i, (hx, hy) in enumerate(mounts, start=1)]
     ref_items += [(f"FID{i}", fx, fy, 0, [fid_pad]) for i, (fx, fy) in enumerate(fiducials, start=1)]
     ref_pos = _place_references(ref_items, w, h, obstacles)
 
@@ -395,64 +431,65 @@ def build(include_routes=False, *, fetap=False):
                 if net:
                     line = line[:-1] + f" (net {code[net]} {gs.q(net)}))"
                 line = rotate_pad(line, rot)
+            # EasyEDA origin dots sit inside solder-mask openings. Keep these
+            # 60 µm construction marks on the fabrication drawing.
+            if not fetap and (skey in {"R", "C"} or (ref == "U3" and "-16.3" in line)):
+                line = line.replace("F.SilkS", "F.Fab")
+            if not fetap and line.startswith("(fp_circle ") and "(width 0.06)" in line:
+                line = line.replace("F.SilkS", "F.Fab")
+            if not fetap and line.startswith("(fp_arc "):
+                line = modern_arc(line)
             pads.append("    " + line)
         if ref == "U3":
             x0, y0, x1, y1 = antenna
             pads += [
                 '    (zone (net 0) (layers "*.Cu") (name "ESP32-S3 antenna keepout")',
-                '      (keepout (tracks not_allowed) (vias not_allowed) (pads not_allowed)'
-                ' (copperpour not_allowed) (footprints allowed))',
-                f'      (polygon (pts (xy {x0:g} {y0:g}) (xy {x1:g} {y0:g})'
-                f' (xy {x1:g} {y1:g}) (xy {x0:g} {y1:g}))))',
+                ('      (keepout (tracks not_allowed) (vias not_allowed) (pads not_allowed)'
+                ' (copperpour not_allowed) (footprints allowed))'),
+                (f'      (polygon (pts (xy {x0:g} {y0:g}) (xy {x1:g} {y0:g})'
+                f' (xy {x1:g} {y1:g}) (xy {x0:g} {y1:g}))))'),
             ]
+        # Dense groups have no legible space for a second reference.
+        fab_refs = {"R51", "TP4", "FB2", "R22", "R43", "R41"}
+        ref_layer = "F.Fab" if not fetap and ref in fab_refs else "F.SilkS"
         out += [f'  (footprint {gs.q("jlc:" + fpname)} (layer "F.Cu")',
                 f'    (uuid {gs.q(gs.uid("fp", ref))})',
                 f'    (at {cx:.2f} {cy:.2f} {rot})',
-                f'    (property "Reference" {gs.q(ref)} (at {rx:.2f} {ry:.2f} {rang}) (layer "F.SilkS")'
-                ' (effects (font (size 1 1) (thickness 0.15))))',
+                (f'    (property "Reference" {gs.q(ref)} (at {rx:.2f} {ry:.2f} {rang}) (layer "{ref_layer}")'
+                ' (effects (font (size 1 1) (thickness 0.15))))'),
                 f'    (property "Value" {gs.q(value)} (at 0 2 0) (layer "F.Fab"))',
                 *pads, '  )']
-    for i, (hx, hy) in enumerate(mounts, start=1):
-        lbl = mh_labels[i]
-        rx, ry, rang = ref_pos[lbl]
-        out += ['  (footprint "jlc:MountingHole_3.2mm_M3" (layer "F.Cu") (attr board_only)',
-                f'    (uuid {gs.q(gs.uid("mh", i))}) (at {hx:.2f} {hy:.2f})',
-                f'    (property "Reference" {gs.q(lbl)} (at {rx:.2f} {ry:.2f} {rang}) (layer "F.SilkS")'
-                ' (effects (font (size 1 1) (thickness 0.15))))',
-                '    (pad "" np_thru_hole circle (at 0 0) (size 3.2 3.2) (drill 3.2) (layers *.Cu *.Mask))',
-                '  )']
     for i, (fx, fy) in enumerate(fiducials, start=1):
         rx, ry, rang = ref_pos[f"FID{i}"]
         out += ['  (footprint "jlc:Fiducial_1mm_Mask2mm" (layer "F.Cu") (attr smd board_only)',
                 f'    (uuid {gs.q(gs.uid("fid", i))}) (at {fx:.2f} {fy:.2f})',
-                f'    (property "Reference" "FID{i}" (at {rx:.2f} {ry:.2f} {rang}) (layer "F.SilkS")'
-                ' (effects (font (size 1 1) (thickness 0.15))))',
+                (f'    (property "Reference" "FID{i}" (at {rx:.2f} {ry:.2f} {rang}) (layer "F.SilkS")'
+                ' (effects (font (size 1 1) (thickness 0.15))))'),
                 '    (pad "" smd circle (at 0 0) (size 1 1) (layers "F.Cu" "F.Mask") (solder_mask_margin 0.5))',
                 '  )']
     if include_routes:
         import json
         routes_path = os.path.join(HERE, "routes.json")
-        routes = json.load(open(routes_path))
+        with open(routes_path) as stream:
+            routes = json.load(stream)
         for t in routes["tracks"]:
             nc = code[t["net"]]
             pts = t["points"]
-            for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+            for (ax, ay), (bx, by) in pairwise(pts):
                 out.append(f'  (segment (start {ax:.4f} {ay:.4f}) (end {bx:.4f} {by:.4f})'
                            f' (width {t["width"]:.3f}) (layer {gs.q(t["layer"])}) (net {nc}))')
         for v in routes["vias"]:
             vx, vy = v["at"]
             nc = code[v["net"]]
             out.append(f'  (via (at {vx:.4f} {vy:.4f}) (size 0.6) (drill 0.3) (layers "F.Cu" "B.Cu") (net {nc}))')
-        e = 0.3
-        ax0, _, ax1, ay1 = antenna
-        poly = [(e, e), (ax0, e), (ax0, ay1), (ax1, ay1), (ax1, e), (w - e, e), (w - e, h - e), (e, h - e)]
+        poly = POUR
         pts_s = " ".join(f"(xy {x:.3f} {y:.3f})" for x, y in poly)
         gnd_c = code["GND"]
         for lyr in ("In1.Cu", "In2.Cu", "B.Cu"):
             out += [f'  (zone (net {gnd_c}) (net_name "GND") (layer "{lyr}")',
                     '    (connect_pads (clearance 0.3))',
-                    '    (min_thickness 0.25)',
-                    '    (fill yes (thermal_gap 0.3) (thermal_bridge_width 0.4) (island_removal_mode 2) (island_area_min 1))',
+                    '    (min_thickness 0.20)',
+                    '    (fill yes (thermal_gap 0.3) (thermal_bridge_width 0.4) (island_removal_mode 0))',
                     f'    (polygon (pts {pts_s}))',
                     '  )']
     out.append(")")

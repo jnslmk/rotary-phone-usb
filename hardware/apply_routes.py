@@ -1,15 +1,20 @@
-#!/usr/bin/env python3
 """Apply and validate routes, ground pours and assembly settings in PCBcraft."""
 
 import argparse
-from collections import Counter
 import json
-from pathlib import Path
 import time
+from collections import Counter
+from pathlib import Path
 
 import autoroute
 import gen_board as gb
-from board_manufacturing import exclude_test_points, nm, pt, set_paste_windows, set_via_finish
+from board_manufacturing import (
+    exclude_test_points,
+    nm,
+    pt,
+    set_paste_windows,
+    set_via_finish,
+)
 from pcbcraft_mcp import MCP
 
 COPPER_LAYERS = {"F.Cu": "Top", "B.Cu": "Bottom"}
@@ -17,7 +22,7 @@ COPPER_LAYERS = {"F.Cu": "Top", "B.Cu": "Bottom"}
 GROUND_LAYERS = ("Inner 1", "Inner 2", "Bottom")
 ZONE_OPTIONS = {
     "priority": 0, "clearance_nm": 300_000, "thermal_gap_nm": 300_000, "spoke_width_nm": 400_000,
-    "connection": "thermal", "min_island_area_nm2": 1_000_000, "remove_unconnected_islands": True,
+    "connection": "thermal", "min_width_nm": 200_000, "min_island_area_nm2": 0, "remove_unconnected_islands": True,
 }
 
 
@@ -92,16 +97,18 @@ def validate_routes(board, routes, allow_kicad_rounding):
     def xy(point):
         return point["x_nm"], point["y_nm"]
 
-    actual_tracks = Counter(
+    actual_tracks: Counter = Counter(
         (t["layer"], t["net"], t["width_nm"], *sorted((xy(t["start"]), xy(t["end"]))))
         for t in board.existing["tracks"]
     )
-    actual_vias = Counter((xy(v["at"]), v["net"], v["diameter_nm"], v["drill_nm"])
+    actual_vias: Counter = Counter((xy(v["at"]), v["net"], v["diameter_nm"], v["drill_nm"])
                           for v in board.existing["vias"])
     precisions = (None, 4) if allow_kicad_rounding else (None,)
+    expected_tracks: Counter = Counter()
+    expected_vias: Counter = Counter()
     for precision in precisions:
         # KiCad's source exporter writes route coordinates to four decimal places in mm.
-        def source_point(point):
+        def source_point(point, precision=precision):
             return tuple(nm(float(f"{v:.4f}")) if precision == 4 else nm(v) for v in point)
 
         expected_tracks = Counter(
@@ -158,18 +165,13 @@ def apply_geometry(board, routes, existing_routes):
         raise RuntimeError("Board already has routed copper. Use a fresh import or --existing-routes")
 
     set_stackup(board)
-    w, h = gb.BOARD_W, gb.BOARD_H
     if not any(d["layer"] == board.layers["Board Outline"] for d in board.existing["drawings"]):
-        board.run("pcb.add_drawing", layer=board.layers["Board Outline"], closed=True,
-                  points=[pt(0, 0), pt(w, 0), pt(w, h), pt(0, h)])
+        raise RuntimeError("Import the FeTAp board with its outline and internal slot first")
     if not existing_routes:
         print("Applying tracks and vias from routes.json", flush=True)
         add_routes(board, routes)
 
-    edge = 0.3
-    x0, _, x1, y1 = gb.ANTENNA_KEEPOUT
-    outline = [pt(edge, edge), pt(x0, edge), pt(x0, y1), pt(x1, y1), pt(x1, edge), pt(w - edge, edge),
-               pt(w - edge, h - edge), pt(edge, h - edge)]
+    outline = [pt(x, y) for x, y in gb.POUR]
     if not board.existing["zones"]:
         for layer in GROUND_LAYERS:
             board.run("pcb.add_zone", layer=board.layers[layer], net=board.nets["GND"],
@@ -212,12 +214,14 @@ def check_design(board):
         print("Non-blocking silkscreen clearance findings remain for review.")
 
 
-def apply(mcp, existing_routes):
+def apply(mcp, existing_routes, initialize_baseline=False):
     board = Board(mcp)
     validate_antenna_keepout(board)
     with open(autoroute.ROUTES, encoding="utf-8") as stream:
         routes = json.load(stream)
     apply_geometry(board, routes, existing_routes)
+    if initialize_baseline:
+        board.run("pcb.initialize_update_baseline")
     exclude_test_points(board)
     set_paste_windows(board)
     set_via_finish(board)
@@ -237,6 +241,7 @@ def main():
     parser.add_argument("--token-file")
     parser.add_argument("--dry-run", action="store_true", help="Validate headless changes without saving")
     parser.add_argument("--existing-routes", action="store_true", help="Validate and keep routed copper already on the board")
+    parser.add_argument("--initialize-baseline", action="store_true", help="Adopt connectivity on a fresh KiCad import")
     args = parser.parse_args()
     if args.connect and args.dry_run:
         parser.error("--dry-run requires --project")
@@ -254,7 +259,7 @@ def main():
                 command += ["--token-file", args.token_file]
 
         with MCP(command) as mcp:
-            expected = apply(mcp, args.existing_routes)
+            expected = apply(mcp, args.existing_routes, args.initialize_baseline)
             if args.project and not args.dry_run:
                 saved = mcp.execute("file.save")
             else:
