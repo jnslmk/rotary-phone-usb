@@ -22,7 +22,7 @@ def pt(x, y):
 
 
 def exclude_test_points(board):
-    test_points = {ref for _, _, _, ref, kind, *_ in iter_parts() if kind == "TP"}
+    test_points = {ref for _, _, _, ref, kind, *_ in iter_parts() if kind in {"TP", "PH6"}}
     project = board.project
     components = {component["reference"]: component for component in project["components"]}
     symbols = {

@@ -1,7 +1,5 @@
 Reference,Value,Footprint,MPN,LCSC,JLC class,Sheet
-"J1","USB-C","jlc:USB-C_SMD-TYPE-C-31-M-12_1","HRO TYPE-C-31-M-12","C165948","Extended","USB-C & power"
-"R1","5.1k","jlc:R0402","","C25905","Basic","USB-C & power"
-"R2","5.1k","jlc:R0402","","C25905","Basic","USB-C & power"
+"J1","USB 6153","jlc:B6B-PH-K-S","B6B-PH-K-S","","","USB-C & power"
 "U1","USBLC6-2SC6","jlc:SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BL","USBLC6-2SC6","C7519","Extended","USB-C & power"
 "C36","100n","jlc:C0402","","C1525","Basic","USB-C & power"
 "F1","PTC 1A hold","jlc:F1206","nSMD100-16V","C70082","Extended","USB-C & power"

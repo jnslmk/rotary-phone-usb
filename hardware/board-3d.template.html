@@ -17,7 +17,7 @@
 </head>
 <body>
 <div id="wrap">
-  <div id="bar"><button data-v="iso">Iso</button><button data-v="top">Top</button><button data-v="bottom">Bottom</button><button data-v="side">Edge</button></div>
+  <div id="bar"><button data-v="iso">Iso</button><button data-v="top">Top</button><button data-v="bottom">Bottom</button><button data-v="side">Edge</button><button id="hanger">Hanger estimate · hidden</button></div>
   <div id="hint">Drag to orbit · scroll to zoom · right-drag to pan</div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
@@ -40,9 +40,12 @@ function texture(side) {
     rr(p.x, p.y, w, h, r);
   };
   g.fillStyle = C.bare; g.fillRect(0, 0, W, H);
-  g.fillStyle = C.copper; g.fillRect(0.4, 0.4, W - 0.8, H - 0.8);           // GND pour
-  const [kx0, ky0, kx1, ky1] = D.keepout; g.fillStyle = C.bare; g.fillRect(kx0, ky0 - 1, kx1 - kx0, ky1 - ky0 + 1);
-  for (const [hx, hy] of D.holes) { g.beginPath(); g.arc(hx, hy, 2.4, 0, 7); g.fill(); }
+  if (side === 'B') {
+    g.fillStyle = C.copper; g.beginPath();
+    D.pour.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.fill();
+    g.fillStyle = C.bare;
+    for (const [hx, hy, drill] of D.holes) { g.beginPath(); g.arc(hx, hy, drill / 2 + 0.3, 0, 7); g.fill(); }
+  }
   // clearance around non-GND copper
   g.strokeStyle = C.bare; g.fillStyle = C.bare;
   for (const t of D.tracks) if (t.layer === layer && !isGnd(t.net)) {
@@ -87,12 +90,19 @@ const fill = new THREE.DirectionalLight(0xffffff, 0.35); fill.position.set(80, -
 const board = new THREE.Group(); board.position.set(-W / 2, 0, -H / 2); scene.add(board);
 function outline(flip) {
   const s = new THREE.Shape(); const f = flip ? -1 : 1;
-  s.moveTo(0, 0); s.lineTo(W, 0); s.lineTo(W, f * H); s.lineTo(0, f * H); s.lineTo(0, 0);
-  for (const [hx, hy] of D.holes) { const p = new THREE.Path(); p.absarc(hx, f * hy, 1.6, 0, Math.PI * 2, true); s.holes.push(p); }
+  D.outline.forEach(([x, y], i) => i ? s.lineTo(x, f * y) : s.moveTo(x, f * y));
+  s.closePath();
+  const [x0, y0, x1, y1] = D.slot, slot = new THREE.Path();
+  slot.moveTo(x0, f * y0); slot.lineTo(x0, f * y1); slot.lineTo(x1, f * y1); slot.lineTo(x1, f * y0);
+  slot.closePath(); s.holes.push(slot);
+  for (const pad of D.pads.filter(p => p.ref === 'GU1')) {
+    const hole = new THREE.Path();
+    hole.absarc(pad.x, f * pad.y, pad.drill / 2, 0, Math.PI * 2, true); s.holes.push(hole);
+  }
   return s;
 }
 function face(top) {
-  const geo = new THREE.ShapeGeometry(outline(top), 2);
+  const geo = new THREE.ShapeGeometry(outline(top), 24);
   const pos = geo.attributes.position, uv = geo.attributes.uv;
   for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = top ? -pos.getY(i) : pos.getY(i); uv.setXY(i, x / W, 1 - y / H); }
   geo.rotateX(top ? -Math.PI / 2 : Math.PI / 2);
@@ -180,11 +190,39 @@ function part(p) {
 }
 D.parts.forEach(part);
 
+// Envelope heights above the board. Only the arm underside was measured.
+const plastic = new THREE.Group(), moving = new THREE.Group();
+board.add(plastic); plastic.add(moving);
+const fixedMat = mat(0xe65b40, 0, 0.6, { transparent: true, opacity: 0.45, depthWrite: false });
+for (const [name, [x, z, u, v]] of Object.entries(D.fixed)) {
+  const shape = new THREE.Shape();
+  shape.moveTo(x, -z); shape.lineTo(u, -z); shape.lineTo(u, -v); shape.lineTo(x, -v); shape.closePath();
+  for (const [hx, hz, drill] of D.holes) {
+    if (hx < x || hx > u || hz < z || hz > v) continue;
+    const bore = new THREE.Path();
+    bore.absarc(hx, -hz, drill / 2, 0, 2 * Math.PI, false);
+    shape.holes.push(bore);
+  }
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: name === 'mechanism' ? 14 : 4, bevelEnabled: false });
+  geo.rotateX(-Math.PI / 2);
+  plastic.add(new THREE.Mesh(geo, fixedMat));
+}
+box(moving, ...D.arm, 0, 3, mat(0x55cbff, 0, 0.4, { transparent: true, opacity: 0.55, depthWrite: false }));
+plastic.visible = false;
+let state = 0;
+const hanger = document.getElementById('hanger');
+hanger.onclick = () => {
+  state = (state + 1) % 3;
+  plastic.visible = state !== 0;
+  moving.position.y = D.travel[state - 1] || 0;
+  hanger.textContent = 'Hanger estimate · ' + (state ? (state === 1 ? 'released ' : 'pressed ') + moving.position.y + ' mm' : 'hidden');
+};
+
 const views = {
-  iso: [70, 85, 95], top: [0, 150, 0.01], bottom: [0, -150, 0.01], side: [0, 12, 120],
+  iso: [105, 128, 143], top: [0, 195, 0.01], bottom: [0, -195, 0.01], side: [0, 12, 175],
 };
 function view(name) { const [x, y, z] = views[name]; camera.position.set(x, y, z); controls.target.set(0, 0, 0); controls.update(); }
-document.querySelectorAll('#bar button').forEach(b => b.onclick = () => view(b.dataset.v));
+document.querySelectorAll('#bar [data-v]').forEach(b => b.onclick = () => view(b.dataset.v));
 function resize() { const w = wrap.clientWidth, h = wrap.clientHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize(); view('iso');
 (function loop() { controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop); })();

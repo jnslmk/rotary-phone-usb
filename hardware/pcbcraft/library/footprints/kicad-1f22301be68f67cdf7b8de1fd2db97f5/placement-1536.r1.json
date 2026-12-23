@@ -1,0 +1,148 @@
+{
+  "format": "pcbcraft-footprint/22",
+  "library": "kicad-1f22301be68f67cdf7b8de1fd2db97f5",
+  "id": "placement-1536",
+  "revision": 1,
+  "name": "GU",
+  "license": "NOASSERTION",
+  "source": {
+    "kind": "kicad-board",
+    "reference": "FeTAp:GU",
+    "locator": "GU1"
+  },
+  "pads": [
+    {
+      "number": "1",
+      "center": {
+        "x_nm": -11800000,
+        "y_nm": 2650000
+      },
+      "width_nm": 2400000,
+      "height_nm": 2400000,
+      "rotation": 0,
+      "shape": "circle",
+      "copper": "all_copper",
+      "drill_nm": 1400000
+    },
+    {
+      "number": "2",
+      "center": {
+        "x_nm": 700000,
+        "y_nm": 2650000
+      },
+      "width_nm": 2400000,
+      "height_nm": 2400000,
+      "rotation": 0,
+      "shape": "circle",
+      "copper": "all_copper",
+      "drill_nm": 1400000
+    },
+    {
+      "number": "3",
+      "center": {
+        "x_nm": 10700000,
+        "y_nm": 2650000
+      },
+      "width_nm": 2400000,
+      "height_nm": 2400000,
+      "rotation": 0,
+      "shape": "circle",
+      "copper": "all_copper",
+      "drill_nm": 1400000
+    },
+    {
+      "number": "4",
+      "center": {
+        "x_nm": -14300000,
+        "y_nm": 7650000
+      },
+      "width_nm": 2400000,
+      "height_nm": 2400000,
+      "rotation": 0,
+      "shape": "circle",
+      "copper": "all_copper",
+      "drill_nm": 1400000
+    },
+    {
+      "number": "5",
+      "center": {
+        "x_nm": -1800000,
+        "y_nm": 7650000
+      },
+      "width_nm": 2400000,
+      "height_nm": 2400000,
+      "rotation": 0,
+      "shape": "circle",
+      "copper": "all_copper",
+      "drill_nm": 1400000
+    },
+    {
+      "number": "6",
+      "center": {
+        "x_nm": 3200000,
+        "y_nm": 7650000
+      },
+      "width_nm": 2400000,
+      "height_nm": 2400000,
+      "rotation": 0,
+      "shape": "circle",
+      "copper": "all_copper",
+      "drill_nm": 1400000
+    },
+    {
+      "number": "7",
+      "center": {
+        "x_nm": 8200000,
+        "y_nm": 7650000
+      },
+      "width_nm": 2400000,
+      "height_nm": 2400000,
+      "rotation": 0,
+      "shape": "circle",
+      "copper": "all_copper",
+      "drill_nm": 1400000
+    },
+    {
+      "number": "8",
+      "center": {
+        "x_nm": 13200000,
+        "y_nm": 7650000
+      },
+      "width_nm": 2400000,
+      "height_nm": 2400000,
+      "rotation": 0,
+      "shape": "circle",
+      "copper": "all_copper",
+      "drill_nm": 1400000
+    }
+  ],
+  "non_plated_holes": [
+    {
+      "center": {
+        "x_nm": -21900000,
+        "y_nm": 21000000
+      },
+      "diameter_nm": 3800000
+    },
+    {
+      "center": {
+        "x_nm": 21300000,
+        "y_nm": 21000000
+      },
+      "diameter_nm": 3800000
+    },
+    {
+      "center": {
+        "x_nm": 0,
+        "y_nm": 35250000
+      },
+      "diameter_nm": 2200000
+    }
+  ],
+  "graphics": [],
+  "reference": "pcbcraft-technical-1",
+  "reference_offset": {
+    "x_nm": -21000000,
+    "y_nm": 7293750
+  }
+}

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Generate the rotary-phone controller schematic as KiCad 8 files.
 
 The design lives in the tables below (symbols, parts, nets). Every pin gets a
@@ -56,13 +55,8 @@ SYMBOLS = {
     "CONN3": box("Conn_1x03", "J", [(str(i), f"P{i}", P) for i in range(1, 4)], [], width=5.08),
     "CONN4": box("Conn_1x04", "J", [(str(i), f"P{i}", P) for i in range(1, 5)], [], width=5.08),
     "CONN6": box("Conn_1x06", "J", [(str(i), f"P{i}", P) for i in range(1, 7)], [], width=5.08),
-    "USBC": box(
-        "USB_C_Receptacle_USB2.0_16P", "J",
-        [("A4B9", "VBUS", W), ("B4A9", "VBUS", W),
-         ("A5", "CC1", B), ("B5", "CC2", B), ("A6", "D+", B), ("B6", "D+", B),
-         ("A7", "D-", B), ("B7", "D-", B), ("A8", "SBU1", B), ("B8", "SBU2", B)],
-        [("A1B12", "GND", W), ("B1A12", "GND", W), ("S1", "SHIELD", P)],
-        width=17.78),
+    "PH6": box("USB_6153_PH", "J", [("1", "GND", W), ("2", "D+", B), ("3", "D-", B),
+                                   ("4", "CC2", P), ("5", "CC1", P), ("6", "VBUS", W)], [], width=12.7),
     "USBLC6": box("USBLC6-2SC6", "U",
                   [("1", "IO1", P), ("6", "IO1", P), ("3", "IO2", P), ("4", "IO2", P)],
                   [("5", "VBUS", W), ("2", "GND", W)], width=12.7),
@@ -104,12 +98,9 @@ SYMBOLS = {
 # (symbol, value, footprint, mpn, {pin: net or None for no-connect}[, ref])
 SHEETS = [
     ("power", "USB-C & power", [
-        ("USBC", "USB-C", "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12", "HRO TYPE-C-31-M-12",
-         {"A4B9": "VBUS", "B4A9": "VBUS", "A5": "CC1", "B5": "CC2",
-          "A6": "USB_DP_EXT", "B6": "USB_DP_EXT", "A7": "USB_DN_EXT", "B7": "USB_DN_EXT", "A8": None, "B8": None,
-          "A1B12": "GND", "B1A12": "GND", "S1": "GND"}, "J1"),
-        ("R", "5.1k", "R_0402", "", {"1": "CC1", "2": "GND"}, "R1"),
-        ("R", "5.1k", "R_0402", "", {"1": "CC2", "2": "GND"}, "R2"),
+        # Adafruit 6153 has both Rd resistors in the cable. Leave CC2/CC1 open.
+        ("PH6", "USB 6153", "Connector_JST:JST_PH_B6B-PH-K_1x06_P2.00mm_Vertical", "B6B-PH-K-S",
+         {"1": "GND", "2": "USB_DP_EXT", "3": "USB_DN_EXT", "4": None, "5": None, "6": "VBUS"}, "J1"),
         ("USBLC6", "USBLC6-2SC6", "Package_TO_SOT_SMD:SOT-23-6", "USBLC6-2SC6",
          {"1": "USB_DN_EXT", "6": "USB_DN", "3": "USB_DP_EXT", "4": "USB_DP", "5": "VBUS", "2": "GND"}, "U1"),
         ("C", "100n", "C_0402", "", {"1": "VBUS", "2": "GND"}, "C36"),
@@ -361,7 +352,7 @@ PACKAGE_FP = {"R_0402": "R0402", "R_0603": "R0603", "R_1206": "R1206",
               "C_0402": "C0402", "C_0603": "C0603", "C_0805": "C0805", "C_1206": "C1206"}
 # symbol key (or symbol key + value) -> (LCSC, footprint)
 SINGLES = {
-    "USBC": ("C165948", "USB-C_SMD-TYPE-C-31-M-12_1"),
+    "PH6": ("", "B6B-PH-K-S"),
     "USBLC6": ("C7519", "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BL"),
     "F": ("C70082", "F1206"),
     "TP": ("", "TestPoint_Pad_D1.0mm"),  # no LCSC part: left out of the JLCPCB BOM
@@ -400,7 +391,7 @@ BASIC = {"C25905", "C26083", "C25744", "C11702", "C25076", "C25104", "C25879", "
 
 def iter_parts():
     """Yield (sheet_key, sheet_title, idx, ref, skey, value, fp, mpn, conns) in schematic order."""
-    explicit = set()
+    explicit = {"R1", "R2"}  # retired USB-C pull-downs
     for _, _, parts in SHEETS:
         for p in parts:
             if len(p) == 6 and p[5]:
@@ -461,7 +452,7 @@ def sym_extent(s):
 
 def fnum(v):
     v = round(v, 4)
-    return ("%g" % v) if v != int(v) else str(int(v))
+    return (f"{v:g}") if v != int(v) else str(int(v))
 
 
 def font(extra=""):
@@ -482,8 +473,8 @@ def lib_symbol(key, s):
              f'  (property "Footprint" "" (at 0 0 0) {font(" (hide yes)")})',
              f'  (property "Datasheet" "" (at 0 0 0) {font(" (hide yes)")})',
              f'  (symbol {q(body + "_0_1")}',
-             f'    (rectangle (start {fnum(x0)} {fnum(y0)}) (end {fnum(x1)} {fnum(y1)})'
-             ' (stroke (width 0.254) (type default)) (fill (type background)))',
+             (f'    (rectangle (start {fnum(x0)} {fnum(y0)}) (end {fnum(x1)} {fnum(y1)})'
+             ' (stroke (width 0.254) (type default)) (fill (type background)))'),
              '  )',
              f'  (symbol {q(body + "_1_1")}']
     for n, nm, t, x, y, a in pins:
@@ -588,7 +579,7 @@ def build():
             items.append("\n".join(
                 [f'(symbol (lib_id {q(lib)}) (at {fnum(ox)} {fnum(oy)} 0) (unit 1)',
                  '  (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp ' + ("yes" if value == "DNP" else "no") + ')',
-                 *(['  (in_pos_files no)'] if skey == "TP" else []),
+                 *(['  (in_pos_files no)'] if skey in {"TP", "PH6"} else []),
                  f'  (uuid {q(su)})'] + props +
                 [f'  (pin {q(p[0])} (uuid {q(uid("pin", key, idx, p[0]))}))' for p in pins] +
                 [f'  (instances (project {q(PROJECT)} (path {q(path)} (reference {q(ref)}) (unit 1))))', ')']))
