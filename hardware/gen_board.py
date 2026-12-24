@@ -113,7 +113,7 @@ PLACEMENT = {
     "U10": (76.40, 57.2, 0), "C43": (76.40, 53.9, 90), "D8": (79.90, 57.2, 90), "R53": (82.40, 58.2, 90),
     # Codec (digital side faces the module, analog side faces the handset)
     "U4": (45.0, 24.0, 90),
-    # Decoupling within ~1-3 mm of the pins: C12/C13/C14 at DVDD/PVDD, C15/C16 at AVDD, C17-C19 under VMID/ADCVREF/DACVREF.
+    # Decoupling ~1.5-4.7 mm from the pins (0603): C12/C13/C14 at DVDD/PVDD, C15/C16 at AVDD, C17-C19 under VMID/ADCVREF/DACVREF.
     "C12": (48.0, 23.2, 90), "C13": (49.6, 23.2, 90), "C14": (51.2, 23.2, 90),
     "C15": (40.8, 22.4, 90), "C16": (39.0, 22.4, 90),
     "C19": (40.6, 27.8, 270), "C18": (42.2, 27.8, 270), "C17": (43.8, 27.8, 270),

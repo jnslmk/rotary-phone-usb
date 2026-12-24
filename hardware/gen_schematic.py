@@ -310,7 +310,7 @@ SHEETS = [
         ("DRV8871", "DRV8871DDAR", "Package_SO:HSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.1mm", "DRV8871DDAR",
          {"5": "VBELL", "3": "BELL_IN1", "2": "BELL_IN2", "4": "BELL_RILIM", "6": "BELL_A", "8": "BELL_B",
           "1": "GND", "7": "GND", "9": "GND"}, "U7"),
-        ("C", "100n", "C_0603", "", {"1": "VBELL", "2": "GND"}, "C34"),
+        ("C", "100n", "C_0603", "", {"1": "VBELL", "2": "GND"}, "C34"),  # on the 28 V rail: keep >= 50 V
         ("C", "4.7u 50V", "C_1206", "", {"1": "VBELL", "2": "GND"}, "C35"),
         # Third parallel 4.7uF 50V X7R 1206 (C29823) on VBELL: compensates ~40-60% DC-bias derating at 28.3 V
         # (~5.7-8.4 uF combined effective across C33/C35/C44, inside TPS61170's 1-10 uF stability window).
