@@ -189,7 +189,7 @@ The hardware is the same for every mode.
 
 ## PCB
 
-Edit parts and nets in `hardware/gen_schematic.py` and placement in `hardware/gen_board.py`. Use PCBcraft CLI 0.3.0 (tested at `b43fe053`) and a fresh import destination. Use `--initialize-baseline` only once, after verifying the newly imported schematic and package choices. It adopts them for native connectivity checks.
+Edit parts and nets in `hardware/gen_schematic.py` and placement in `hardware/gen_board.py`. Use the official [PCBcraft CLI 0.3.0 release](https://github.com/tangency-labs/pcbcraft/releases/tag/v0.3.0) (on `mini-pc`, `nas-ansible` installs it) and a fresh import destination. Use `--initialize-baseline` only once, after verifying the newly imported schematic and package choices. It adopts them for native connectivity checks.
 
 If you change placement or connectivity, regenerate `routes.json` with the routing commands in the next section before rebuilding.
 
