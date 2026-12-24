@@ -1,0 +1,648 @@
+{
+  "format": "pcbcraft-sheet/10",
+  "id": "2f13d235-9d68-4d24-888e-9798ee047b53",
+  "page": {"paper":"a3","orientation":"landscape","at_nm":[0,0],"template":{"library":"basic-frames","name":"default","revision":1}},
+  "net_labels": [
+    {"id":344,"name":"EN","style":"global","shape":"bidirectional","at":{"x_nm":35560000,"y_nm":30480000},"rotation":180,"text":{"offset":null,"visible":true,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000}}
+
+    ,
+    {"id":345,"name":"BOOT","style":"global","shape":"bidirectional","at":{"x_nm":35560000,"y_nm":33020000},"rotation":180,"text":{"offset":null,"visible":true,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000}}
+
+    ,
+    {"id":346,"name":"I2S_MCLK_ESP","style":"global","shape":"bidirectional","at":{"x_nm":35560000,"y_nm":43180000},"rotation":180,"text":{"offset":null,"visible":true,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000}}
+
+    ,
+    {"id":347,"name":"I2S_BCLK","style":"global","shape":"bidirectional","at":{"x_nm":35560000,"y_nm":45720000},"rotation":180,"text":{"offset":null,"visible":true,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000}}
+
+    ,
+    {"id":348,"name":"I2S_LRCK","style":"global","shape":"bidirectional","at":{"x_nm":35560000,"y_nm":48260000},"rotation":180,"text":{"offset":null,"visible":true,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000}}
+
+    ,
+    {"id":349,"name":"I2S_DOUT","style":"global","shape":"bidirectional","at":{"x_nm":35560000,"y_nm":50800000},"rotation":180,"text":{"offset":null,"visible":true,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000}}
+
+    ,
+    {"id":350,"name":"I2C_SDA","style":"global","shape":"bidirectional","at":{"x_nm":35560000,"y_nm":53340000},"rotation":180,"text":{"offset":null,"visible":true,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000}}
+
+    ,
+    {"id":351,"name":"I2C_SCL","style":"global","shape":"bidirectional","at":{"x_nm":35560000,"y_nm":55880000},"rotation":180,"text":{"offset":null,"visible":true,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000}}
+
+    ,
+    {"id":352,"name":"HOOK","style":"global","shape":"bidirectional","at":{"x_nm":35560000,"y_nm":58420000},"rotation":180,"text":{"offset":null,"visible":true,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000}}
+
+    ,
+    {"id":353,"name":"DIAL_NSI","style":"global","shape":"bidirectional","at":{"x_nm":35560000,"y_nm":60960000},"rotation":180,"text":{"offset":null,"visible":true,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000}}
+
+    ,
+    {"id":354,"name":"DIAL_NSA","style":"global","shape":"bidirectional","at":{"x_nm":35560000,"y_nm":63500000},"rotation":180,"text":{"offset":null,"visible":true,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000}}
+
+    ,
+    {"id":355,"name":"AUX_KEY","style":"global","shape":"bidirectional","at":{"x_nm":35560000,"y_nm":68580000},"rotation":180,"text":{"offset":null,"visible":true,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000}}
+
+    ,
+    {"id":356,"name":"I2S_DIN","style":"global","shape":"bidirectional","at":{"x_nm":35560000,"y_nm":71120000},"rotation":180,"text":{"offset":null,"visible":true,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000}}
+
+    ,
+    {"id":357,"name":"JACK_DET","style":"global","shape":"bidirectional","at":{"x_nm":35560000,"y_nm":73660000},"rotation":180,"text":{"offset":null,"visible":true,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000}}
+
+    ,
+    {"id":358,"name":"RELAY_EN","style":"global","shape":"bidirectional","at":{"x_nm":35560000,"y_nm":76200000},"rotation":180,"text":{"offset":null,"visible":true,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000}}
+
+    ,
+    {"id":359,"name":"USB_DN_ESP","style":"global","shape":"bidirectional","at":{"x_nm":71120000,"y_nm":27940000},"rotation":0,"text":{"offset":null,"visible":true,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000}}
+
+    ,
+    {"id":360,"name":"USB_DP_ESP","style":"global","shape":"bidirectional","at":{"x_nm":71120000,"y_nm":30480000},"rotation":0,"text":{"offset":null,"visible":true,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000}}
+
+    ,
+    {"id":361,"name":"LED_STATUS","style":"local","at":{"x_nm":71120000,"y_nm":33020000},"rotation":0,"text":{"offset":{"x_nm":254000,"y_nm":-889000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000}}
+
+    ,
+    {"id":362,"name":"BELL_EN","style":"global","shape":"bidirectional","at":{"x_nm":71120000,"y_nm":43180000},"rotation":0,"text":{"offset":null,"visible":true,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000}}
+
+    ,
+    {"id":363,"name":"BELL_IN1","style":"global","shape":"bidirectional","at":{"x_nm":71120000,"y_nm":45720000},"rotation":0,"text":{"offset":null,"visible":true,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000}}
+
+    ,
+    {"id":364,"name":"BELL_IN2","style":"global","shape":"bidirectional","at":{"x_nm":71120000,"y_nm":48260000},"rotation":0,"text":{"offset":null,"visible":true,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000}}
+
+    ,
+    {"id":365,"name":"BELL_FAULT","style":"global","shape":"bidirectional","at":{"x_nm":71120000,"y_nm":50800000},"rotation":0,"text":{"offset":null,"visible":true,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000}}
+
+    ,
+    {"id":366,"name":"EXP_IO42","style":"local","at":{"x_nm":71120000,"y_nm":53340000},"rotation":0,"text":{"offset":{"x_nm":254000,"y_nm":-889000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000}}
+
+    ,
+    {"id":367,"name":"UART_TX_ESP","style":"local","at":{"x_nm":71120000,"y_nm":55880000},"rotation":0,"text":{"offset":{"x_nm":254000,"y_nm":-889000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000}}
+
+    ,
+    {"id":368,"name":"UART_RX","style":"local","at":{"x_nm":71120000,"y_nm":58420000},"rotation":0,"text":{"offset":{"x_nm":254000,"y_nm":-889000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000}}
+
+    ,
+    {"id":369,"name":"EN","style":"global","shape":"bidirectional","at":{"x_nm":137160000,"y_nm":44450000},"rotation":270,"text":{"offset":null,"visible":true,"show_name":false,"rotation":90,"align":"middle","height_nm":1270000}}
+
+    ,
+    {"id":370,"name":"EN","style":"global","shape":"bidirectional","at":{"x_nm":154940000,"y_nm":31750000},"rotation":90,"text":{"offset":null,"visible":true,"show_name":false,"rotation":90,"align":"middle","height_nm":1270000}}
+
+    ,
+    {"id":371,"name":"EN","style":"global","shape":"bidirectional","at":{"x_nm":172720000,"y_nm":36830000},"rotation":90,"text":{"offset":null,"visible":true,"show_name":false,"rotation":90,"align":"middle","height_nm":1270000}}
+
+    ,
+    {"id":372,"name":"RESET_SW","style":"local","at":{"x_nm":172720000,"y_nm":49530000},"rotation":270,"text":{"offset":{"x_nm":254000,"y_nm":889000},"visible":true,"show_name":false,"rotation":90,"align":"end","height_nm":1270000}}
+
+    ,
+    {"id":373,"name":"RESET_SW","style":"local","at":{"x_nm":193040000,"y_nm":36830000},"rotation":90,"text":{"offset":{"x_nm":254000,"y_nm":-889000},"visible":true,"show_name":false,"rotation":90,"align":"start","height_nm":1270000}}
+
+    ,
+    {"id":374,"name":"BOOT","style":"global","shape":"bidirectional","at":{"x_nm":210820000,"y_nm":44450000},"rotation":270,"text":{"offset":null,"visible":true,"show_name":false,"rotation":90,"align":"middle","height_nm":1270000}}
+
+    ,
+    {"id":375,"name":"BOOT","style":"global","shape":"bidirectional","at":{"x_nm":231140000,"y_nm":31750000},"rotation":90,"text":{"offset":null,"visible":true,"show_name":false,"rotation":90,"align":"middle","height_nm":1270000}}
+
+    ,
+    {"id":376,"name":"LED_STATUS","style":"local","at":{"x_nm":248920000,"y_nm":39370000},"rotation":90,"text":{"offset":{"x_nm":254000,"y_nm":-889000},"visible":true,"show_name":false,"rotation":90,"align":"start","height_nm":1270000}}
+
+    ,
+    {"id":377,"name":"LED_A","style":"local","at":{"x_nm":248920000,"y_nm":52070000},"rotation":270,"text":{"offset":{"x_nm":254000,"y_nm":889000},"visible":true,"show_name":false,"rotation":90,"align":"end","height_nm":1270000}}
+
+    ,
+    {"id":378,"name":"LED_A","style":"local","at":{"x_nm":266700000,"y_nm":34290000},"rotation":90,"text":{"offset":{"x_nm":254000,"y_nm":-889000},"visible":true,"show_name":false,"rotation":90,"align":"start","height_nm":1270000}}
+
+    ,
+    {"id":379,"name":"UART_TX","style":"local","at":{"x_nm":289560000,"y_nm":30480000},"rotation":180,"text":{"offset":{"x_nm":254000,"y_nm":889000},"visible":true,"show_name":false,"rotation":0,"align":"end","height_nm":1270000}}
+
+    ,
+    {"id":380,"name":"UART_RX","style":"local","at":{"x_nm":289560000,"y_nm":33020000},"rotation":180,"text":{"offset":{"x_nm":254000,"y_nm":889000},"visible":true,"show_name":false,"rotation":0,"align":"end","height_nm":1270000}}
+
+    ,
+    {"id":381,"name":"UART_TX_ESP","style":"local","at":{"x_nm":317500000,"y_nm":39370000},"rotation":90,"text":{"offset":{"x_nm":254000,"y_nm":-889000},"visible":true,"show_name":false,"rotation":90,"align":"start","height_nm":1270000}}
+
+    ,
+    {"id":382,"name":"UART_TX","style":"local","at":{"x_nm":317500000,"y_nm":52070000},"rotation":270,"text":{"offset":{"x_nm":254000,"y_nm":889000},"visible":true,"show_name":false,"rotation":90,"align":"end","height_nm":1270000}}
+
+    ,
+    {"id":383,"name":"I2C_SDA_EXT","style":"local","at":{"x_nm":345440000,"y_nm":35560000},"rotation":180,"text":{"offset":{"x_nm":254000,"y_nm":889000},"visible":true,"show_name":false,"rotation":0,"align":"end","height_nm":1270000}}
+
+    ,
+    {"id":384,"name":"I2C_SCL_EXT","style":"local","at":{"x_nm":345440000,"y_nm":38100000},"rotation":180,"text":{"offset":{"x_nm":254000,"y_nm":889000},"visible":true,"show_name":false,"rotation":0,"align":"end","height_nm":1270000}}
+
+    ,
+    {"id":385,"name":"EXP_IO42_EXT","style":"local","at":{"x_nm":345440000,"y_nm":40640000},"rotation":180,"text":{"offset":{"x_nm":254000,"y_nm":889000},"visible":true,"show_name":false,"rotation":0,"align":"end","height_nm":1270000}}
+
+    ,
+    {"id":386,"name":"I2C_SDA_EXT","style":"local","at":{"x_nm":34290000,"y_nm":99060000},"rotation":180,"text":{"offset":{"x_nm":254000,"y_nm":889000},"visible":true,"show_name":false,"rotation":0,"align":"end","height_nm":1270000}}
+
+    ,
+    {"id":387,"name":"I2C_SDA","style":"global","shape":"bidirectional","at":{"x_nm":34290000,"y_nm":101600000},"rotation":180,"text":{"offset":null,"visible":true,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000}}
+
+    ,
+    {"id":388,"name":"I2C_SCL_EXT","style":"local","at":{"x_nm":34290000,"y_nm":104140000},"rotation":180,"text":{"offset":{"x_nm":254000,"y_nm":889000},"visible":true,"show_name":false,"rotation":0,"align":"end","height_nm":1270000}}
+
+    ,
+    {"id":389,"name":"I2C_SCL","style":"global","shape":"bidirectional","at":{"x_nm":34290000,"y_nm":106680000},"rotation":180,"text":{"offset":null,"visible":true,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000}}
+
+    ,
+    {"id":390,"name":"EXP_IO42_EXT","style":"local","at":{"x_nm":115570000,"y_nm":99060000},"rotation":0,"text":{"offset":{"x_nm":254000,"y_nm":-889000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000}}
+
+    ,
+    {"id":391,"name":"EXP_IO42_EXT","style":"local","at":{"x_nm":142240000,"y_nm":113030000},"rotation":90,"text":{"offset":{"x_nm":254000,"y_nm":-889000},"visible":true,"show_name":false,"rotation":90,"align":"start","height_nm":1270000}}
+
+    ,
+    {"id":392,"name":"EXP_IO42","style":"local","at":{"x_nm":142240000,"y_nm":125730000},"rotation":270,"text":{"offset":{"x_nm":254000,"y_nm":889000},"visible":true,"show_name":false,"rotation":90,"align":"end","height_nm":1270000}}
+  ],
+  "labels": [
+  ],
+  "subsheets": [
+  ],
+  "symbols": [
+    {"id":138,"component":138,"unit":"main","x_nm":53340000,"y_nm":53340000,"rotation":0,"field_layout":{"reference":{"offset":{"x_nm":13970000,"y_nm":-27940000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000},"value":{"offset":{"x_nm":13970000,"y_nm":27940000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000}}}
+
+    ,
+    {"id":140,"component":140,"unit":"main","x_nm":35560000,"y_nm":27940000,"rotation":90,"field_layout":{"reference":{"offset":{"x_nm":0,"y_nm":0},"visible":false,"show_name":false,"rotation":90,"align":"middle","height_nm":1270000},"value":{"offset":{"x_nm":3810000,"y_nm":0},"visible":true,"show_name":false,"rotation":90,"align":"middle","height_nm":1270000}}}
+
+    ,
+    {"id":142,"component":142,"unit":"main","x_nm":71120000,"y_nm":71120000,"rotation":90,"field_layout":{"reference":{"offset":{"x_nm":0,"y_nm":0},"visible":false,"show_name":false,"rotation":90,"align":"middle","height_nm":1270000},"value":{"offset":{"x_nm":3810000,"y_nm":0},"visible":true,"show_name":false,"rotation":90,"align":"middle","height_nm":1270000}}}
+
+    ,
+    {"id":144,"component":144,"unit":"main","x_nm":71120000,"y_nm":73660000,"rotation":90,"field_layout":{"reference":{"offset":{"x_nm":0,"y_nm":0},"visible":false,"show_name":false,"rotation":90,"align":"middle","height_nm":1270000},"value":{"offset":{"x_nm":3810000,"y_nm":0},"visible":true,"show_name":false,"rotation":90,"align":"middle","height_nm":1270000}}}
+
+    ,
+    {"id":146,"component":146,"unit":"main","x_nm":71120000,"y_nm":76200000,"rotation":90,"field_layout":{"reference":{"offset":{"x_nm":0,"y_nm":0},"visible":false,"show_name":false,"rotation":90,"align":"middle","height_nm":1270000},"value":{"offset":{"x_nm":3810000,"y_nm":0},"visible":true,"show_name":false,"rotation":90,"align":"middle","height_nm":1270000}}}
+
+    ,
+    {"id":148,"component":148,"unit":"main","x_nm":99060000,"y_nm":38100000,"rotation":0,"field_layout":{"reference":{"offset":{"x_nm":2540000,"y_nm":-3810000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000},"value":{"offset":{"x_nm":2540000,"y_nm":3810000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000}}}
+
+    ,
+    {"id":150,"component":150,"unit":"main","x_nm":99060000,"y_nm":31750000,"rotation":0,"field_layout":{"reference":{"offset":{"x_nm":0,"y_nm":0},"visible":false,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000},"value":{"offset":{"x_nm":0,"y_nm":-3810000},"visible":true,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000}}}
+
+    ,
+    {"id":152,"component":152,"unit":"main","x_nm":99060000,"y_nm":44450000,"rotation":0,"field_layout":{"reference":{"offset":{"x_nm":0,"y_nm":0},"visible":false,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000},"value":{"offset":{"x_nm":0,"y_nm":-3810000},"visible":true,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000}}}
+
+    ,
+    {"id":154,"component":154,"unit":"main","x_nm":116840000,"y_nm":38100000,"rotation":0,"field_layout":{"reference":{"offset":{"x_nm":2540000,"y_nm":-3810000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000},"value":{"offset":{"x_nm":2540000,"y_nm":3810000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000}}}
+
+    ,
+    {"id":156,"component":156,"unit":"main","x_nm":116840000,"y_nm":31750000,"rotation":0,"field_layout":{"reference":{"offset":{"x_nm":0,"y_nm":0},"visible":false,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000},"value":{"offset":{"x_nm":0,"y_nm":-3810000},"visible":true,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000}}}
+
+    ,
+    {"id":158,"component":158,"unit":"main","x_nm":116840000,"y_nm":44450000,"rotation":0,"field_layout":{"reference":{"offset":{"x_nm":0,"y_nm":0},"visible":false,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000},"value":{"offset":{"x_nm":0,"y_nm":-3810000},"visible":true,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000}}}
+
+    ,
+    {"id":160,"component":160,"unit":"main","x_nm":137160000,"y_nm":38100000,"rotation":0,"field_layout":{"reference":{"offset":{"x_nm":2540000,"y_nm":-3810000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000},"value":{"offset":{"x_nm":2540000,"y_nm":3810000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000}}}
+
+    ,
+    {"id":162,"component":162,"unit":"main","x_nm":137160000,"y_nm":31750000,"rotation":0,"field_layout":{"reference":{"offset":{"x_nm":0,"y_nm":0},"visible":false,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000},"value":{"offset":{"x_nm":0,"y_nm":-3810000},"visible":true,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000}}}
+
+    ,
+    {"id":164,"component":164,"unit":"main","x_nm":154940000,"y_nm":38100000,"rotation":0,"field_layout":{"reference":{"offset":{"x_nm":2540000,"y_nm":-3810000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000},"value":{"offset":{"x_nm":2540000,"y_nm":3810000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000}}}
+
+    ,
+    {"id":166,"component":166,"unit":"main","x_nm":154940000,"y_nm":44450000,"rotation":0,"field_layout":{"reference":{"offset":{"x_nm":0,"y_nm":0},"visible":false,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000},"value":{"offset":{"x_nm":0,"y_nm":-3810000},"visible":true,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000}}}
+
+    ,
+    {"id":168,"component":168,"unit":"main","x_nm":172720000,"y_nm":43180000,"rotation":0,"field_layout":{"reference":{"offset":{"x_nm":2540000,"y_nm":-3810000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000},"value":{"offset":{"x_nm":2540000,"y_nm":3810000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000}}}
+
+    ,
+    {"id":170,"component":170,"unit":"main","x_nm":193040000,"y_nm":43180000,"rotation":0,"field_layout":{"reference":{"offset":{"x_nm":2540000,"y_nm":-3810000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000},"value":{"offset":{"x_nm":2540000,"y_nm":3810000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000}}}
+
+    ,
+    {"id":172,"component":172,"unit":"main","x_nm":193040000,"y_nm":49530000,"rotation":0,"field_layout":{"reference":{"offset":{"x_nm":0,"y_nm":0},"visible":false,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000},"value":{"offset":{"x_nm":0,"y_nm":-3810000},"visible":true,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000}}}
+
+    ,
+    {"id":174,"component":174,"unit":"main","x_nm":210820000,"y_nm":38100000,"rotation":0,"field_layout":{"reference":{"offset":{"x_nm":2540000,"y_nm":-3810000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000},"value":{"offset":{"x_nm":2540000,"y_nm":3810000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000}}}
+
+    ,
+    {"id":176,"component":176,"unit":"main","x_nm":210820000,"y_nm":31750000,"rotation":0,"field_layout":{"reference":{"offset":{"x_nm":0,"y_nm":0},"visible":false,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000},"value":{"offset":{"x_nm":0,"y_nm":-3810000},"visible":true,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000}}}
+
+    ,
+    {"id":178,"component":178,"unit":"main","x_nm":231140000,"y_nm":38100000,"rotation":0,"field_layout":{"reference":{"offset":{"x_nm":2540000,"y_nm":-3810000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000},"value":{"offset":{"x_nm":2540000,"y_nm":3810000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000}}}
+
+    ,
+    {"id":180,"component":180,"unit":"main","x_nm":231140000,"y_nm":44450000,"rotation":0,"field_layout":{"reference":{"offset":{"x_nm":0,"y_nm":0},"visible":false,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000},"value":{"offset":{"x_nm":0,"y_nm":-3810000},"visible":true,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000}}}
+
+    ,
+    {"id":182,"component":182,"unit":"main","x_nm":248920000,"y_nm":45720000,"rotation":0,"field_layout":{"reference":{"offset":{"x_nm":2540000,"y_nm":-3810000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000},"value":{"offset":{"x_nm":2540000,"y_nm":3810000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000}}}
+
+    ,
+    {"id":184,"component":184,"unit":"main","x_nm":266700000,"y_nm":40640000,"rotation":0,"field_layout":{"reference":{"offset":{"x_nm":2540000,"y_nm":-3810000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000},"value":{"offset":{"x_nm":2540000,"y_nm":3810000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000}}}
+
+    ,
+    {"id":186,"component":186,"unit":"main","x_nm":266700000,"y_nm":46990000,"rotation":0,"field_layout":{"reference":{"offset":{"x_nm":0,"y_nm":0},"visible":false,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000},"value":{"offset":{"x_nm":0,"y_nm":-3810000},"visible":true,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000}}}
+
+    ,
+    {"id":188,"component":188,"unit":"main","x_nm":297180000,"y_nm":30480000,"rotation":0,"field_layout":{"reference":{"offset":{"x_nm":3810000,"y_nm":-5080000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000},"value":{"offset":{"x_nm":3810000,"y_nm":5080000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000}}}
+
+    ,
+    {"id":190,"component":190,"unit":"main","x_nm":289560000,"y_nm":27940000,"rotation":270,"field_layout":{"reference":{"offset":{"x_nm":0,"y_nm":0},"visible":false,"show_name":false,"rotation":90,"align":"middle","height_nm":1270000},"value":{"offset":{"x_nm":-3810000,"y_nm":0},"visible":true,"show_name":false,"rotation":90,"align":"middle","height_nm":1270000}}}
+
+    ,
+    {"id":192,"component":192,"unit":"main","x_nm":317500000,"y_nm":45720000,"rotation":0,"field_layout":{"reference":{"offset":{"x_nm":2540000,"y_nm":-3810000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000},"value":{"offset":{"x_nm":2540000,"y_nm":3810000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000}}}
+
+    ,
+    {"id":194,"component":194,"unit":"main","x_nm":353060000,"y_nm":33020000,"rotation":0,"field_layout":{"reference":{"offset":{"x_nm":3810000,"y_nm":-7620000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000},"value":{"offset":{"x_nm":3810000,"y_nm":10160000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000}}}
+
+    ,
+    {"id":196,"component":196,"unit":"main","x_nm":345440000,"y_nm":27940000,"rotation":90,"field_layout":{"reference":{"offset":{"x_nm":0,"y_nm":0},"visible":false,"show_name":false,"rotation":90,"align":"middle","height_nm":1270000},"value":{"offset":{"x_nm":3810000,"y_nm":0},"visible":true,"show_name":false,"rotation":90,"align":"middle","height_nm":1270000}}}
+
+    ,
+    {"id":198,"component":198,"unit":"main","x_nm":345440000,"y_nm":30480000,"rotation":90,"field_layout":{"reference":{"offset":{"x_nm":0,"y_nm":0},"visible":false,"show_name":false,"rotation":90,"align":"middle","height_nm":1270000},"value":{"offset":{"x_nm":3810000,"y_nm":0},"visible":true,"show_name":false,"rotation":90,"align":"middle","height_nm":1270000}}}
+
+    ,
+    {"id":200,"component":200,"unit":"main","x_nm":345440000,"y_nm":33020000,"rotation":270,"field_layout":{"reference":{"offset":{"x_nm":0,"y_nm":0},"visible":false,"show_name":false,"rotation":90,"align":"middle","height_nm":1270000},"value":{"offset":{"x_nm":-3810000,"y_nm":0},"visible":true,"show_name":false,"rotation":90,"align":"middle","height_nm":1270000}}}
+
+    ,
+    {"id":202,"component":202,"unit":"main","x_nm":45720000,"y_nm":104140000,"rotation":0,"field_layout":{"reference":{"offset":{"x_nm":7620000,"y_nm":-7620000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000},"value":{"offset":{"x_nm":7620000,"y_nm":5080000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000}}}
+
+    ,
+    {"id":204,"component":204,"unit":"main","x_nm":57150000,"y_nm":99060000,"rotation":270,"field_layout":{"reference":{"offset":{"x_nm":0,"y_nm":0},"visible":false,"show_name":false,"rotation":90,"align":"middle","height_nm":1270000},"value":{"offset":{"x_nm":-3810000,"y_nm":0},"visible":true,"show_name":false,"rotation":90,"align":"middle","height_nm":1270000}}}
+
+    ,
+    {"id":206,"component":206,"unit":"main","x_nm":57150000,"y_nm":101600000,"rotation":90,"field_layout":{"reference":{"offset":{"x_nm":0,"y_nm":0},"visible":false,"show_name":false,"rotation":90,"align":"middle","height_nm":1270000},"value":{"offset":{"x_nm":3810000,"y_nm":0},"visible":true,"show_name":false,"rotation":90,"align":"middle","height_nm":1270000}}}
+
+    ,
+    {"id":208,"component":208,"unit":"main","x_nm":78740000,"y_nm":109220000,"rotation":0,"field_layout":{"reference":{"offset":{"x_nm":2540000,"y_nm":-3810000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000},"value":{"offset":{"x_nm":2540000,"y_nm":3810000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000}}}
+
+    ,
+    {"id":210,"component":210,"unit":"main","x_nm":78740000,"y_nm":102870000,"rotation":0,"field_layout":{"reference":{"offset":{"x_nm":0,"y_nm":0},"visible":false,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000},"value":{"offset":{"x_nm":0,"y_nm":-3810000},"visible":true,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000}}}
+
+    ,
+    {"id":212,"component":212,"unit":"main","x_nm":78740000,"y_nm":115570000,"rotation":0,"field_layout":{"reference":{"offset":{"x_nm":0,"y_nm":0},"visible":false,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000},"value":{"offset":{"x_nm":0,"y_nm":-3810000},"visible":true,"show_name":false,"rotation":0,"align":"middle","height_nm":1270000}}}
+
+    ,
+    {"id":214,"component":214,"unit":"main","x_nm":106680000,"y_nm":99060000,"rotation":0,"field_layout":{"reference":{"offset":{"x_nm":5080000,"y_nm":-2540000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000},"value":{"offset":{"x_nm":5080000,"y_nm":5080000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000}}}
+
+    ,
+    {"id":216,"component":216,"unit":"main","x_nm":97790000,"y_nm":99060000,"rotation":270,"field_layout":{"reference":{"offset":{"x_nm":0,"y_nm":0},"visible":false,"show_name":false,"rotation":90,"align":"middle","height_nm":1270000},"value":{"offset":{"x_nm":-3810000,"y_nm":0},"visible":true,"show_name":false,"rotation":90,"align":"middle","height_nm":1270000}}}
+
+    ,
+    {"id":218,"component":218,"unit":"main","x_nm":97790000,"y_nm":101600000,"rotation":90,"field_layout":{"reference":{"offset":{"x_nm":0,"y_nm":0},"visible":false,"show_name":false,"rotation":90,"align":"middle","height_nm":1270000},"value":{"offset":{"x_nm":3810000,"y_nm":0},"visible":true,"show_name":false,"rotation":90,"align":"middle","height_nm":1270000}}}
+
+    ,
+    {"id":220,"component":220,"unit":"main","x_nm":142240000,"y_nm":119380000,"rotation":0,"field_layout":{"reference":{"offset":{"x_nm":2540000,"y_nm":-3810000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000},"value":{"offset":{"x_nm":2540000,"y_nm":3810000},"visible":true,"show_name":false,"rotation":0,"align":"start","height_nm":1270000}}}
+  ],
+  "junctions": [
+    {"id":222,"x_nm":34290000,"y_nm":99060000}
+
+    ,
+    {"id":224,"x_nm":34290000,"y_nm":101600000}
+
+    ,
+    {"id":226,"x_nm":34290000,"y_nm":104140000}
+
+    ,
+    {"id":228,"x_nm":34290000,"y_nm":106680000}
+
+    ,
+    {"id":231,"x_nm":35560000,"y_nm":30480000}
+
+    ,
+    {"id":233,"x_nm":35560000,"y_nm":33020000}
+
+    ,
+    {"id":235,"x_nm":35560000,"y_nm":43180000}
+
+    ,
+    {"id":237,"x_nm":35560000,"y_nm":45720000}
+
+    ,
+    {"id":239,"x_nm":35560000,"y_nm":48260000}
+
+    ,
+    {"id":241,"x_nm":35560000,"y_nm":50800000}
+
+    ,
+    {"id":243,"x_nm":35560000,"y_nm":53340000}
+
+    ,
+    {"id":245,"x_nm":35560000,"y_nm":55880000}
+
+    ,
+    {"id":247,"x_nm":35560000,"y_nm":58420000}
+
+    ,
+    {"id":249,"x_nm":35560000,"y_nm":60960000}
+
+    ,
+    {"id":251,"x_nm":35560000,"y_nm":63500000}
+
+    ,
+    {"id":253,"x_nm":35560000,"y_nm":68580000}
+
+    ,
+    {"id":255,"x_nm":35560000,"y_nm":71120000}
+
+    ,
+    {"id":257,"x_nm":35560000,"y_nm":73660000}
+
+    ,
+    {"id":259,"x_nm":35560000,"y_nm":76200000}
+
+    ,
+    {"id":263,"x_nm":71120000,"y_nm":27940000}
+
+    ,
+    {"id":265,"x_nm":71120000,"y_nm":30480000}
+
+    ,
+    {"id":267,"x_nm":71120000,"y_nm":33020000}
+
+    ,
+    {"id":269,"x_nm":71120000,"y_nm":43180000}
+
+    ,
+    {"id":271,"x_nm":71120000,"y_nm":45720000}
+
+    ,
+    {"id":273,"x_nm":71120000,"y_nm":48260000}
+
+    ,
+    {"id":275,"x_nm":71120000,"y_nm":50800000}
+
+    ,
+    {"id":277,"x_nm":71120000,"y_nm":53340000}
+
+    ,
+    {"id":279,"x_nm":71120000,"y_nm":55880000}
+
+    ,
+    {"id":281,"x_nm":71120000,"y_nm":58420000}
+
+    ,
+    {"id":292,"x_nm":115570000,"y_nm":99060000}
+
+    ,
+    {"id":297,"x_nm":137160000,"y_nm":44450000}
+
+    ,
+    {"id":299,"x_nm":142240000,"y_nm":113030000}
+
+    ,
+    {"id":301,"x_nm":142240000,"y_nm":125730000}
+
+    ,
+    {"id":303,"x_nm":154940000,"y_nm":31750000}
+
+    ,
+    {"id":306,"x_nm":172720000,"y_nm":36830000}
+
+    ,
+    {"id":308,"x_nm":172720000,"y_nm":49530000}
+
+    ,
+    {"id":310,"x_nm":193040000,"y_nm":36830000}
+
+    ,
+    {"id":314,"x_nm":210820000,"y_nm":44450000}
+
+    ,
+    {"id":316,"x_nm":231140000,"y_nm":31750000}
+
+    ,
+    {"id":319,"x_nm":248920000,"y_nm":39370000}
+
+    ,
+    {"id":321,"x_nm":248920000,"y_nm":52070000}
+
+    ,
+    {"id":323,"x_nm":266700000,"y_nm":34290000}
+
+    ,
+    {"id":327,"x_nm":289560000,"y_nm":30480000}
+
+    ,
+    {"id":329,"x_nm":289560000,"y_nm":33020000}
+
+    ,
+    {"id":331,"x_nm":317500000,"y_nm":39370000}
+
+    ,
+    {"id":333,"x_nm":317500000,"y_nm":52070000}
+
+    ,
+    {"id":338,"x_nm":345440000,"y_nm":35560000}
+
+    ,
+    {"id":340,"x_nm":345440000,"y_nm":38100000}
+
+    ,
+    {"id":342,"x_nm":345440000,"y_nm":40640000}
+  ],
+  "wires": [
+    {"id":223,"from":{"junction":222},"to":{"symbol":202,"pin":"1"},"bends":[]}
+
+    ,
+    {"id":225,"from":{"junction":224},"to":{"symbol":202,"pin":"6"},"bends":[]}
+
+    ,
+    {"id":227,"from":{"junction":226},"to":{"symbol":202,"pin":"3"},"bends":[]}
+
+    ,
+    {"id":229,"from":{"junction":228},"to":{"symbol":202,"pin":"4"},"bends":[]}
+
+    ,
+    {"id":230,"from":{"symbol":140,"pin":"1"},"to":{"symbol":138,"pin":"2"},"bends":[]}
+
+    ,
+    {"id":232,"from":{"junction":231},"to":{"symbol":138,"pin":"3"},"bends":[]}
+
+    ,
+    {"id":234,"from":{"junction":233},"to":{"symbol":138,"pin":"27"},"bends":[]}
+
+    ,
+    {"id":236,"from":{"junction":235},"to":{"symbol":138,"pin":"4"},"bends":[]}
+
+    ,
+    {"id":238,"from":{"junction":237},"to":{"symbol":138,"pin":"5"},"bends":[]}
+
+    ,
+    {"id":240,"from":{"junction":239},"to":{"symbol":138,"pin":"6"},"bends":[]}
+
+    ,
+    {"id":242,"from":{"junction":241},"to":{"symbol":138,"pin":"7"},"bends":[]}
+
+    ,
+    {"id":244,"from":{"junction":243},"to":{"symbol":138,"pin":"12"},"bends":[]}
+
+    ,
+    {"id":246,"from":{"junction":245},"to":{"symbol":138,"pin":"17"},"bends":[]}
+
+    ,
+    {"id":248,"from":{"junction":247},"to":{"symbol":138,"pin":"18"},"bends":[]}
+
+    ,
+    {"id":250,"from":{"junction":249},"to":{"symbol":138,"pin":"19"},"bends":[]}
+
+    ,
+    {"id":252,"from":{"junction":251},"to":{"symbol":138,"pin":"20"},"bends":[]}
+
+    ,
+    {"id":254,"from":{"junction":253},"to":{"symbol":138,"pin":"22"},"bends":[]}
+
+    ,
+    {"id":256,"from":{"junction":255},"to":{"symbol":138,"pin":"8"},"bends":[]}
+
+    ,
+    {"id":258,"from":{"junction":257},"to":{"symbol":138,"pin":"9"},"bends":[]}
+
+    ,
+    {"id":260,"from":{"junction":259},"to":{"symbol":138,"pin":"10"},"bends":[]}
+
+    ,
+    {"id":261,"from":{"symbol":202,"pin":"5"},"to":{"symbol":204,"pin":"1"},"bends":[]}
+
+    ,
+    {"id":262,"from":{"symbol":202,"pin":"2"},"to":{"symbol":206,"pin":"1"},"bends":[]}
+
+    ,
+    {"id":264,"from":{"symbol":138,"pin":"13"},"to":{"junction":263},"bends":[]}
+
+    ,
+    {"id":266,"from":{"symbol":138,"pin":"14"},"to":{"junction":265},"bends":[]}
+
+    ,
+    {"id":268,"from":{"symbol":138,"pin":"23"},"to":{"junction":267},"bends":[]}
+
+    ,
+    {"id":270,"from":{"symbol":138,"pin":"31"},"to":{"junction":269},"bends":[]}
+
+    ,
+    {"id":272,"from":{"symbol":138,"pin":"32"},"to":{"junction":271},"bends":[]}
+
+    ,
+    {"id":274,"from":{"symbol":138,"pin":"33"},"to":{"junction":273},"bends":[]}
+
+    ,
+    {"id":276,"from":{"symbol":138,"pin":"34"},"to":{"junction":275},"bends":[]}
+
+    ,
+    {"id":278,"from":{"symbol":138,"pin":"35"},"to":{"junction":277},"bends":[]}
+
+    ,
+    {"id":280,"from":{"symbol":138,"pin":"37"},"to":{"junction":279},"bends":[]}
+
+    ,
+    {"id":282,"from":{"symbol":138,"pin":"36"},"to":{"junction":281},"bends":[]}
+
+    ,
+    {"id":283,"from":{"symbol":138,"pin":"1"},"to":{"symbol":142,"pin":"1"},"bends":[]}
+
+    ,
+    {"id":284,"from":{"symbol":138,"pin":"40"},"to":{"symbol":144,"pin":"1"},"bends":[]}
+
+    ,
+    {"id":285,"from":{"symbol":138,"pin":"41"},"to":{"symbol":146,"pin":"1"},"bends":[]}
+
+    ,
+    {"id":286,"from":{"symbol":210,"pin":"1"},"to":{"symbol":208,"pin":"1"},"bends":[]}
+
+    ,
+    {"id":287,"from":{"symbol":208,"pin":"2"},"to":{"symbol":212,"pin":"1"},"bends":[]}
+
+    ,
+    {"id":288,"from":{"symbol":216,"pin":"1"},"to":{"symbol":214,"pin":"1"},"bends":[]}
+
+    ,
+    {"id":289,"from":{"symbol":218,"pin":"1"},"to":{"symbol":214,"pin":"2"},"bends":[]}
+
+    ,
+    {"id":290,"from":{"symbol":150,"pin":"1"},"to":{"symbol":148,"pin":"1"},"bends":[]}
+
+    ,
+    {"id":291,"from":{"symbol":148,"pin":"2"},"to":{"symbol":152,"pin":"1"},"bends":[]}
+
+    ,
+    {"id":293,"from":{"symbol":214,"pin":"3"},"to":{"junction":292},"bends":[]}
+
+    ,
+    {"id":294,"from":{"symbol":156,"pin":"1"},"to":{"symbol":154,"pin":"1"},"bends":[]}
+
+    ,
+    {"id":295,"from":{"symbol":154,"pin":"2"},"to":{"symbol":158,"pin":"1"},"bends":[]}
+
+    ,
+    {"id":296,"from":{"symbol":162,"pin":"1"},"to":{"symbol":160,"pin":"1"},"bends":[]}
+
+    ,
+    {"id":298,"from":{"symbol":160,"pin":"2"},"to":{"junction":297},"bends":[]}
+
+    ,
+    {"id":300,"from":{"junction":299},"to":{"symbol":220,"pin":"1"},"bends":[]}
+
+    ,
+    {"id":302,"from":{"symbol":220,"pin":"2"},"to":{"junction":301},"bends":[]}
+
+    ,
+    {"id":304,"from":{"junction":303},"to":{"symbol":164,"pin":"1"},"bends":[]}
+
+    ,
+    {"id":305,"from":{"symbol":164,"pin":"2"},"to":{"symbol":166,"pin":"1"},"bends":[]}
+
+    ,
+    {"id":307,"from":{"junction":306},"to":{"symbol":168,"pin":"1"},"bends":[]}
+
+    ,
+    {"id":309,"from":{"symbol":168,"pin":"2"},"to":{"junction":308},"bends":[]}
+
+    ,
+    {"id":311,"from":{"junction":310},"to":{"symbol":170,"pin":"1"},"bends":[]}
+
+    ,
+    {"id":312,"from":{"symbol":170,"pin":"2"},"to":{"symbol":172,"pin":"1"},"bends":[]}
+
+    ,
+    {"id":313,"from":{"symbol":176,"pin":"1"},"to":{"symbol":174,"pin":"1"},"bends":[]}
+
+    ,
+    {"id":315,"from":{"symbol":174,"pin":"2"},"to":{"junction":314},"bends":[]}
+
+    ,
+    {"id":317,"from":{"junction":316},"to":{"symbol":178,"pin":"1"},"bends":[]}
+
+    ,
+    {"id":318,"from":{"symbol":178,"pin":"2"},"to":{"symbol":180,"pin":"1"},"bends":[]}
+
+    ,
+    {"id":320,"from":{"junction":319},"to":{"symbol":182,"pin":"1"},"bends":[]}
+
+    ,
+    {"id":322,"from":{"symbol":182,"pin":"2"},"to":{"junction":321},"bends":[]}
+
+    ,
+    {"id":324,"from":{"junction":323},"to":{"symbol":184,"pin":"1"},"bends":[]}
+
+    ,
+    {"id":325,"from":{"symbol":184,"pin":"2"},"to":{"symbol":186,"pin":"1"},"bends":[]}
+
+    ,
+    {"id":326,"from":{"symbol":190,"pin":"1"},"to":{"symbol":188,"pin":"1"},"bends":[]}
+
+    ,
+    {"id":328,"from":{"junction":327},"to":{"symbol":188,"pin":"2"},"bends":[]}
+
+    ,
+    {"id":330,"from":{"junction":329},"to":{"symbol":188,"pin":"3"},"bends":[]}
+
+    ,
+    {"id":332,"from":{"junction":331},"to":{"symbol":192,"pin":"1"},"bends":[]}
+
+    ,
+    {"id":334,"from":{"symbol":192,"pin":"2"},"to":{"junction":333},"bends":[]}
+
+    ,
+    {"id":335,"from":{"symbol":196,"pin":"1"},"to":{"symbol":194,"pin":"1"},"bends":[]}
+
+    ,
+    {"id":336,"from":{"symbol":198,"pin":"1"},"to":{"symbol":194,"pin":"2"},"bends":[]}
+
+    ,
+    {"id":337,"from":{"symbol":200,"pin":"1"},"to":{"symbol":194,"pin":"3"},"bends":[]}
+
+    ,
+    {"id":339,"from":{"junction":338},"to":{"symbol":194,"pin":"4"},"bends":[]}
+
+    ,
+    {"id":341,"from":{"junction":340},"to":{"symbol":194,"pin":"5"},"bends":[]}
+
+    ,
+    {"id":343,"from":{"junction":342},"to":{"symbol":194,"pin":"6"},"bends":[]}
+  ]
+}
