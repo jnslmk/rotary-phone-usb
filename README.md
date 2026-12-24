@@ -151,9 +151,9 @@ How much drive is enough: in the same FeTAp 791 thread, Klaus reports that his E
 | C34 | 100 nF 50 V 0603 | C14663 | Basic |
 | C30 | 22 µF 0805 (VBST_IN) | C45783 | Basic |
 | C37 | 4.7 µF 25 V 0805 (U5.1 +5V bulk) | C1779 | Basic |
-| R38 | 68 kΩ 0402 (`0402WGF6802TCE`) | C36871 | Basic |
-| R45, R46 | 4.7 kΩ 0402 (`0402WGF4701TCE`) | C25900 | Basic |
-| R42 | 220 kΩ 0402 | C25767 | Extended |
+| R38 | 68 kΩ 0603 (`0603WAF6802T5E`) | C23231 | Basic |
+| R45, R46 | 4.7 kΩ 0603 (`0603WAF4701T5E`) | C23162 | Basic |
+| R42 | 220 kΩ 0603 (`0603WAF2203T5E`) | C22961 | Basic |
 | J8 | JST B2B-XH-A, bell | C158012 | Extended |
 
 No basic part in JLC's library covers a 28 V boost or a 30 V H-bridge (the common MT3608 has a 28 V maximum output, the L9110S and DRV8833 bridges stop at about 11 V), so the three ICs are extended parts, each with thousands in stock on 2026-12-02.
@@ -205,8 +205,8 @@ python3 apply_routes.py --project pcbcraft-new --existing-routes --initialize-ba
 
 - **Stackup.** The 1.6 mm JLC04161H-7628 board routes signals on F.Cu and B.Cu. In1.Cu and In2.Cu are dedicated to GND. All three GND pours including B.Cu follow the stepped perimeter and exclude the antenna. Refill before checking or plotting.
 - **USB and power.** The [Adafruit 6153](https://www.adafruit.com/product/6153) rear panel socket serves PC USB audio, CDC and ROM flashing. Keep the 500 mA design budget. The cable already has two 5.1 kΩ pull-downs, so omit R1/R2. J1 feeds VBUS through F1 to the D14-protected rail. U1 and C36 sit by J1. Data goes through U1 and the 22 Ω R35/R36 pair to GPIO19 (D−) and GPIO20 (D+). Keep SW1, SW2 and the J2 UART fallback accessible.
-- **Bell driver:** `R38 = 68 kΩ` (`C36871`) sets `U5` to ~347 mA min / ~388 mA nom; `C37` (`4.7 µF 25 V`, `C1779`) + `C29` buffer `U5.1`, and `C30 = 22 µF` buffers `VBST_IN`. Three parallel `4.7 µF 50 V` X7R 1206 capacitors (`C33`, `C44`, `C35`, `C29823` Basic) keep effective `VBELL` capacitance at ~5.7–8.4 µF under 28.3 V DC bias. `R44 = 100 kΩ` sets `DRV8871` coil limit (0.64 A), and `R45`/`R46 = 4.7 kΩ` (`C25900`) hold `BELL_IN1`/`BELL_IN2` low against `GPIO39`'s ~45 kΩ `WPU`. `U6.7` has `2` EP vias and `U7.9` has `6` EP vias (3×2 grid). `VBST_IN` (`19.22 mm`, with `TP10`) and `BST_SW` (`4.72 mm`, `0` vias) run at `0.40 mm`, `VBELL` (`33.20 mm`, `0.40 mm`) stays `100% F.Cu` along `D3/C33/C44 → TP8 → R42 → D4 → C35/C34 → U7.5`, and `R42`/`R43` sit `4.00/4.63 mm` body (`6.44/7.77 mm` pad) clear of `J8`.
-- **Handset audio, 3.5 mm jack ESD/RF filtering & relay:** External user-touched audio lines on `J4` (`JACK_TIP_EXT`/`RING_EXT`/`SLEEVE_EXT`) and `J5` (`EAR_A_EXT`/`EAR_B_EXT`) are protected right at the connectors by **5× bidirectional 5 V ESD diodes (`D9`–`D13`, `LESD5D5.0CT1G`, `C383211`, SOD-523, ±30 kV IEC 61000-4-2, 15 pF)** with dedicated local GND vias — bidirectional so bipolar passive 3.5 mm audio never clips even when unpowered — followed inline by **7× `600 Ω @ 100 MHz` 0603 RF ferrite beads (`FB2`–`FB8`, `C1002` Basic, ≤ 0.45 Ω DCR)** on `EAR_A`, `EAR_B`, `MIC_P`, `MIC_N`, `JACK_TIP`, `JACK_RING`, and `JACK_SLEEVE` to block 2.4 GHz Wi-Fi / USB / boost common-mode RF between `J1` and external audio cables. Two-stage electret bias RC filter (`R9 1 kΩ` + `C40 22 µF` + `R48 1.5 kΩ`) isolates `MICB_ELECTRET` from `+3V3A`; `R49`/`R50` (1 kΩ) + `D7` (`BAV99`) clamp `MIC_P`, and `R51`/`R52` (47 kΩ) bleed `OUTP_AC`/`OUTN_AC` after `C23`/`C24`. Differential pairs stay 100 % on `F.Cu`: `AMP_P`/`AMP_N` (`23.83/23.81 mm`, `0.02 mm` skew) and `CODEC_OUTP`/`CODEC_OUTN` (`7.60/7.48 mm`, `0.12 mm` skew). `K1_FCU_KEEPOUTS` / `K1_BODY_KEEPOUT` keep non-audio tracks off `K1`.
+- **Bell driver:** `R38 = 68 kΩ` (`C23231`) sets `U5` to ~347 mA min / ~388 mA nom; `C37` (`4.7 µF 25 V`, `C1779`) + `C29` buffer `U5.1`, and `C30 = 22 µF` buffers `VBST_IN`. Three parallel `4.7 µF 50 V` X7R 1206 capacitors (`C33`, `C44`, `C35`, `C29823` Basic) keep effective `VBELL` capacitance at ~5.7–8.4 µF under 28.3 V DC bias. `R44 = 100 kΩ` sets `DRV8871` coil limit (0.64 A), and `R45`/`R46 = 4.7 kΩ` (`C23162`) hold `BELL_IN1`/`BELL_IN2` low against `GPIO39`'s ~45 kΩ `WPU`. `U6.7` has `2` EP vias and `U7.9` has `6` EP vias (3×2 grid). `VBST_IN` (`20.32 mm`, with `TP10`) and `BST_SW` (`4.72 mm`, `0` vias) run at `0.40 mm`, `VBELL` (`33.24 mm`, `0.40 mm`) stays `100% F.Cu` along `D3/C33/C44 → TP8 → R42 → D4 → C35/C34 → U7.5`, and `R42`/`R43` sit `3.94/4.46 mm` body (`6.10/7.57 mm` pad) clear of `J8`.
+- **Handset audio, 3.5 mm jack ESD/RF filtering & relay:** External user-touched audio lines on `J4` (`JACK_TIP_EXT`/`RING_EXT`/`SLEEVE_EXT`) and `J5` (`EAR_A_EXT`/`EAR_B_EXT`) are protected right at the connectors by **5× bidirectional 5 V ESD diodes (`D9`–`D13`, `LESD5D5.0CT1G`, `C383211`, SOD-523, ±30 kV IEC 61000-4-2, 15 pF)** with dedicated local GND vias — bidirectional so bipolar passive 3.5 mm audio never clips even when unpowered — followed inline by **7× `600 Ω @ 100 MHz` 0603 RF ferrite beads (`FB2`–`FB8`, `C1002` Basic, ≤ 0.45 Ω DCR)** on `EAR_A`, `EAR_B`, `MIC_P`, `MIC_N`, `JACK_TIP`, `JACK_RING`, and `JACK_SLEEVE` to block 2.4 GHz Wi-Fi / USB / boost common-mode RF between `J1` and external audio cables. Two-stage electret bias RC filter (`R9 1 kΩ` + `C40 22 µF` + `R48 1.5 kΩ`) isolates `MICB_ELECTRET` from `+3V3A`; `R49`/`R50` (1 kΩ) + `D7` (`BAV99`) clamp `MIC_P`, and `R51`/`R52` (47 kΩ) bleed `OUTP_AC`/`OUTN_AC` after `C23`/`C24`. Differential pairs stay 100 % on `F.Cu`: `AMP_P`/`AMP_N` (`23.83/23.81 mm`, `0.02 mm` skew) and `CODEC_OUTP`/`CODEC_OUTN` (`7.65/7.48 mm`, `0.17 mm` skew). `K1_FCU_KEEPOUTS` / `K1_BODY_KEEPOUT` keep non-audio tracks off `K1`.
 - **External interfaces.** U8/U9 protect the hook and dial inputs. U10 protects expansion I²C. TP1–TP15 expose power, ground, EN, BOOT and the five I²S signals.
 
 ### Placement and routing
@@ -236,7 +236,11 @@ python3 autoroute.py routes   # rewrite routes.json from kicad-src/rotary-phone.
 python3 autoroute.py audit    # print track/via, width, USB, audio, keepout, and clearance metrics
 ```
 
-The routed revision has 156 schematic parts, 96 nets, 937 segments and 270 vias. USB D+/D− copper totals 18.99/20.18 mm, all on F.Cu. Both inner planes separate the outer layers. Review the 11 projected bottom crossings under USB, 12 analog crossing pairs and I²S return vias up to 4.52 mm away during signal and noise testing.
+The routed revision has 156 schematic parts, 96 nets, 1085 segments and 264 vias. USB D+/D− copper totals 18.23/19.18 mm, all on F.Cu. Both inner planes separate the outer layers. Review the 10 projected bottom crossings under USB, 10 analog crossing pairs, I²S return vias up to 4.96 mm away and the 77 mm `I2S_MCLK` route during signal and noise testing.
+
+The main 3V3 trunk runs from `U2.5` past `C6` and `C4` to `C9`/`C10` and `U3.2`: 59.7 mm, 0.65 mm on F.Cu and 0.80 mm on B.Cu, two vias at each of its two layer changes, about 38 mΩ of track. It stays clear of the codec area; the codec and other loads branch off it.
+
+The top silkscreen carries the board name, revision, date and logo. `BOARD_REV`, `BOARD_DATE` and the logo geometry are in `gen_board.py`; PCBcraft's importer drops board graphics, so `apply_routes.py` adds them natively.
 
 `apply_routes.py` configures the four-layer JLCPCB stackup and ground pours, applies the assembly settings, and checks PCBcraft's routed copper and nets against `routes.json`. With `--existing-routes`, it keeps matching imported tracks and vias. PCBcraft's KiCad importer skips the source pours because their island-area threshold cannot be imported. The script adds the three native GND pours (`Inner 1`, `Inner 2`, `Bottom`), refills them, runs `pcb.check_design`, and verifies full `pcb.export_fabrication` output before saving. Top stays pour-free over the continuous `Inner 1` GND plane so dense 0603 pad gaps do not create sub-micron slivers.
 
@@ -249,7 +253,7 @@ python3 apply_routes.py --connect PORT --token-file FILE --existing-routes
 
 After live validation, save from the editor. Run the placement check and routing audit for the mechanical keepouts, relay constraints and return paths.
 
-PCBcraft refill and export pass with 112 silkscreen clearance warnings. Review the production artwork because the importer drops some graphics. KiCad 9.0.2 reports zero electrical errors and zero opens after refill. A standalone check without library tables also reports footprint library lookup warnings.
+PCBcraft refill and export pass with 113 silkscreen clearance warnings. Review the production artwork because the importer drops some graphics. KiCad 9.0.2 reports zero electrical errors and zero opens after refill. A standalone check without library tables also reports footprint library lookup warnings.
 
 [Routing preview](hardware/routing-preview.png) shows top and bottom routes without pours.
 
@@ -259,7 +263,7 @@ Run `python3 gen_3d.py` and open [board-3d.html](hardware/board-3d.html). Cycle 
 
 ### JLCPCB assembly
 
-The 139 JLCPCB placements group into 59 BOM rows. Hand-install J1 and the salvaged GU mechanism. Purchase the panel cable separately. The fifteen test pads and DNP R12 are excluded from assembly.
+The 139 JLCPCB placements group into 56 BOM rows. Chip resistors and small capacitors are 0603 or larger, for hand reflow. Hand-install J1 and the salvaged GU mechanism. Purchase the panel cable separately. The fifteen test pads and DNP R12 are excluded from assembly.
 
 Export from the saved PCBcraft board. Run this command from `hardware/`.
 
@@ -293,6 +297,6 @@ These pin numbers follow the datasheets:
   - **`K1` (`G6K-2F-Y DC5`, `C47190`):** Coil pins `1(+)` / `8(−)` are polarized; confirm 0° vs 180° against the Pin-1 triangle.
   - **`J7` vs `J4/J5/J6/J8`:** EasyEDA's `B6B-XH-A` (`J7`) defines Pin 1 on `-x` (`0°` 3D model rotation), whereas `B4B-XH-A` (`J4`, `J5`) and `B2B-XH-A` (`J6`, `J8`) define Pin 1 on `+x` (`180°` 3D model rotation). Verify keyway/Pin-1 alignment separately for `J7` vs `J4/J5/J6/J8`.
 - **Exposed pads.** PCBcraft writes four stencil openings for `U4.21` (64% paste coverage) and two for `U6.7` (about 87%, using TI's 1.00 × 0.70 mm opening dimensions). `U3` retains its nine sourced apertures. Keep the existing solid opening for `U7.9` because its 8 mm² land is already smaller than TI's 9.21 mm² PowerPAD stencil example at 0.125 mm thickness. Confirm the stencil with the assembler. [TPS61170 stencil drawing](https://www.ti.com/lit/ds/symlink/tps61170.pdf#page=36), [DRV8871 stencil drawing](https://www.ti.com/lit/ds/symlink/drv8871.pdf#page=26).
-- **Via finish.** The native via schedule specifies filled and capped vias for the 21 exposed-pad drills and tenting for the other 249 vias. For a JLCPCB quote, supply the via schedule and identify the 21 vias for selective epoxy fill and copper capping. Confirm the finish in JLCPCB's production files. [JLCPCB via covering](https://jlcpcb.com/help/article/pcb-via-covering).
+- **Via finish.** The native via schedule specifies filled and capped vias for the 21 exposed-pad drills and tenting for the other 243 vias. For a JLCPCB quote, supply the via schedule and identify the 21 vias for selective epoxy fill and copper capping. Confirm the finish in JLCPCB's production files. [JLCPCB via covering](https://jlcpcb.com/help/article/pcb-via-covering).
 
 Prototype only. Confirm the physical fit, harness polarity, GU continuity, USB behavior, analog noise and bell power budget before fabrication or assembly approval.

@@ -58,7 +58,7 @@ Researched 2026-12-01; board upgraded to 4-layer and re-audited 2026-12-07 at `H
 7. [x] Module supply: a 10 µF capacitor plus a 0.1 µF capacitor at the WROOM 3V3 pin, with GND vias placed directly at each capacitor's ground pad. Espressif: "Add a 10 µF capacitor before the power trace enters the chip ... 0.1 µF or 1 µF in parallel"; "ground vias close to each decoupling capacitor's ground pad." Same Espressif URL.
    - *OK:* `C9` (`10 µF`) `2.76 mm` and `C10` (`100 nF`) `1.35 mm` from `U3.2`, with local GND vias `(62.50, 4.90)` and `(61.10, 7.50)`.
 8. [x] The 3V3 trace from the LDO to the module is at least 25 mil (0.635 mm) wide. Espressif: main 3.3 V traces "no less than 25 mil". Other power traces are 10 mil or wider. If 3V3 must change layer, use at least 2 vias. Same Espressif URL.
-   - *OK (trunk) / Accepted (branches):* `+3V3` main trunk (`U2.5 → U3.2`) is **`0.65 mm`**; star branches are `0.35 mm`, with `21.62 mm` total `< 0.35 mm` (`19.45 mm` at `0.25 mm` local spurs and `2.17 mm` at `0.18 mm` `< 0.20 mm` at `U4` pads `3/4`).
+   - *OK (trunk) / Accepted (branches), FeTAp board 2026-12-24:* `+3V3` main trunk (`U2.5 → U3.2`) is `59.7 mm`, **`0.65 mm`** on `F.Cu` and **`0.80 mm`** on `B.Cu`, `2` vias per layer change, about `38 mΩ`. Branches are `0.35 mm` and narrower (`23.57 mm` necked, `2.17 mm` at `0.18 mm` at `U4` pads `3/4`).
 9. [x] The module and supply are sized for TX peaks. The WROOM-1 draws up to **355 mA** peak (802.11b at 20.5 dBm), and Espressif specifies the external supply for **≥0.5 A**. The AP2112K is rated 600 mA. Keep the LDO input and output caps within about 2 mm of its pins **(judgment)**, and ground both caps at a common via cluster. https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf
    - *OK:* `C2` (`4.7 µF 25 V`, `3.43 mm`) & `C3` (`100 nF`, `3.37 mm`) on `VIN`; `C6` (`100 nF`, `2.04 mm`) & `C4` (`10 µF`, `3.78 mm`) on `VOUT`; `U2` rotated `270°` with open GND copper and thermal via cluster.
 10. [x] ES8311 decoupling: "decoupling and filtering capacitors should be located as close to the device package as possible." Place 0.1 µF plus a larger cap (10 µF suggested) on each of DVDD (pin 4), PVDD (pin 3) and AVDD (pin 11). Put the 1 µF caps on VMID, ADCVREF and DACVREF (pins 14–16) right at the pins, returned to the local GND vias. https://dl.espressif.com/dl/schematics/Audio_ES8311.pdf
@@ -166,7 +166,17 @@ Researched 2026-12-01; board upgraded to 4-layer and re-audited 2026-12-07 at `H
 
 ---
 
-## Current board audit summary (`HEAD`)
+## FeTAp 791-1 routed board (2026-12-24)
+
+These figures supersede the rectangular-board numbers below and in the items wherever they differ. Only the values listed here were re-measured.
+
+- **Parts:** `156` schematic parts, `96` nets, `139` JLC placements in `56` BOM rows. All chip passives are `0603` or larger.
+- **Copper:** `1085` segments, `264` vias (`21` filled and capped, `243` tented); `0` inner-layer tracks.
+- **Checks:** `0` placement problems and `0` keepout intrusions; min via-to-track `0.2000 mm`, min edge `0.6328 mm`, `0` vias in SMD pads; `0` analog-zone intrusions; KiCad 9 refill/DRC `0` unconnected, only footprint-library warnings; PCBcraft `113` silkscreen warnings only.
+- **Signals:** USB `18.23/19.18 mm` on `F.Cu`; `I2S_MCLK` `77.49 mm` (`36.67 mm` `B.Cu`), `1.86 mm` from `CODEC_MICP`; `10` analog `B.Cu` crossing pairs.
+- **Silkscreen:** name, `REV A`, date and logo near `(55–78, 45–50)`. `R36` and `TP12–TP15` references are on `F.Fab` because the `0603` parts leave no legible space.
+
+## Rectangular board audit summary (superseded)
 
 - **Stackup & planes:** 4-layer JLCPCB `JLC04161H-7628` (`1.6 mm`: `F.Cu` 35 µm / prepreg 210.4 µm / `In1.Cu` 15.2 µm solid GND / core 1065 µm / `In2.Cu` 15.2 µm solid GND / prepreg 210.4 µm / `B.Cu` 35 µm). `0` routed tracks on `In1.Cu`/`In2.Cu` → `0` return-plane slots under USB, I2S, codec analog, LDO, module, or boost.
 - **BOM & nets:** `158` parts (`142` assembled JLC parts across `61` rows: `111` Basic, `31` Extended; `16` unassembled: `R12` DNP + `TP1–TP15`), `98` nets.

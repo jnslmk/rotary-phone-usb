@@ -30,6 +30,66 @@ MOUNTING_HOLES = [(x, y) for x, y, _ in fit.HOLES[:2]]
 FIDUCIALS = [(52, 4), (96, 59), (6, 50.5)]
 RC_X = {"HOOK": 42.15, "NSI": 48.45, "NSA": 53.30, "AUX": 59.60}
 
+# Top silkscreen identity block in the open zone below the hook mechanism (y > 43),
+# left of the slot (x < 79.5), and above TP10/U5/C37 (y < 52.9).
+BOARD_REV = "REV A"
+BOARD_DATE = "2026-12-23"
+BOARD_SILK_BOX = (55.0, 44.8, 78.8, 51.0)
+# User mark from personal-website/site/art/mark.svg (viewBox 120x100, stroke-width 18, butt caps, miter joins).
+_LOGO_PATHS = (
+    ((8.0, 71.0), (16.0, 79.0), (31.0, 79.0), (45.5, 64.5), (45.5, 13.0)),
+    ((74.5, 13.0), (74.5, 64.5), (89.0, 79.0), (115.0, 79.0)),
+)
+_LOGO_HALF_W = 9.0
+
+
+def _stroke_to_polygon(pts, half_w):
+    """Convert an open stroked polyline (butt caps, miter joins) to an exact closed polygon."""
+    segs = []
+    for (x0, y0), (x1, y1) in pairwise(pts):
+        dx, dy = x1 - x0, y1 - y0
+        length = math.hypot(dx, dy)
+        ux, uy = dx / length, dy / length
+        segs.append(((x0, y0), (x1, y1), ux, uy, -uy, ux))
+
+    def offset_chain(sign):
+        out = []
+        p0, _, _, _, nx0, ny0 = segs[0]
+        out.append((p0[0] + sign * half_w * nx0, p0[1] + sign * half_w * ny0))
+        for i in range(len(segs) - 1):
+            _, p1, u1x, u1y, n1x, n1y = segs[i]
+            _, _, u2x, u2y, n2x, n2y = segs[i + 1]
+            bx = sign * half_w * (n2x - n1x)
+            by = sign * half_w * (n2y - n1y)
+            det = u1x * (-u2y) - u1y * (-u2x)
+            t = (bx * (-u2y) - by * (-u2x)) / det
+            out.append((p1[0] + sign * half_w * n1x + t * u1x,
+                        p1[1] + sign * half_w * n1y + t * u1y))
+        _, pend, _, _, nxe, nye = segs[-1]
+        out.append((pend[0] + sign * half_w * nxe, pend[1] + sign * half_w * nye))
+        return out
+
+    return offset_chain(+1) + list(reversed(offset_chain(-1)))
+
+
+def board_silkscreen():
+    """Return (polygons, texts) for the top silkscreen revision, date, title, and logo in mm."""
+    raw = [_stroke_to_polygon(pts, _LOGO_HALF_W) for pts in _LOGO_PATHS]
+    min_x = min(x for poly in raw for x, _ in poly)
+    min_y = min(y for poly in raw for _, y in poly)
+    max_y = max(y for poly in raw for _, y in poly)
+    scale = 4.8 / (max_y - min_y)  # 4.80 mm tall x 7.26 mm wide (stroke 1.15 mm)
+    ox, oy = 71.0, 45.4
+    polygons = [
+        [(round(ox + (x - min_x) * scale, 4), round(oy + (y - min_y) * scale, 4)) for x, y in poly]
+        for poly in raw
+    ]
+    texts = [
+        {"content": "ROTARY PHONE USB", "x": 55.5, "y": 46.0, "height": 1.1, "width": 0.85, "stroke": 0.18},
+        {"content": f"{BOARD_REV}  {BOARD_DATE}", "x": 55.5, "y": 49.5, "height": 1.1, "width": 0.85, "stroke": 0.18},
+    ]
+    return polygons, texts
+
 # ref -> (x mm, y mm, rotation degrees counterclockwise on screen)
 PLACEMENT = {
     # USB-C, ESD, power
@@ -44,36 +104,36 @@ PLACEMENT = {
     "U3": (74.0, 16.39, 0), "C9": (62.5, 7.6, 90), "C10": (63.9, 8.35, 90),
     "R4": (62.5, 10.1, 0), "C11": (60.5, 11.1, 270), "R55": (58.5, 10.2, 180),
     # 22R series resistors next to the module pins: USB D-/D+ (pins 13/14) and MCLK (pin 4)
-    "R35": (62.4, 22.74, 0), "R36": (62.4, 24.01, 0), "R37": (62.4, 11.8, 0),
+    "R35": (62.4, 22.60, 0), "R36": (62.4, 24.15, 0), "R37": (62.4, 11.8, 0),
     "SW1": (48.0, 5.1, 180), "SW2": (78.0, 33.0, 0), "R5": (78.0, 29.2, 0),
     "R6": (72.0, 30.6, 0), "D1": (72.0, 32.6, 0),
     # UART header on the right edge beside the module's UART pins (with R54 series resistor); expansion header
     # on the bottom edge, so the module's right-hand pins have a free corridor down to the bell driver.
     "J2": (86.5, 25.5, 90), "R54": (86.5, 11.74, 270), "J3": (74.45, 61.2, 0),
-    "U10": (76.40, 57.2, 0), "C43": (76.40, 54.5, 90), "D8": (79.90, 57.2, 90), "R53": (82.15, 58.2, 90),
+    "U10": (76.40, 57.2, 0), "C43": (76.40, 53.9, 90), "D8": (79.90, 57.2, 90), "R53": (82.40, 58.2, 90),
     # Codec (digital side faces the module, analog side faces the handset)
     "U4": (45.0, 24.0, 90),
     # Decoupling within ~1-3 mm of the pins: C12/C13/C14 at DVDD/PVDD, C15/C16 at AVDD, C17-C19 under VMID/ADCVREF/DACVREF.
-    "C12": (48.0, 23.18, 90), "C13": (49.1, 23.18, 90), "C14": (50.55, 22.90, 90),
-    "C15": (42.0, 22.6, 90), "C16": (39.0, 22.4, 90),
-    "C19": (41.8, 26.9, 270), "C18": (42.8, 26.9, 270), "C17": (43.8, 27.0, 270),
-    "C22": (45.4, 29.4, 90), "C21": (46.8, 29.4, 90), "R13": (45.4, 31.85, 270), "R50": (46.8, 31.85, 90),
-    "D7": (49.0, 32.2, 0), "R49": (47.8, 34.8, 90), "C20": (46.2, 35.4, 90), "R11": (44.5, 35.5, 270),
-    "R9": (40.0, 33.8, 270), "C40": (40.0, 36.7, 270), "R48": (42.3, 35.6, 0),
-    "R12": (47.8, 37.0, 180), "R10": (51.4, 37.0, 180),
-    "R7": (52.0, 30.2, 0), "R8": (52.0, 28.1, 0),
+    "C12": (48.0, 23.2, 90), "C13": (49.6, 23.2, 90), "C14": (51.2, 23.2, 90),
+    "C15": (40.8, 22.4, 90), "C16": (39.0, 22.4, 90),
+    "C19": (40.6, 27.8, 270), "C18": (42.2, 27.8, 270), "C17": (43.8, 27.8, 270),
+    "C22": (45.5, 29.4, 90), "C21": (47.1, 29.4, 90), "R13": (45.5, 32.35, 270), "R50": (47.1, 32.35, 90),
+    "D7": (50.0, 32.8, 0), "R49": (47.9, 36.1, 90), "C20": (46.2, 35.8, 90), "R11": (44.5, 35.8, 270),
+    "R9": (39.8, 33.2, 270), "C40": (39.8, 36.8, 270), "R48": (42.2, 35.6, 0),
+    "R12": (47.5, 38.4, 180), "R10": (51.8, 38.4, 180),
+    "R7": (52.8, 30.2, 0), "R8": (52.8, 28.1, 0),
     "C23": (35.6, 23.0, 180), "C24": (35.6, 25.4, 180),
-    "R51": (32.5, 21.5, 180), "R52": (33.0, 27.2, 270),
+    "R51": (32.0, 21.2, 180), "R52": (33.0, 28.0, 270),
     "R14": (31.4, 23.0, 180), "R15": (31.4, 25.4, 180),
     # Relay, driver and interlock
-    "K1": (30.0, 40.0, 0), "D2": (23.8, 40.2, 90), "Q1": (23.4, 33.8, 180), "R16": (18.0, 34.5, 0),
-    "R17": (16.0, 36.2, 90), "Q2": (14.0, 39.0, 270),
-    "R18": (6.0, 45.0, 0), "R21": (8.5, 44.8, 90), "C38": (10.7, 43.2, 90),
-    "R19": (12.2, 45.8, 90), "C39": (12.2, 43.2, 90), "R20": (14.0, 44.2, 90),
+    "K1": (30.0, 40.0, 0), "D2": (23.8, 40.2, 90), "Q1": (23.4, 33.8, 180), "R16": (18.4, 34.5, 0),
+    "R17": (16.2, 36.6, 90), "Q2": (13.8, 39.6, 270),
+    "R18": (6.0, 45.0, 0), "R21": (8.5, 44.8, 90), "C38": (10.3, 43.2, 90),
+    "R19": (12.0, 46.2, 90), "C39": (12.0, 43.2, 90), "R20": (13.8, 44.0, 90),
     "D6": (8.2, 49.5, 90), "R47": (10.75, 53.8, 90),
     # Jack mono sum, sleeve ground lift, ESD diodes (D9-D11) & RF ferrite beads (FB4-FB6)
     "R22": (13.25, 49.8, 90), "R23": (19.2, 49.6, 90), "R24": (16.4, 49.6, 90),
-    "R25": (21.3, 46.8, 90), "R26": (16.0, 45.8, 180),
+    "R25": (21.3, 46.8, 90), "R26": (16.2, 46.0, 180),
     "D9": (17.60, 55.75, 0), "D10": (15.10, 55.75, 0), "D11": (12.60, 55.75, 0),
     "FB4": (17.60, 53.60, 90), "FB5": (15.10, 53.60, 90), "FB6": (12.60, 53.60, 90),
     # Handset ESD diodes (D12-D13) & RF ferrite beads (FB2-FB3, FB7-FB8) inline directly north of J5
@@ -83,8 +143,8 @@ PLACEMENT = {
     # Connectors along the bottom edge (>= 2.0 mm gaps; J7 <-> J3 >= 2.5 mm; J5 turned for mic/earpiece alignment)
     "J4": (13.85, 60.0, 0), "J5": (28.40, 59.0, 180), "J6": (40.40, 60.0, 0), "J7": (55.20, 59.5, 0),
     # Hook/dial ESD clamps + decoupling caps inline directly north of J6/J7
-    "U8": (45.30, 54.4, 0), "C41": (45.30, 51.4, 90),
-    "U9": (56.45, 54.4, 0), "C42": (56.45, 51.4, 90),
+    "U8": (45.30, 54.4, 0), "C41": (45.30, 51.1, 90),
+    "U9": (56.45, 54.4, 0), "C42": (56.45, 51.1, 90),
 }
 # Bell driver in the bottom-right corner, away from the codec (x < 53) and the antenna (y < 7).
 # 5 V switch U5 + bulk cap C37 on top-left, boost row beside/below it (L1 -> U6 SW -> D3 -> C33, with
@@ -93,12 +153,12 @@ PLACEMENT = {
 PLACEMENT.update({
     "J8": (86.5, 53.0, 90),
     "U5": (68.5, 38.2, 180), "C29": (65.7, 37.4, 270), "C37": (63.8, 37.4, 270),
-    "R39": (66.5, 41.3, 270), "R40": (69.5, 41.3, 90), "R38": (71.5, 38.6, 270),
-    "C30": (74.0, 38.5, 0), "L1": (74.0, 42.0, 0), "U6": (78.5, 42.0, 180), "C31": (77.3, 44.8, 0),
+    "R39": (66.5, 41.3, 270), "R40": (69.5, 41.3, 90), "R38": (71.1, 38.2, 270),
+    "C30": (74.0, 38.5, 0), "L1": (74.0, 42.0, 0), "U6": (78.5, 42.0, 180), "C31": (76.6, 45.0, 0),
     "D3": (79.0, 38.5, 180), "C33": (82.5, 39.7, 270), "C44": (85.0, 39.7, 270),
-    "R41": (81.8, 43.2, 0), "C32": (83.7, 43.2, 0), "R43": (79.8, 44.8, 180), "R42": (82.2, 44.8, 180),
+    "R41": (81.7, 43.0, 0), "C32": (84.7, 43.0, 0), "R43": (79.6, 44.7, 180), "R42": (82.5, 44.7, 180),
     "D4": (83.8, 47.0, 0), "TP8": (87.5, 38.1, 0),
-    "U7": (68.0, 49.5, 0), "R44": (69.91, 55.2, 270), "R45": (68.64, 55.2, 270), "R46": (67.37, 55.2, 270),
+    "U7": (68.0, 49.5, 0), "R44": (70.14, 55.4, 270), "R45": (68.64, 55.4, 270), "R46": (67.14, 55.4, 270),
     "C34": (76.6, 48.8, 270), "C35": (79.0, 48.8, 270), "D5": (73.6, 52.0, 270),
 })
 # Test points (TP1-TP7, TP9-TP15: +5V, +3V3, +3V3A, GNDx2, EN, BOOT, VBUS, VBST_IN, I2S MCLK/BCLK/LRCK/DOUT/DIN)
@@ -140,10 +200,10 @@ for ref in ("F1", "D14", "U2", "C2", "C3", "C4", "C6", "TP1", "TP2", "TP9"):
     x, y, angle = TRIAL_PLACEMENT[ref]
     PLACEMENT[ref] = x + 20, y - 2, angle
 PLACEMENT.update({
-    "U3": (16.39, 23, 90), "C9": (9.0, 33.65, 180), "C10": (9.1, 35.1, 180),
-    "R35": (22.74, 34.6, 90), "R36": (24.01, 34.6, 90),
-    "R37": (13.5, 34.6, 90), "C11": (17, 34.5, 0), "TP6": (21, 33.9, 0),
-    "J1": (14, 45, 180), "TP5": (7, 37, 0), "TP2": (49, 20.5, 0), "R4": (15, 34.6, 90), "R55": (19, 34.5, 180),
+    "U3": (16.39, 23, 90), "C9": (9.0, 34.0, 180), "C10": (9.3, 35.85, 180),
+    "R35": (22.60, 34.8, 90), "R36": (24.15, 34.8, 90),
+    "R37": (13.4, 34.6, 90), "C11": (16.6, 34.6, 270), "TP6": (20.1, 34.6, 0),
+    "J1": (14, 45, 180), "TP5": (7, 37, 0), "TP2": (49, 20.5, 0), "R4": (15.0, 34.6, 90), "R55": (18.2, 34.6, 270),
     "SW1": (35, 28, 180), "SW2": (53, 17, 0), "TP4": (30, 30, 0),
     "R5": (53, 13, 0), "TP7": (58, 15.15, 0), "R6": (48, 9, 0), "D1": (48, 11, 0),
     "R54": (28, 15, 270), "J2": (5, 78, 0),
@@ -353,7 +413,7 @@ def _place_references(items, width=BOARD_W, height=BOARD_H, obstacles=()):
             for pb in near_placed:
                 ov = _rect_overlap(tbox, pb, margin=0.15)
                 if ov > 0:
-                    score += 80.0 + ov * 40.0
+                    score += 400.0 + ov * 40.0
             if best_score is None or score < best_score:
                 best_score = score
                 best = (tx, ty, w, h, tang)
@@ -415,7 +475,21 @@ def build(include_routes=False, *, fetap=False):
     fid_pad = '(pad "" smd circle (at 0 0) (size 2 2) (layers "F.Cu" "F.Mask"))'
     ref_items = [(ref, *placement[ref], body) for ref, _, _, _, _, body in part_bodies]
     ref_items += [(f"FID{i}", fx, fy, 0, [fid_pad]) for i, (fx, fy) in enumerate(fiducials, start=1)]
-    ref_pos = _place_references(ref_items, w, h, obstacles)
+    ref_obstacles = list(obstacles) if fetap else [*obstacles, BOARD_SILK_BOX]
+    ref_pos = _place_references(ref_items, w, h, ref_obstacles)
+    if not fetap:
+        silk_polys, silk_texts = board_silkscreen()
+        for poly in silk_polys:
+            pts_s = " ".join(f"(xy {x:.4f} {y:.4f})" for x, y in poly)
+            out.append(
+                f'  (gr_poly (pts {pts_s}) (stroke (width 0) (type solid)) (fill solid) (layer "F.SilkS"))'
+            )
+        for item in silk_texts:
+            out.append(
+                f'  (gr_text {gs.q(item["content"])} (at {item["x"]:.3f} {item["y"]:.3f} 0) (layer "F.SilkS")'
+                f' (effects (font (size {item["height"]:g} {item["width"]:g}) (thickness {item["stroke"]:g}))'
+                ' (justify left)))'
+            )
 
     for ref, skey, value, fpname, conns, body in part_bodies:
         cx, cy, rot = placement[ref]
@@ -450,7 +524,7 @@ def build(include_routes=False, *, fetap=False):
                 f' (xy {x1:g} {y1:g}) (xy {x0:g} {y1:g}))))'),
             ]
         # Dense groups have no legible space for a second reference.
-        fab_refs = {"R51", "TP4", "FB2", "R22", "R43", "R41"}
+        fab_refs = {"R51", "TP4", "FB2", "R22", "R43", "R41", "R36", "TP12", "TP13", "TP14", "TP15"}
         ref_layer = "F.Fab" if not fetap and ref in fab_refs else "F.SilkS"
         out += [f'  (footprint {gs.q("jlc:" + fpname)} (layer "F.Cu")',
                 f'    (uuid {gs.q(gs.uid("fp", ref))})',
@@ -477,7 +551,7 @@ def build(include_routes=False, *, fetap=False):
             pts = t["points"]
             for (ax, ay), (bx, by) in pairwise(pts):
                 out.append(f'  (segment (start {ax:.4f} {ay:.4f}) (end {bx:.4f} {by:.4f})'
-                           f' (width {t["width"]:.3f}) (layer {gs.q(t["layer"])}) (net {nc}))')
+                           f' (width {t["width"]:.4f}) (layer {gs.q(t["layer"])}) (net {nc}))')
         for v in routes["vias"]:
             vx, vy = v["at"]
             nc = code[v["net"]]

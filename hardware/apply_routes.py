@@ -214,6 +214,62 @@ def check_design(board):
         print("Non-blocking silkscreen clearance findings remain for review.")
 
 
+def set_board_silkscreen(board):
+    """Ensure the top silkscreen revision, date, title, and logo exist natively in PCBcraft."""
+    silk_layer = board.layers["Front silkscreen"]
+    polygons, texts = gb.board_silkscreen()
+    expected_polys = [[pt(x, y) for x, y in poly] for poly in polygons]
+    expected_texts = [
+        (
+            [pt(item["x"], item["y"])],
+            nm(item["stroke"]),
+            {
+                "content": item["content"],
+                "height_nm": nm(item["height"]),
+                "width_nm": nm(item["width"]),
+                "rotation_mdeg": 0,
+                "horizontal": "start",
+                "vertical": "middle",
+                "mirrored": False,
+            },
+        )
+        for item in texts
+    ]
+
+    existing_silk = [d for d in board.existing["drawings"] if d["layer"] == silk_layer]
+    # Remove any partial/mismatched board-level top silkscreen drawings from KiCad import before adding exact ones.
+    keep_poly_idx = set()
+    keep_text_idx = set()
+    to_delete = []
+    for d in existing_silk:
+        matched = False
+        if d.get("closed") and d.get("filled") and not d.get("text"):
+            for i, pts in enumerate(expected_polys):
+                if i not in keep_poly_idx and d.get("points") == pts:
+                    keep_poly_idx.add(i)
+                    matched = True
+                    break
+        elif d.get("text") and not d.get("closed"):
+            for i, (pts, stroke_nm, text_spec) in enumerate(expected_texts):
+                if (i not in keep_text_idx and d.get("points") == pts
+                        and d.get("stroke_nm") == stroke_nm and d.get("text") == text_spec):
+                    keep_text_idx.add(i)
+                    matched = True
+                    break
+        if not matched:
+            to_delete.append(d["id"])
+
+    if to_delete:
+        board.run("pcb.delete", items={"drawings": to_delete})
+    for i, pts in enumerate(expected_polys):
+        if i not in keep_poly_idx:
+            board.run("pcb.add_drawing", layer=silk_layer, points=pts, closed=True, filled=True)
+    for i, (pts, stroke_nm, text_spec) in enumerate(expected_texts):
+        if i not in keep_text_idx:
+            board.run("pcb.add_drawing", layer=silk_layer, points=pts, closed=False,
+                      stroke_nm=stroke_nm, text=text_spec)
+
+
 def apply(mcp, existing_routes, initialize_baseline=False):
     board = Board(mcp)
     validate_antenna_keepout(board)
@@ -225,6 +281,7 @@ def apply(mcp, existing_routes, initialize_baseline=False):
     exclude_test_points(board)
     set_paste_windows(board)
     set_via_finish(board)
+    set_board_silkscreen(board)
     board.refresh()
     # Zone fill is an in-memory cache. Inspect what a reopened project can reproduce.
     expected = board.saved_state()
