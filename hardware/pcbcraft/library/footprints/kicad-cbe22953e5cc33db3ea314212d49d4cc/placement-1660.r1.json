@@ -1,0 +1,94 @@
+{
+  "format": "pcbcraft-footprint/22",
+  "library": "kicad-cbe22953e5cc33db3ea314212d49d4cc",
+  "id": "placement-1660",
+  "revision": 1,
+  "name": "TestPoint_Pad_D1.0mm",
+  "license": "NOASSERTION",
+  "source": {
+    "kind": "kicad-board",
+    "reference": "jlc:TestPoint_Pad_D1.0mm",
+    "locator": "0db3afad-2274-5166-82f7-66b5b8938a9e"
+  },
+  "pads": [
+    {
+      "number": "1",
+      "center": {
+        "x_nm": 0,
+        "y_nm": 0
+      },
+      "width_nm": 1000000,
+      "height_nm": 1000000,
+      "rotation": 0,
+      "shape": "circle",
+      "copper": "component_side",
+      "pad_stack": {
+        "mounting_paste": {
+          "kind": "omitted"
+        }
+      }
+    }
+  ],
+  "fields": [
+    {
+      "id": "field-2",
+      "name": "Value",
+      "value": "VBST_IN",
+      "visible": true,
+      "role": "value"
+    }
+  ],
+  "graphics": [],
+  "artwork": [
+    {
+      "purpose": "fabrication",
+      "graphic": {
+        "geometry": {
+          "type": "circle",
+          "center": {
+            "x_nm": 0,
+            "y_nm": 0
+          },
+          "radius_nm": 800000
+        },
+        "stroke_nm": 120000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "courtyard",
+      "graphic": {
+        "geometry": {
+          "type": "circle",
+          "center": {
+            "x_nm": 0,
+            "y_nm": 0
+          },
+          "radius_nm": 900000
+        },
+        "stroke_nm": 50000,
+        "fill": "none"
+      }
+    },
+    {
+      "purpose": "silkscreen",
+      "graphic": {
+        "geometry": {
+          "type": "circle",
+          "center": {
+            "x_nm": 0,
+            "y_nm": 0
+          },
+          "radius_nm": 860000
+        },
+        "stroke_nm": 150000,
+        "fill": "none"
+      }
+    }
+  ],
+  "reference": "pcbcraft-technical-1",
+  "reference_offset": {
+    "x_nm": 3050000,
+    "y_nm": 443750
+  }
+}

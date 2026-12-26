@@ -15,10 +15,10 @@ Each item cites Espressif, TI, ADI, ST, Omron or JLCPCB, or is tagged **(judgmen
 
 1. **Load the current design.** Placement is in `hardware/gen_board.py` (`PLACEMENT`, `ANTENNA_KEEPOUT`, `FIDUCIALS`, `J1_SHELL_KEEPOUT`) and parts are in `hardware/gen_schematic.py`. Routes are in `hardware/routes.json`. Routing rules are in `hardware/autoroute.py`: `LAYER_COSTS`, `BCU_KEEPOUTS`, `K1_FCU_KEEPOUTS`, `FIXED_WIRES`, `FIXED_VIAS`, the stitching constants and `MIN_SEGMENT`.
 
-2. **Measure each item; do not eyeball it.** Run `python3 autoroute.py check && python3 autoroute.py audit` from `hardware/`, and write small scripts that import `autoroute` and `gen_board` (using `world_pads()`, `body_boxes()`, `stitch_vias()`, `routes.json`, `bom.csv`, and `jlcpcb-bom.csv`) to verify any additional geometric metrics:
+2. **Measure each item; do not eyeball it.** Run `python3 autoroute.py check && python3 autoroute.py audit` from `hardware/`, and write small scripts that import `autoroute` and `gen_board` (using `world_pads()`, `body_boxes()`, `vias_over_smd_pads()`, `routes.json`, `bom.csv`, and `jlcpcb-bom.csv`) to verify any additional geometric metrics:
    - bottom-layer track length share and connected `B.Cu` runs (`> 10 mm`), plus `BCU_KEEPOUTS` violations (`0`);
    - bottom pour connectivity;
-   - vias inside pads (only the intended exposed-pad vias of `U3.41`/`U4.21`/`U6.7`/`U7.9` may be there);
+   - vias inside pads (zero, including the exposed GND pads of `U3.41`/`U4.21`/`U6.7`/`U7.9`);
    - clearances (`≥ 0.2 mm`);
    - track widths (`≥ 0.15 mm`);
    - copper in `ANTENNA_KEEPOUT`, `H1–H4 r=3.5 mm`, `J1` shell `F.Cu`, and `K1` keepouts (none allowed);
@@ -33,9 +33,11 @@ Each item cites Espressif, TI, ADI, ST, Omron or JLCPCB, or is tagged **(judgmen
 
    Report all 45 items, not only failures.
 
-4. **Fix failures in the generators.** Change `gen_schematic.py`, `gen_board.py` or `autoroute.py`; never hand-edit generated files. Then regenerate, re-route if routing changed, re-import into `hardware/pcbcraft/`, and confirm PCBcraft's design check is `total: 0` across `zones: 2` after a save and reload. See the README section "Placement and routing" for the commands.
+4. **Fix failures in the generators.** Change `gen_schematic.py`, `gen_board.py` or `autoroute.py`; never hand-edit generated files. Then regenerate, re-route if routing changed, re-import into `hardware/pcbcraft/`, and confirm that all three ground zones refill and PCBcraft reports no electrical or copper clearance findings after save and reload. Review silkscreen clearances against the manufacturer’s rule. See the README section "Placement and routing" for the commands.
 
-## Measured baseline (`HEAD`)
+For the routed FeTAp board, see the current layout summary in [checklist.md](checklist.md#fetap-791-1-routed-board).
+
+## Historical rectangular-board baseline
 
 - **Schematic & BOM:** `158` parts (`142` assembled JLC parts across `61` BOM rows: `111` Basic, `31` Extended; `16` unassembled: `R12` DNP + `TP1–TP15`), `98` nets.
 - **Stackup & Routing:** 4-layer `JLC04161H-7628` (`1.6 mm`, `In1.Cu` & `In2.Cu` 100 % solid GND planes, `0` inner-layer traces); `1157` tracks (`1157` segments), `247` vias (`153` GND, `94` signal; `21` EP fixed + `113` `FIXED_VIAS` + grid/edge/return stitching). Length: `F.Cu = 2523.63 mm`, `B.Cu = 478.85 mm (15.95 %)`, `In1.Cu = 0.00 mm`, `In2.Cu = 0.00 mm`, `Total = 3002.48 mm`.
@@ -79,4 +81,4 @@ The boost (`U5` TPS2553 with `R38 = 68 kΩ` / `C37 = 4.7 µF 25 V`, `U6` TPS6117
 - PCBcraft zone fill fails on track segments shorter than `0.1 mm`. `MIN_SEGMENT` in `autoroute.py` removes them, so keep it.
 - Freerouting is nondeterministic. A run sometimes leaves 1–2 connections unrouted, so re-run until it reports 0 incomplete connections.
 - Freerouting's rounded coordinates can leave a via a few µm inside the `0.2 mm` clearance; `nudge_vias` in `autoroute.py` moves it out, because PCBcraft checks to the nanometre.
-- `routing-preview.png` does not draw the GND pours. Judge plane integrity from a pour computation or PCBcraft zone refill (`zones: 2`, `total: 0`), not from the picture.
+- `routing-preview.png` does not draw the GND pours. Verify plane integrity with a PCBcraft zone refill.

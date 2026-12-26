@@ -166,16 +166,18 @@ Researched 2026-12-01; board upgraded to 4-layer and re-audited 2026-12-07 at `H
 
 ---
 
-## FeTAp 791-1 routed board (2026-12-24)
+## FeTAp 791-1 routed board
 
-These figures supersede the rectangular-board numbers below and in the items wherever they differ. Only the values listed here were re-measured.
+These figures supersede the historical rectangular-board measurements.
 
 - **Parts:** `156` schematic parts, `96` nets, `139` JLC placements in `56` BOM rows. All chip passives are `0603` or larger.
-- **Copper:** `1085` segments, `264` vias (`21` filled and capped, `243` tented); `0` inner-layer tracks.
-- **Checks:** `0` placement problems and `0` keepout intrusions; min via-to-track `0.2000 mm`, min edge `0.6328 mm`, `0` vias in SMD pads; `0` analog-zone intrusions; KiCad 9 refill/DRC `0` unconnected, only footprint-library warnings; PCBcraft `113` silkscreen warnings only.
+- **Copper:** `1095` segments, `254` tented vias and `0` inner-layer tracks. U3, U4, U6 and U7 use 4, 3, 2 and 2 adjacent ground vias. No plated via drill intersects a mask or paste opening. The 11 new vias have at least 0.3519 mm land-to-mask clearance. Confirm ordinary mask coverage for closer legacy vias if JLCPCB defaults to plugging.
+- **Checks:** `0` placement problems and `0` keepout intrusions; min via-to-track `0.2000 mm`, min edge `0.6328 mm`, `0` vias in SMD pads; `0` analog-zone intrusions; KiCad 9 refill/DRC `0` unconnected, only footprint-library warnings; PCBcraft reports zero ERC and DRC findings after moving crowded footprint outlines off the production legend.
 - **Signals:** USB `18.23/19.18 mm` on `F.Cu`; `I2S_MCLK` `77.49 mm` (`36.67 mm` `B.Cu`), `1.86 mm` from `CODEC_MICP` on `F.Cu` and crossing under it on `B.Cu` with both ground planes between; `10` analog `B.Cu` crossing pairs.
 - **Module decoupling (accepted):** from `U3.2`, `C9` (`10 µF`) is `2.56 mm` and `C10` (`100 nF`) `4.28 mm` (`3.43 mm` with `0402`), on a short stub from the trunk. Swapping them does not fit beside `TP5`.
-- **Silkscreen:** name, `REV A`, date and logo near `(55–78, 45–50)`. `R36` and `TP12–TP15` references are on `F.Fab` because the `0603` parts leave no legible space.
+- **Silkscreen:** name, `REV A`, date and logo near `(55–78, 45–50)`. PCBcraft passes the 0.25 mm legend-to-mask rule. Pin-1 dots, cathode bars and test-point rings were checked in the top legend Gerber. `R36` and `TP12–TP15` references are on `F.Fab` because the `0603` parts leave no legible space.
+
+- **Prototype validation:** Check U3 temperature during sustained Wi-Fi TX, U6 and U7 temperatures during repeated bell ringing, and codec noise in the closed enclosure.
 
 ## Rectangular board audit summary (superseded)
 

@@ -18,12 +18,10 @@ OUT = os.path.join(HERE, "board-3d.html")
 NUM = r"(-?[0-9.]+)"
 
 
-def footprint_geometry(fpname):
+def footprint_geometry(ref, kind, fpname):
     """Courtyard box and silkscreen line segments, in footprint coordinates."""
     crt, silk = [], []
-    for line in gb.load(fpname):
-        if not line.startswith("(fp_"):
-            continue
+    for line in gb.production_footprint(ref, kind, gb.load(fpname)):
         layer = re.search(r'\(layer "?([^" )]+)', line)
         layer = layer.group(1) if layer else ""
         pts = [(float(x), float(y)) for x, y in re.findall(rf"\((?:start|end|xy) {NUM} {NUM}\)", line)]
@@ -45,7 +43,7 @@ def model():
         if fpname not in BODY:
             continue  # test points: pads only
         style, height = BODY[fpname]
-        box, lines = footprint_geometry(fpname)
+        box, lines = footprint_geometry(ref, kind, fpname)
         local_pads = []
         for line in gb.load(fpname):
             m = re.match(rf'\(pad "[^"]*" \S+ \S+ \(at {NUM} {NUM}', line)
@@ -54,11 +52,7 @@ def model():
         parts.append({"ref": ref, "value": value, "style": style, "h": height, "x": cx, "y": cy, "r": r,
                       "box": [round(v, 3) for v in box], "pads": local_pads,
                       "tht": any(p["drill"] for p in world if p["ref"] == ref)})
-        if kind in {"R", "C"}:
-            continue
         for (x0, y0), (x1, y1) in lines:
-            if ref == "U3" and min(y0, y1) < -16.3:
-                continue
             p0, p1 = a.rot(x0, y0, r), a.rot(x1, y1, r)
             silk.append([round(cx + p0[0], 3), round(cy + p0[1], 3), round(cx + p1[0], 3), round(cy + p1[1], 3)])
     pads = [{k: (round(v, 3) if isinstance(v, float) else v) for k, v in p.items() if k in
