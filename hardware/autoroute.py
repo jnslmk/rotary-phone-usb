@@ -72,6 +72,12 @@ FIDUCIAL_CLEARANCE = 2.0
 MODULE_MARGIN, CODEC_MARGIN, USB_MARGIN = 3.0, 6.0, 3.0
 BELL_MARGIN = 2.0
 FIXED_VIAS = [
+    # Exposed-pad ground vias outside the solder-mask openings.
+    ("GND", 12.7, 24.5), ("GND", 17.75, 24.5),  # U3
+    ("GND", 12.7, 25.9), ("GND", 17.75, 25.9),
+    ("GND", 42.6, 34.9), ("GND", 47.55, 34.4), ("GND", 47.05, 39.1),  # U4
+    ("GND", 78.5, 58.52), ("GND", 78.5, 61.5),  # U6
+    ("GND", 70.25, 68.8), ("GND", 70.9, 69.45),  # U7
     ("+5V", 62.2, 74.4),
     ("GND", 66.5, 61.1),
     ("GND", 71.1, 58.0),
@@ -163,6 +169,20 @@ FIXED_VIAS = [
     ("BELL_B", 84.4, 72.25),
 ]
 FIXED_WIRES = [
+    # Join the nine U3 ground lands, with the drills beyond the side lands.
+    ("GND", "F.Cu", 0.8, [(13.82, 23.1), (13.82, 24.5)]),
+    ("GND", "F.Cu", 0.8, [(15.22, 23.1), (15.22, 24.5)]),
+    ("GND", "F.Cu", 0.8, [(16.62, 23.1), (16.62, 24.5)]),
+    ("GND", "F.Cu", 0.8, [(12.7, 24.5), (17.75, 24.5)]),
+    ("GND", "F.Cu", 0.8, [(12.7, 25.9), (17.75, 25.9)]),
+    ("GND", "F.Cu", 0.8, [(15.22, 24.5), (15.22, 25.9)]),
+    # U4's existing exposed-pad ties reach ground pins 5, 10 and 20.
+    ("GND", "F.Cu", 0.18, [(46.5, 36.2), (47.55, 34.4)]),
+    ("GND", "F.Cu", 0.18, [(45.8, 38.5), (47.05, 39.1)]),
+    # U6 and U7 need short, wide connections into the planes.
+    ("GND", "F.Cu", 0.65, [(78.5, 58.52), (78.5, 61.5)]),
+    ("GND", "F.Cu", 0.8, [(68.0, 68.45), (70.25, 68.8)]),
+    ("GND", "F.Cu", 0.5, [(70.25, 68.8), (70.9, 69.45)]),
     # Keep +5V (to R10) and I2C_SDA (module to codec) out of the codec/mic area south and west of U4.
     ("+5V", "B.Cu", 0.5, [(53.45, 44.2), (53.45, 40.8), (56.5, 37.8), (56.5, 33.6), (47.5, 24.6)]),
     ("I2C_SDA", "F.Cu", 0.25, [(21.47, 31.75), (21.47, 29.8)]),
@@ -447,11 +467,6 @@ def body_boxes():
     return boxes
 
 
-def _all_fixed_vias():
-    """Return [(net, x, y)] for all pre-routed fixed vias (exposed pads + FIXED_VIAS)."""
-    return [("GND", x, y) for x, y in stitch_vias()] + list(FIXED_VIAS)
-
-
 def _seg_box_dist(a, b, box):
     x0, y0, x1, y1 = box
     if (x0 <= a[0] <= x1 and y0 <= a[1] <= y1) or (x0 <= b[0] <= x1 and y0 <= b[1] <= y1):
@@ -463,6 +478,17 @@ def _seg_box_dist(a, b, box):
 def _pad_dist(px, py, pad):
     return math.hypot(max(abs(px - pad["x"]) - pad["w"] / 2, 0.0),
                       max(abs(py - pad["y"]) - pad["h"] / 2, 0.0))
+
+
+def vias_over_smd_pads(vias, pads):
+    """Find via lands that overlap an SMD pad, including exposed GND pads."""
+    radius = VIA[0] / 2000
+    return [
+        (via["net"], via["at"], f"{pad['ref']}.{pad['pad']}")
+        for via in vias
+        for pad in pads
+        if pad["kind"] == "smd" and _pad_dist(*via["at"], pad) < radius - 1e-6
+    ]
 
 
 def check():
@@ -515,8 +541,7 @@ def check():
     # FIXED_WIRES and FIXED_VIAS checks: keepouts, pad-to-via clearance, inter-net clearance.
     vr = VIA[0] / 2000
     clr = CLEARANCE_UM / 1000
-    fixed_vias = _all_fixed_vias()
-    expose = {(round(x, 3), round(y, 3)) for x, y in stitch_vias()}
+    fixed_vias = FIXED_VIAS
     for net, vx, vy in fixed_vias:
         if _box_dist(vx, vy, gb.ANTENNA_KEEPOUT) < vr - 1e-6:
             print(f"fixed via ({net} {vx},{vy}) in antenna keepout")
@@ -528,16 +553,10 @@ def check():
             if math.hypot(vx - hx, vy - hy) - vr < HOLE_KEEPOUT_R - 1e-6:
                 print(f"fixed via ({net} {vx},{vy}) in H{i} r={HOLE_KEEPOUT_R} mm keepout")
                 problems += 1
-        if (round(vx, 3), round(vy, 3)) not in expose:
-            for p in pads:
-                if p["kind"] == "smd" and _pad_dist(vx, vy, p) - vr < 0.25 - 1e-6:
-                    print(f"fixed via ({net} {vx},{vy}) too close to SMD pad {p['ref']}.{p['pad']}: {_pad_dist(vx, vy, p) - vr:.3f} mm")
-                    problems += 1
-        else:
-            for p in pads:
-                if p["kind"] == "smd" and p["net"] != "GND" and _pad_dist(vx, vy, p) - vr < 0.25 - 1e-6:
-                    print(f"EP stitch via ({net} {vx},{vy}) too close to non-GND SMD pad {p['ref']}.{p['pad']}: {_pad_dist(vx, vy, p) - vr:.3f} mm")
-                    problems += 1
+        for p in pads:
+            if p["kind"] == "smd" and _pad_dist(vx, vy, p) - vr < 0.25 - 1e-6:
+                print(f"fixed via ({net} {vx},{vy}) too close to SMD pad {p['ref']}.{p['pad']}: {_pad_dist(vx, vy, p) - vr:.3f} mm")
+                problems += 1
     # Check bottom connector body gaps (>= 2.0 mm; J7 <-> J3 >= 2.5 mm).
     for a, b, req in (("J4", "J5", 2.0), ("J5", "J6", 2.0), ("J6", "J7", 2.0), ("J7", "J3", 2.5)):
         ba, bb = boxes[a], boxes[b]
@@ -600,25 +619,6 @@ def check():
             problems += 1
     print(f"{problems} placement problems")
     return problems
-
-
-def stitch_vias():
-    """Ground vias inside the exposed pads of the ESP32 module, codec, boost, and H-bridge (fixed before routing).
-
-    The module footprint already carries nine via pads in its pad 41; the codec pad (1.7 mm) gets four
-    vias at its corners, 0.9 mm apart; TPS61170 EP (1.0 x 1.6 mm) gets two vias 0.9 mm apart vertically;
-    DRV8871 EP (3.2 x 2.5 mm) gets a 3x2 grid of six thermal vias.
-    """
-    vias = [(p["x"], p["y"]) for p in world_pads() if (p["ref"], p["pad"]) == ("U3", "41")]
-    for p in world_pads():
-        if (p["ref"], p["pad"]) == ("U4", "21"):
-            vias += [(p["x"] + dx, p["y"] + dy) for dx in (-0.45, 0.45) for dy in (-0.45, 0.45)]
-        elif (p["ref"], p["pad"]) == ("U6", "7"):
-            vias += [(p["x"], p["y"] + dy) for dy in (-0.45, 0.45)]
-        elif (p["ref"], p["pad"]) == ("U7", "9"):
-            xs, ys = ((-0.95, 0.0, 0.95), (-0.50, 0.50)) if p["w"] >= p["h"] else ((-0.50, 0.50), (-0.95, 0.0, 0.95))
-            vias += [(p["x"] + dx, p["y"] + dy) for dx in xs for dy in ys]
-    return vias
 
 
 def _seg_dist(px, py, ax, ay, bx, by):
@@ -846,7 +846,7 @@ def write_dsn():
                    f' (circuit (use_via "via{d}"){f" (use_layer {USB_LAYER})" if cls == "usb" and USB_LAYER else ""}) (rule (width {WIDTH_UM[cls]}) (clearance {CLEARANCE_UM})))')
     out.append('  )')
     out.append('  (wiring')
-    for net, x, y in _all_fixed_vias():
+    for net, x, y in FIXED_VIAS:
         out.append(f'    (via "via{d}" {um(x)} {-um(y)} (net "{net}") (type fix))')
     for net, layer, width, pts in FIXED_WIRES:
         coords = " ".join(f"{um(x)} {-um(y)}" for x, y in pts)
@@ -1240,7 +1240,7 @@ def prune_stubs(tracks, vias, pads):
 
 
 def write_routes():
-    """routes.json from the Freerouting session plus the fixed exposed-pad vias and ground stitching."""
+    """Write routes.json from the Freerouting session, fixed copper and ground stitching."""
     ses_tracks, vias = read_ses()
     fixed_tracks = [{"net": net, "layer": layer, "width": width, "points": [tuple(p) for p in pts]}
                     for net, layer, width, pts in FIXED_WIRES]
@@ -1251,12 +1251,11 @@ def write_routes():
     for t in tracks:
         clean_track(t, tracks, vias, pads)
     tracks = _dedup_segments([t for t in tracks if len(t["points"]) > 2 or math.dist(*t["points"]) >= MIN_SEGMENT])
-    all_fixed = _all_fixed_vias()
-    fixed = {(round(x, 3), round(y, 3)) for _, x, y in all_fixed}
+    fixed = {(round(x, 3), round(y, 3)) for _, x, y in FIXED_VIAS}
     print(f"vias nudged to clearance: {nudge_vias(tracks, vias, fixed)}")
     print(f"segments < {MIN_SEGMENT:g} mm: {before} before cleaning, {short_segments(tracks)} after")
     known = {(round(v["at"][0], 3), round(v["at"][1], 3)) for v in vias}
-    for net, x, y in all_fixed:
+    for net, x, y in FIXED_VIAS:
         if (round(x, 3), round(y, 3)) in known:
             continue
         # A signal via the session routed past joins only one layer: leave it out.
@@ -1267,6 +1266,9 @@ def write_routes():
     prune_stubs(tracks, vias, pads)
     stitching = ground_stitching(tracks, vias)
     vias += [{"net": "GND", "at": (x, y)} for x, y in stitching]
+    overlaps = vias_over_smd_pads(vias, pads)
+    if overlaps:
+        raise RuntimeError(f"Via lands overlap SMD pads: {overlaps}")
     with open(ROUTES, "w") as f:
         json.dump({"tracks": tracks, "vias": vias}, f, indent=1)
     print(f"{len(tracks)} tracks, {len(vias)} vias ({len(stitching)} ground stitching) -> {ROUTES}")
@@ -1459,15 +1461,7 @@ def audit():
             for a, b in zip(t["points"], t["points"][1:]):
                 min_via_track_clr = min(min_via_track_clr, _seg_dist(vx, vy, *a, *b) - t["width"] / 2 - vr)
     short_cnt = short_segments(tracks)
-    allowed_pad_vias = {(round(x, 3), round(y, 3)) for x, y in stitch_vias()}
-    unexpected_pad_vias = []
-    for v in vias:
-        vx, vy = v["at"]
-        if (round(vx, 3), round(vy, 3)) in allowed_pad_vias:
-            continue
-        for p in pads:
-            if p["kind"] == "smd" and _pad_dist(vx, vy, p) < vr - 1e-6:
-                unexpected_pad_vias.append((v["net"], round(vx, 3), round(vy, 3), f"{p['ref']}.{p['pad']}"))
+    pad_vias = vias_over_smd_pads(vias, pads)
     min_edge_clr = min(
         [min(edge_distance(*a), edge_distance(*b), _seg_box_dist(a, b, gb.fit.SLOT),
              min(_seg_seg_dist(a, b, c, d) for c, d in EDGES)) - t["width"] / 2
@@ -1482,9 +1476,9 @@ def audit():
         hits = sum(_seg_box_dist(a, b, box) < t["width"] / 2 for t in tracks
                    for a, b in zip(t["points"], t["points"][1:]))
         print(f"{name} intrusions: tracks={hits}, vias={sum(_box_dist(v['at'][0], v['at'][1], box) < vr for v in vias)}")
-    print(f"Min via-to-other-net-track clearance={min_via_track_clr:.4f} mm, min edge clearance={min_edge_clr:.4f} mm, short segments (<{MIN_SEGMENT:g} mm)={short_cnt}, unexpected vias in SMD pads={len(unexpected_pad_vias)}")
-    if unexpected_pad_vias:
-        print("  unexpected pad vias:", unexpected_pad_vias[:10])
+    print(f"Min via-to-other-net-track clearance={min_via_track_clr:.4f} mm, min edge clearance={min_edge_clr:.4f} mm, short segments (<{MIN_SEGMENT:g} mm)={short_cnt}, vias in SMD pads={len(pad_vias)}")
+    if pad_vias:
+        print("  pad vias:", pad_vias[:10])
     # 4-layer return-via & edge-stitching metrics
     gnd_vias = [v["at"] for v in vias if v["net"] == "GND"]
     ret_nets = ("USB_DP_EXT", "USB_DN_EXT", "I2S_MCLK", "I2S_BCLK", "I2S_LRCK", "I2S_DOUT", "I2S_DIN")

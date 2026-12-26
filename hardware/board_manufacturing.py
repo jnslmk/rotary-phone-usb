@@ -2,7 +2,6 @@
 
 from copy import deepcopy
 
-import autoroute
 from gen_schematic import iter_parts
 
 # Reference and pad: window width, height, corner radius, and pad-local offsets in mm.
@@ -60,14 +59,8 @@ def set_paste_windows(board):
 
 
 def set_via_finish(board):
-    in_pad = {(nm(x), nm(y)) for x, y in autoroute.stitch_vias()}
-    vias = [v for v in board.existing["vias"] if (v["at"]["x_nm"], v["at"]["y_nm"]) in in_pad]
-    if len(vias) != len(in_pad) or any(v["net"] != "GND" for v in vias):
-        raise RuntimeError("The expected exposed-pad GND vias are missing or on a different net")
-    in_pad_ids = {v["id"] for v in vias}
     for via in board.existing["vias"]:
-        if via["id"] not in in_pad_ids and via["protection"] not in (None, "tented"):
+        if via["protection"] not in (None, "tented"):
             raise RuntimeError(f"Via {via['id']} at {via['at']} has a finish that overrides tenting. "
                                "Clear the override or review the via recipe.")
     board.run("pcb.set_via_protection", board_default=True, protection="tented")
-    board.run("pcb.set_via_protection", vias=[v["id"] for v in vias], protection="filled_capped")

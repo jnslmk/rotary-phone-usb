@@ -285,6 +285,44 @@ def fix_pad(pad, fpname):
     return f'(pad "{number}" {kind} {shape} {rest})'
 
 
+# Coordinates in footprint millimetres. D1's cathode is pad 2.
+PIN_ONE_DOTS = {
+    "USBLC6": (-1.75, 1.15), "AP2112K": (-1.75, 1.30),
+    "WROOM": (-8.75, -9.89), "SW": (-3.00, -2.75),
+    "NMOS": (1.00, 1.85), "BAV99": (1.00, 1.85),
+    "TPS2553": (1.35, 1.75), "TPS61170": (-1.03, -1.35),
+    "DRV8871": (-2.70, 3.00),
+}
+CATHODE_BARS = {
+    "D1": ((-1.95, -0.40), (-1.95, 0.40)),
+    "D2": ((-2.73, -0.40), (-2.73, 0.40)),
+    "D3": ((-2.06, -0.90), (-1.34, -0.90)),
+    "D4": ((-2.56, 1.40), (-1.84, 1.40)),
+    "D14": ((-2.50, -0.40), (-2.50, 0.40)),
+}
+FAB_OUTLINE_KINDS = {"R", "C", "F", "L", "FB", "TVS_BI", "TP"}
+
+
+def production_footprint(ref, kind, body):
+    """Keep vendor outlines on fabrication and print clear assembly marks."""
+    move_outline = kind in FAB_OUTLINE_KINDS or kind in PIN_ONE_DOTS or ref in CATHODE_BARS
+    footprint = []
+    for line in body:
+        origin_dot = line.startswith("(fp_circle ") and "(width 0.06)" in line
+        if line.startswith("(fp_") and (move_outline or origin_dot):
+            line = line.replace("F.SilkS", "F.Fab")
+        footprint.append(line)
+    if kind in PIN_ONE_DOTS:
+        x, y = PIN_ONE_DOTS[kind]
+        footprint.append(f'(fp_circle (center {x:g} {y:g}) (end {x + 0.1:g} {y:g}) (layer F.SilkS) (width 0.2))')
+    if ref in CATHODE_BARS:
+        (x0, y0), (x1, y1) = CATHODE_BARS[ref]
+        footprint.append(f'(fp_line (start {x0:g} {y0:g}) (end {x1:g} {y1:g}) (layer F.SilkS) (width 0.2))')
+    if kind == "TP":
+        footprint.append('(fp_circle (center 0 0) (end 0.86 0) (layer F.SilkS) (width 0.15))')
+    return footprint
+
+
 def rotate_pad(line, rot):
     """KiCad board files store pad angles including the footprint rotation."""
     if not rot:
@@ -478,6 +516,8 @@ def build(include_routes=False, *, fetap=False):
     ref_obstacles = list(obstacles) if fetap else [*obstacles, BOARD_SILK_BOX]
     ref_pos = _place_references(ref_items, w, h, ref_obstacles)
     if not fetap:
+        # Leave space for the codec clamp's pin-1 dot.
+        ref_pos["D7"] = (0.31, 3.05, 0)
         silk_polys, silk_texts = board_silkscreen()
         for poly in silk_polys:
             pts_s = " ".join(f"(xy {x:.4f} {y:.4f})" for x, y in poly)
@@ -495,6 +535,8 @@ def build(include_routes=False, *, fetap=False):
         cx, cy, rot = placement[ref]
         rx, ry, rang = ref_pos[ref]
         pads = []
+        if not fetap:
+            body = production_footprint(ref, skey, body)
         for line in body:
             if line.startswith("(pad "):
                 match = re.match(r'\(pad "([^"]*)"', line)
@@ -505,12 +547,6 @@ def build(include_routes=False, *, fetap=False):
                 if net:
                     line = line[:-1] + f" (net {code[net]} {gs.q(net)}))"
                 line = rotate_pad(line, rot)
-            # EasyEDA origin dots sit inside solder-mask openings. Keep these
-            # 60 µm construction marks on the fabrication drawing.
-            if not fetap and (skey in {"R", "C"} or (ref == "U3" and "-16.3" in line)):
-                line = line.replace("F.SilkS", "F.Fab")
-            if not fetap and line.startswith("(fp_circle ") and "(width 0.06)" in line:
-                line = line.replace("F.SilkS", "F.Fab")
             if not fetap and line.startswith("(fp_arc "):
                 line = modern_arc(line)
             pads.append("    " + line)

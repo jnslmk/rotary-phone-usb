@@ -260,7 +260,7 @@ def set_board_silkscreen(board):
             to_delete.append(d["id"])
 
     if to_delete:
-        board.run("pcb.delete", items={"drawings": to_delete})
+        board.run("pcb.delete_items", items={"drawings": to_delete})
     for i, pts in enumerate(expected_polys):
         if i not in keep_poly_idx:
             board.run("pcb.add_drawing", layer=silk_layer, points=pts, closed=True, filled=True)
@@ -275,6 +275,9 @@ def apply(mcp, existing_routes, initialize_baseline=False):
     validate_antenna_keepout(board)
     with open(autoroute.ROUTES, encoding="utf-8") as stream:
         routes = json.load(stream)
+    overlaps = autoroute.vias_over_smd_pads(routes["vias"], autoroute.world_pads())
+    if overlaps:
+        raise RuntimeError(f"Via lands overlap SMD pads: {overlaps}")
     apply_geometry(board, routes, existing_routes)
     if initialize_baseline:
         board.run("pcb.initialize_update_baseline")
