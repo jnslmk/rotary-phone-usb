@@ -193,9 +193,9 @@ The hardware is the same for every mode.
 
 ## PCB
 
-Edit parts and nets in `hardware/gen_schematic.py` and placement in `hardware/gen_board.py`. Use the official [PCBcraft CLI 0.3.0 release](https://github.com/tangency-labs/pcbcraft/releases/tag/v0.3.0) (on `mini-pc`, `nas-ansible` installs it) and a fresh import destination. Use `--initialize-baseline` only once, after verifying the newly imported schematic and package choices. It adopts them for native connectivity checks.
+Make PCB design changes in [PCBcraft](hardware/pcbcraft) as described in [AGENTS.md](AGENTS.md). The [split battery retrofit](hardware/fetap-battery-split/README.md) has its own native projects.
 
-If you change placement or connectivity, regenerate `routes.json` with the routing commands in the next section before rebuilding.
+To reproduce the archived REV A generation and import, use the commands below with a fresh import destination and the official [PCBcraft CLI 0.3.0 release](https://github.com/tangency-labs/pcbcraft/releases/tag/v0.3.0). On `mini-pc`, `nas-ansible` installs it. Use `--initialize-baseline` once after verifying the imported schematic and package mappings.
 
 ```sh
 cd hardware
@@ -230,12 +230,11 @@ The ESP32 antenna faces the left edge. J1, the upright headers, relay, bell indu
 
 Before applying power, meter the actual harness against a USB breakout, including both CC resistances. Before cutting the lower rear wall, check the 175 mm harness reaches without crossing the antenna or moving arms. Allow for the bezel, 14 mm nut across flats, 16.5 mm body and wire bend. The specified opening is 11–13.5 mm through at most 7 mm of plastic. Test both plug orientations, enumeration, flashing and recovery, then audio, CDC and bell load.
 
-The checked-in Specctra session records the selected grid-routed paths. Rebuild with `routes` to combine these with the fixed paths and stitching. The optional Freerouting command replaces the session and can produce a different or incomplete result.
+The archived REV A Specctra session records the selected grid-routed paths. For historical reproduction, `routes` combines these with the fixed paths and stitching.
 
 ```sh
 python3 autoroute.py check    # placement, keepouts, connector gaps, and FIXED_WIRES clearance check
 python3 autoroute.py dsn      # write kicad-src/rotary-phone.dsn
-# Optional fresh search only after saving the current session: python3 autoroute.py route
 python3 autoroute.py routes   # rewrite routes.json from kicad-src/rotary-phone.ses (cleaning/stitching only)
 python3 autoroute.py audit    # print track/via, width, USB, audio, keepout, and clearance metrics
 ```
@@ -248,7 +247,7 @@ The top silkscreen carries the board name, revision, date and logo. `BOARD_REV`,
 
 `apply_routes.py` configures the four-layer JLCPCB stackup and ground pours, applies the assembly settings, and checks PCBcraft's routed copper and nets against `routes.json`. With `--existing-routes`, it keeps matching imported tracks and vias. PCBcraft's KiCad importer skips the source pours because their island-area threshold cannot be imported. The script adds the three native GND pours (`Inner 1`, `Inner 2`, `Bottom`), refills them, runs `pcb.check_design`, and verifies full `pcb.export_fabrication` output before saving. Top stays pour-free over the continuous `Inner 1` GND plane so dense 0603 pad gaps do not create sub-micron slivers.
 
-If you import a placement-only board from `gen_board.py`, omit `--existing-routes` to apply the tracks and vias over MCP. Regenerate and reimport older boards that lack the native U3 antenna rule. The headless script saves after route, fill, and electrical validation, then reopens the project to verify the save. Use `--dry-run` to perform the same checks without writing the project.
+For a historical placement-only REV A import, omitting `--existing-routes` applies the recorded tracks and vias over MCP. The headless script saves after route, fill, and electrical validation, then reopens the project to verify the save. Use `--dry-run` to perform the same checks without writing the project.
 
 ```sh
 python3 apply_routes.py --project pcbcraft-new --existing-routes --dry-run
