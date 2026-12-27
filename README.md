@@ -12,6 +12,8 @@ The board also reads the original rotary dial and rings the original bell. See [
 
 Use the [printable fit models](hardware/fit-models/README.md) and [PCB pre-order checklist](docs/pcb-preorder-checklist.md) to sign off the donor phone and fabrication files.
 
+See [FeTAp prototype sourcing and antenna choice](docs/fetap-prototype-sourcing.md) for the compact-board quotes, hidden antenna fit and battery planning.
+
 The [routed board](hardware/kicad-src/rotary-phone.kicad_pcb) and [PCBcraft project](hardware/pcbcraft) use the accepted trial 5 profile, slot, drills and eight GU lands. The [unrouted fit coupon](hardware/kicad-src/rotary-phone-fetap-fit.kicad_pcb) retains its original USB socket and component layout for comparison.
 
 Print the [A4 template](hardware/fetap-fit.svg) and verify both 50 mm lines. With the bells on the right, align the eight switch pins. Check the two large holes, centre hole, 20 × 5.5 mm slot and bell clearance against the original. Check the switch body, cradle travel and USB plug access in the case before routing.
