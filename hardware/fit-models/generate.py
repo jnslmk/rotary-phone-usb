@@ -33,7 +33,7 @@ def hole(x, y, d, z0=-1, z1=6):
     return m.Manifold.cylinder(z1-z0, d/2, quality=40).translate((x, y, z0))
 
 
-def holder():
+def holder(microsd_access=False):
     x0, y0, x1, y1 = PCB_X, PCB_Y, PCB_X + PCB_W, PCB_Y + PCB_H
     # The GU plate sits directly on the original boss faces at the
     # original PCB underside datum.
@@ -78,6 +78,14 @@ def holder():
         mount -= box(x-1.35, y1-1.2, x+1.35, y1+1.6, .30, 1.30)
     for x, y, _ in fit.HOLES[:2]:
         mount -= hole(x, y, BOSS_HOLE)
+    if microsd_access:
+        # J12 is on the rear, with its mouth facing the long edge at PCB y=48.
+        # Open the underside between the tie ledges. Keep the cross rail on
+        # the component side of the seating plane, above the card path.
+        socket_x = x0 + 45
+        access = box(socket_x - 10, y1 - 2, socket_x + 10, y1 + 2, -1, SEAT_Z + .10)
+        mount -= access
+        assert (mount ^ access).volume() < 0.001
     return mount
 
 
@@ -133,6 +141,9 @@ def main():
     mount = holder()
     # Print the shared component-side face down. Flip back for the dry fit.
     export(mount.rotate((180, 0, 0)).translate((0, 82, DATUM)), "fetap-compact-holder.stl")
+    sd_mount = holder(microsd_access=True)
+    assert (compact_gauge("doit") ^ sd_mount).volume() < 0.001
+    export(sd_mount.rotate((180, 0, 0)).translate((0, 82, DATUM)), "fetap-compact-microsd-holder.stl")
     for module in ("wroom", "doit"):
         gauge = compact_gauge(module)
         assert (gauge ^ mount).volume() < 0.001
