@@ -5,6 +5,7 @@ Print the model for the PCB you intend to order. The [pre-order checklist](../..
 | Print | Fit check |
 | --- | --- |
 | [Compact holder](fetap-compact-holder.stl) | Trial GU plate and open PCB frame. Flip it after printing so the original flat print-bed face faces the components. Use the donor screws and check alignment, pin clearance and screw engagement. |
+| [Compact microSD holder](fetap-compact-microsd-holder.stl) | Trial holder for the rear microSD candidate. The opening at the y = 48 mm board edge clears the card path below the seating plane. Check push-to-eject travel and finger access with the actual socket and donor shell. |
 | [Compact WROOM gauge](fetap-compact-wroom-gauge.stl) | 65 × 48 × 1.6 mm board blank with raised clearance blocks for the WROOM module, connectors and other taller parts. Use in the compact holder with the blocks facing up. |
 | [Compact DOIT gauge](fetap-compact-doit-gauge.stl) | Same board and blocks, with the nominal DOIT body envelope. Use the real RF plug, antenna and cable for their clearance checks. |
 | [Stepped REV A outline gauge](fetap-rev-a-outline-gauge.stl) | 132.5 × 82 × 1.6 mm overall. Check the footprint, mounting holes, GU pin holes and tab slot. Place the GU shelf at the rear and the gongs on the right. Mock up component heights separately. |

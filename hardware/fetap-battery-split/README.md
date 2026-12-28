@@ -6,6 +6,32 @@ The prototype uses the four-layer 65 × 48 mm DOIT ESP32-S3 main board with a ca
 - [Two-layer power PCBcraft prototype](fetap-power-2l.pc)
 - [Four-layer power PCBcraft baseline](fetap-power.pc)
 
+## TPS63070 and microSD layout review
+
+- [Two-layer TPS63070 power candidate](fetap-power-tps63070-2l-review.pc)
+- [Four-layer main candidate with microSD](fetap-s3-main-microsd-review.pc)
+
+Both native PCBcraft candidates pass local layout checks. See the [25-point layout review](../../docs/fetap-split-layout-review.md) for the evidence and remaining fabrication gates. The candidates share the existing J9 harness pinout.
+
+The power candidate keeps the 38.3 × 46.5 mm outline and front-side SMT. U19 makes 3.3 V and U20 makes 5 V from `SYS_SWITCHED`. Each TPS63070RNMR circuit uses a shielded 1.5 µH inductor, two 10 µF bulk input capacitors, three 22 µF bulk output capacitors, one 0603 10 µF bypass at each power port, and 100 nF on VAUX. The feedback dividers use 470 kΩ/150 kΩ and 422 kΩ/80.6 kΩ. EN and PS/SYNC share a 10 kΩ feed per device. VSEL is grounded, and PG and FB2 are left open. BQ24074 charging, MAX17048, RUN/UVLO and the service interlock remain upstream. The RNM0015A has solder-mask-defined power lands and split stencil apertures on pins 9–11. Both U20 switch nodes stay on the front copper without vias. The 5 V inductor paths measure 6.90 mm and 5.88 mm. Review the stencil with the assembler and validate switch-node ringing and ceramic capacitance under bias. [TI datasheet](https://www.ti.com/lit/ds/symlink/tps63070.pdf) · [TI evaluation board guide](https://www.ti.com/lit/ug/slvuao5a/slvuao5a.pdf)
+
+The BOM replaces two Pololu modules with two TPS63070RNMR ICs (C109322), Coilcraft XFL4020-152MEC inductors (C3033018), capacitors and feedback resistors. F2 is a Littelfuse 04371.25WR 1.25 A input fuse (C99543). F3 is a SART S1206-SD-2.5A 2.5 A time-lag fuse (C183153) on the manufacturer’s nominal land pattern. The earlier $1.38 IC price is a comparison assumption. Assembly pricing depends on feeder setup and QFN inspection. [F2 part](https://www.lcsc.com/product-detail/C99543.html) · [F3 part](https://www.lcsc.com/product-detail/C183153.html)
+
+The main candidate keeps the four-layer 65 × 48 mm DOIT board. J12 is a rear-mounted Hirose DM3AT-SF-PEJM5 microSD socket with five 10 kΩ pull-ups and local 3.3 V bypass capacitors. The [microSD holder](../fit-models/fetap-compact-microsd-holder.stl) has an access opening below the seating plane. Confirm straight insertion, full ejection and rear component clearance in the installed holder. Rear SMT changes the assembly process and its cost. [Hirose socket drawing](https://www.hirose.com/en/product/p/CL0609-0031-0-00) · [Espressif SD pull-up requirements](https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/sd_pullup_requirements.html)
+
+| microSD SPI signal | DOIT GPIO |
+| --- | ---: |
+| SCK | 1 |
+| MOSI / CMD | 2 |
+| MISO / DAT0 | 13 |
+| CS / DAT3 | 18 |
+
+Playback and recording use the existing ES8311 codec and require firmware for SD mounting, file playback and microphone capture. Start validation with PCM WAV files, check playback through the handset and recordings from the handset mic, then repeat during Wi-Fi activity. Test brownouts during SD writes and confirm the behavior of USB audio and of the passive switched jack.
+
+Use a current-limited battery emulator before connecting a pack. Run Wi-Fi startup, SD writes and ringing together near the loaded cutoff. Check regulator interaction, inrush, rail droop, restart hysteresis, charger temperature and closed-shell fit. The 3.3 V and 5 V design targets of 0.8 A and 0.45 A imply about 1.8 A from the common 3.2 V supply at 85% converter efficiency. The 1.8 A estimate is 72% of F3’s nominal rating. Its specified 78 mΩ maximum cold resistance alone gives about 140 mV drop at that load. Include wiring, contacts and board copper in the cutoff and thermal measurements. Check the installed fuse’s time-current and temperature behavior and the pack’s protection before fabrication release.
+
+PCBcraft 0.3.0 reopened both candidates with zero ERC and DRC findings. The independent connectivity check matched all 256 power pads and 459 main pads against the exported Gerbers and plated drills. The power candidate’s accepted netlist preserves baseline pin connections outside A1/A2. F3, C68 and J10 have revised footprints. The main adds four connections on previously unused U3 pins. Physical fit, fuse time-current behavior, converter ripple, temperature and concurrent rail loads remain prototype gates.
+
 Use the main board’s **Split battery harness** assembly variant. F1 and U2 are wire lands in this build. Leave F1 open and use separate strain relief for the wires. The two schematic sheets marked **Legacy reference** show the earlier sidecar. Use the power-board schematic and the following connections for the current prototype.
 
 | Power J9 | Net | Main landing |
@@ -20,7 +46,7 @@ Use the main board’s **Split battery harness** assembly variant. F1 and U2 are
 | 8 | I2C_SDA_EXT | J3.4 |
 | 9 | Raw USB VBUS | F1.1 |
 
-J10 carries pack positive, pack negative, the charger NTC and a separate contact NTC. Place the pack fuse close to pack positive. J11 uses mutually exclusive host and dedicated isolated 5 V service plugs. SW3 is the wired RUN switch. Service power clamps RUN off while charging. Document the mating pins and pack polarity before connecting a cell. Keep rail and ground wires short and adjacent, and route the I²C pair near ground. A 150 mm each-way 24 AWG loop contributes about 25 mΩ before contacts and board copper. The switched I²C pull-ups are on main, and the MAX17048 responds at address `0x36` when the phone is on.
+J10 uses a top-entry JST PA B04B-PASK (C265078), rated 3 A with 22 AWG power leads. The mating housing is PAP-04V-S with SPHD-001T-P0.5 terminals. Pins 1–4 carry pack positive, pack negative, charger NTC and contact NTC. Allow for the top-entry plug and wire bend in the closed shell. Use a protected pack rated for at least 3 A continuous discharge and protect the positive lead near the cell. Board fuse F3 sits downstream of J10. Verify the pack protection and fuse clearing against the actual lead and connector. [JST PA specifications](https://jst.es/producto/pa-connector/) J11 uses mutually exclusive host and dedicated isolated 5 V service plugs. SW3 is the wired RUN switch. Service power clamps RUN off while charging. Document the mating pins and pack polarity before connecting a cell. Keep rail and ground wires short and adjacent, and route the I²C pair near ground. A 150 mm each-way 24 AWG loop contributes about 25 mΩ before contacts and board copper. The switched I²C pull-ups are on main, and the MAX17048 responds at address `0x36` when the phone is on.
 
 ## Cost comparison
 
