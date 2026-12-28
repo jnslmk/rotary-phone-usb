@@ -72,13 +72,18 @@ def holder(microsd_access=False):
         mount += box(x-3, y0-1.9, x+3, y0+1.1, 0, SEAT_Z)
         # Straight ties loop through these under-rail tunnels and over
         # only the board's edge band. No flexure or PCB holes required.
-        mount -= box(x-1.35, y0-2.2, x+1.35, y0+1.2, .30, 1.30)
+        tie_x = x + 1 if microsd_access and x == 20 else x
+        mount -= box(tie_x-1.35, y0-2.2, tie_x+1.35, y0+1.2, .30, 1.30)
     for x in (6, x1-4):
         mount += box(x-3, y1-1.1, x+3, y1+1.4, 0, SEAT_Z)
         mount -= box(x-1.35, y1-1.2, x+1.35, y1+1.6, .30, 1.30)
     for x, y, _ in fit.HOLES[:2]:
         mount -= hole(x, y, BOSS_HOLE)
     if microsd_access:
+        # Rear J13 courtyard spans board x=8.55..15.85 and starts at y=1.425.
+        # Recess the overlapping shelf tip by 1 mm. The shifted tie tunnel
+        # leaves 0.4 mm of material between its side and the relief.
+        mount -= box(x0 + 14, y0 + .10, x0 + 17.25, y0 + 1.2, -1, SEAT_Z + .10)
         # J12 is on the rear, with its mouth facing the long edge at PCB y=48.
         # Open the underside between the tie ledges. Keep the cross rail on
         # the component side of the seating plane, above the card path.
