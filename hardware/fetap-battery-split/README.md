@@ -46,7 +46,11 @@ Use the main board’s **Split battery harness** assembly variant. F1 and U2 are
 | 8 | I2C_SDA_EXT | J3.4 |
 | 9 | Raw USB VBUS | F1.1 |
 
-J10 uses a top-entry JST PA B04B-PASK (C265078), rated 3 A with 22 AWG power leads. The mating housing is PAP-04V-S with SPHD-001T-P0.5 terminals. Pins 1–4 carry pack positive, pack negative, charger NTC and contact NTC. Allow for the top-entry plug and wire bend in the closed shell. Use a protected pack rated for at least 3 A continuous discharge and protect the positive lead near the cell. Board fuse F3 sits downstream of J10. Verify the pack protection and fuse clearing against the actual lead and connector. [JST PA specifications](https://jst.es/producto/pa-connector/) J11 uses mutually exclusive host and dedicated isolated 5 V service plugs. SW3 is the wired RUN switch. Service power clamps RUN off while charging. Document the mating pins and pack polarity before connecting a cell. Keep rail and ground wires short and adjacent, and route the I²C pair near ground. A 150 mm each-way 24 AWG loop contributes about 25 mΩ before contacts and board copper. The switched I²C pull-ups are on main, and the MAX17048 responds at address `0x36` when the phone is on.
+J10 uses the existing four through-holes as wire landings for a short JST PALR-04VF pigtail (C268097). Use SPAL-001T-P0.5 pins (C263993) in the board-side housing and mate it to the pack's JST PAP-04V-S with SPHD-001T-P0.5 sockets. Use 22 AWG stranded copper for both power leads, with 1.0–1.5 mm insulation OD at the crimps. Strap down the pigtail and both connector bodies with strain relief independent of the solder joints. Pins 1–4 carry pack positive, pack negative, charger NTC and contact NTC. Verify numbering from the mating-face drawings and continuity through the assembled harness. Use a protected pack rated for at least 3 A continuous discharge and protect the positive lead near the cell. Board fuse F3 sits downstream of J10. Verify the pack protection and fuse clearing against the actual lead and connector. [JST PA/PAL specifications](https://www.jst.fr/core/file.get?path=doc/jst/family/pdf/epal0125.pdf)
+
+J11 uses mutually exclusive host and dedicated isolated 5 V service plugs. SW3 uses one throw and common of the wired C&K 7101SYZBE gold-contact toggle (C2798755). Insulate the unused throw, label the closed position RUN, and check bushing fit and solder-terminal clearance. Service power clamps RUN off while charging. Document the mating pins and pack polarity before connecting a cell. Keep rail and ground wires short and adjacent, and route the I²C pair near ground. A 150 mm each-way 24 AWG loop contributes about 25 mΩ before contacts and board copper. The switched I²C pull-ups are on main, and the MAX17048 responds at address `0x36` when the phone is on.
+
+The USB VBUS detector divider now uses 102 kΩ (R70, C861068) and 10 kΩ (R71, C95204), both 0.1% in 0603. Its ratio is 10.2:1, so the nominal TPS3808G01 falling threshold stays about 4.54 V. Divider draw rises from about 4.5 µA to 44.6 µA at 5 V. Measure VBUS valid release, removal and USB suspend current on the prototype. [TI TPS3808 datasheet](https://www.ti.com/lit/ds/symlink/tps3808.pdf)
 
 ## Cost comparison
 
@@ -102,3 +106,20 @@ uv run hardware/fetap-battery-split/check_cam.py PROJECT OUTPUT.zip
 The exported CAM matched on both boards, with 431 main pads and 344 plated holes, and 186 power pads and 93 plated holes. Neither export showed opens, shorts or missing named pads. The remaining release work includes reviewing the USB reference gaps, overlaying paste and mask with the real DOIT and power parts, and validating the selected stack, part IDs, rotations and assembly exclusions.
 
 Check the board, cell, harness bends and antenna in the closed shell with fixed insulating retention and room for bell, hook and dial travel. Start with a current-limited battery emulator. Verify USB orientation, current, suspend, reverse-feed and service charge with rails off. Check cold start, ringing near cutoff, both temperature paths, and recovery on the service supply before connecting a qualified protected pack. Verify USB audio, unpowered passive switched jack, dial, hook, closed-shell Wi-Fi and the gauge readout before release.
+
+## USB-C adapter
+
+The [native USB-C adapter](fetap-usb-c-adapter.pc) replaces the panel breakout for this prototype. The 28 × 22.79 mm two-layer board uses a GCT USB4105-GF-A-060 top-mount receptacle (LCSC C3025063) and two 5.1 kΩ 1% pull-downs (C105580), one per CC pin. The receptacle joins both orientations' USB 2.0 data pins, VBUS pins and grounds. Its four plated shell slots connect to board ground. Both SBU connections are open. The existing main board retains USB data protection and the original power management. [GCT land pattern](https://gct.co/files/drawings/usb4105.pdf)
+
+Solder one short shielded USB 2.0 pigtail to adapter J2. Keep the data pair twisted up to the terminations. The main end uses a JST PHR-6 housing (C157952) with four SPH-002T-P0.5S contacts (C111515). Verify crimp conductor gauge and insulation diameter. Secure the cable through the two rear strain-relief holes and attach the adapter by the two Ø2.7 mm mounting holes, spaced 20 mm apart. Check the bracket height, plug overmold clearance and insertion load against the donor shell before cutting it.
+
+| Adapter J2 pad | Signal | Main J1 cavity |
+| --- | --- | --- |
+| 1 | GND | 1 |
+| 2 | D− | 3 |
+| 3 | D+ | 2 |
+| 4 | VBUS | 6 |
+
+Leave main J1 cavities 4 and 5 empty. Meter the actual pin map, both 5.1 kΩ CC paths and VBUS-to-ground resistance before applying power. Inspect solder wetting on the short shell stakes and check plug retention, enumeration, USB audio, suspend and VBUS behavior in both plug orientations. The design is for the FeTAp USB full-speed device path.
+
+The native `Adapter fabrication` recipe exports the outline, two copper layers, solder mask, paste, and PTH/NPTH drills. PCBcraft reports zero ERC and DRC findings and matches the exported copper and drill files to the board. The fitted bracket and local reflow process still need a prototype check.
