@@ -34,7 +34,7 @@ hook switch ── ESD (U8) ─────────────────�
 dial nsi‖nsr, nsa + spare key (U8/9)──────────► GPIO11, GPIO12, GPIO14
 bell (EWk 71, two coils) ◄── DRV8871 H-bridge (GPIO39/40) ◄── 28.3 V TPS61170 boost (3× C29823)
 3.5 mm panel jack (T/R/S + tip-switch) ─ ESD (D9-11) ─ FB4-6 ► K1 NC contacts, JACK_DET (GPIO16)
-6153 ── J1 (VBUS) ── 1 A PTC ── TVS (D14 SMF5.0A) ── 5 V ─┬─ AP2112K 3.3 V ── ESP32-S3-WROOM-1-N16R8
+USB-C harness ── J1 (VBUS) ── 1 A PTC ── TVS (D14 SMF5.0A) ── 5 V ─┬─ AP2112K 3.3 V ── ESP32-S3-WROOM-1-N16R8
                                                            │         └── ferrite ── 3V3A (codec analog)
                                                            └─ TPS2553 switch, ~388 mA nom limit (EN = GPIO38, FAULT = GPIO41) ── boost
 expansion header: 5V, 3V3, GND, I2C (ESD U10), IO42 (ESD D8/R53)
@@ -208,7 +208,7 @@ python3 apply_routes.py --project pcbcraft-new --existing-routes --initialize-ba
 ### Design rationale & protection summary
 
 - **Stackup.** The 1.6 mm JLC04161H-7628 board routes signals on F.Cu and B.Cu. In1.Cu and In2.Cu are dedicated to GND. All three GND pours including B.Cu follow the stepped perimeter and exclude the antenna. Refill before checking or plotting.
-- **USB and power.** The [Adafruit 6153](https://www.adafruit.com/product/6153) rear panel socket serves PC USB audio, CDC and ROM flashing. Keep the 500 mA design budget. The cable already has two 5.1 kΩ pull-downs, so omit R1/R2. J1 feeds VBUS through F1 to the D14-protected rail. U1 and C36 sit by J1. Data goes through U1 and the 22 Ω R35/R36 pair to GPIO19 (D−) and GPIO20 (D+). Keep SW1, SW2 and the J2 UART fallback accessible.
+- **USB and power.** The rear panel USB-C socket serves PC USB audio, CDC and ROM flashing. Keep the 500 mA design budget. The harness must provide separate 5.1 kΩ pull-downs on CC1 and CC2 because J1 leaves both CC pins open. J1 feeds VBUS through F1 to the D14-protected rail. U1 and C36 sit by J1. Data goes through U1 and the 22 Ω R35/R36 pair to GPIO19 (D−) and GPIO20 (D+). Keep SW1, SW2 and the J2 UART fallback accessible.
 - **Bell driver:** `R38 = 68 kΩ` (`C23231`) sets `U5` to ~347 mA min / ~388 mA nom; `C37` (`4.7 µF 25 V`, `C1779`) + `C29` buffer `U5.1`, and `C30 = 22 µF` buffers `VBST_IN`. Three parallel `4.7 µF 50 V` X7R 1206 capacitors (`C33`, `C44`, `C35`, `C29823` Basic) keep effective `VBELL` capacitance at ~5.7–8.4 µF under 28.3 V DC bias. `R44 = 100 kΩ` sets `DRV8871` coil limit (0.64 A), and `R45`/`R46 = 4.7 kΩ` (`C23162`) hold `BELL_IN1`/`BELL_IN2` low against `GPIO39`'s ~45 kΩ `WPU`. `U6.7` and `U7.9` each connect to two adjacent GND vias through top copper. Check both device temperatures during sustained ringing in the closed case. `VBST_IN` (`20.32 mm`, with `TP10`) and `BST_SW` (`4.72 mm`, `0` vias) run at `0.40 mm`, `VBELL` (`33.24 mm`, `0.40 mm`) stays `100% F.Cu` along `D3/C33/C44 → TP8 → R42 → D4 → C35/C34 → U7.5`, and `R42`/`R43` sit `3.94/4.46 mm` body (`6.10/7.57 mm` pad) clear of `J8`.
 - **Handset audio, 3.5 mm jack ESD/RF filtering & relay:** External user-touched audio lines on `J4` (`JACK_TIP_EXT`/`RING_EXT`/`SLEEVE_EXT`) and `J5` (`EAR_A_EXT`/`EAR_B_EXT`) are protected right at the connectors by **5× bidirectional 5 V ESD diodes (`D9`–`D13`, `LESD5D5.0CT1G`, `C383211`, SOD-523, ±30 kV IEC 61000-4-2, 15 pF)** with dedicated local GND vias — bidirectional so bipolar passive 3.5 mm audio never clips even when unpowered — followed inline by **7× `600 Ω @ 100 MHz` 0603 RF ferrite beads (`FB2`–`FB8`, `C1002` Basic, ≤ 0.45 Ω DCR)** on `EAR_A`, `EAR_B`, `MIC_P`, `MIC_N`, `JACK_TIP`, `JACK_RING`, and `JACK_SLEEVE` to block 2.4 GHz Wi-Fi / USB / boost common-mode RF between `J1` and external audio cables. Two-stage electret bias RC filter (`R9 1 kΩ` + `C40 22 µF` + `R48 1.5 kΩ`) isolates `MICB_ELECTRET` from `+3V3A`; `R49`/`R50` (1 kΩ) + `D7` (`BAV99`) clamp `MIC_P`, and `R51`/`R52` (47 kΩ) bleed `OUTP_AC`/`OUTN_AC` after `C23`/`C24`. Differential pairs stay 100 % on `F.Cu`: `AMP_P`/`AMP_N` (`23.83/23.81 mm`, `0.02 mm` skew) and `CODEC_OUTP`/`CODEC_OUTN` (`7.65/7.48 mm`, `0.17 mm` skew). `K1_FCU_KEEPOUTS` / `K1_BODY_KEEPOUT` keep non-audio tracks off `K1`.
 - **External interfaces.** U8/U9 protect the hook and dial inputs. U10 protects expansion I²C. TP1–TP15 expose power, ground, EN, BOOT and the five I²S signals.
@@ -217,18 +217,33 @@ python3 apply_routes.py --project pcbcraft-new --existing-routes --initialize-ba
 
 The ESP32 antenna faces the left edge. J1, the upright headers, relay, bell inductor and wire connectors are in the lower half. [enclosure.py](hardware/enclosure.py) reserves the fixed cradle and mounting ears from the photos. Tracks and vias also avoid a 6.5 mm radius at each boss. Under the moving arm, the measured gaps are 5 mm released and 11 mm pressed. The check reserves 1 mm and keeps connectors and probe pads outside the sweep. The upper half uses a provisional 3.2 mm height limit. Check the actual lid over the 3.1 mm ESP, both hanger pockets, dial, screw heads, plug heights and cable bends with the case closed.
 
-**Rear USB installation.** Hand-fit J1 (JST B6B-PH-K-S, 2 mm pitch). The [6153 photo](https://cdn-shop.adafruit.com/product-files/6153/6153+datasheet.png) and [JST PH drawing, page 3](https://www.jst.com/wp-content/uploads/2025/06/ePH.pdf#page=3) show the following order with the contact windows facing you and wires up. Pin 1 is on the right on the assembled board viewed from above.
+### Rear USB harness BOM and installation
 
-| J1 | Wire | Connection |
-|---|---|---|
-| 1 | Black | GND |
-| 2 | Blue | D+ |
-| 3 | White | D− |
-| 4 | Yellow | CC2, isolated |
-| 5 | Green | CC1, isolated |
-| 6 | Red | VBUS |
+Use this harness with the REV A main board. The FeTAp split-battery prototype also has a [PCB-mounted USB-C adapter](hardware/fetap-battery-split/README.md#usb-c-adapter) that uses the same J1 pinout.
 
-Before applying power, meter the actual harness against a USB breakout, including both CC resistances. Before cutting the lower rear wall, check the 175 mm harness reaches without crossing the antenna or moving arms. Allow for the bezel, 14 mm nut across flats, 16.5 mm body and wire bend. The specified opening is 11–13.5 mm through at most 7 mm of plastic. Test both plug orientations, enumeration, flashing and recovery, then audio, CDC and bell load.
+| Qty for two phones | Part |
+|---:|---|
+| 2 | [AliExpress LAJQTAO nut-mount USB-C female pigtail](https://www.aliexpress.com/item/1005007329672182.html), six-wire variant listed as `6Pin to PH 2.0`. The shop reports shipping to Germany. Confirm the selected variant's delivered total at checkout. |
+| 2 | JST PHR-6 housings, if replacing the supplied plug |
+| 8 | JST PH crimp contacts sized for the pigtail wire, four per replacement housing |
+| Up to 4 | 5.1 kΩ resistors for CC termination, one per CC line that lacks a built-in pull-down |
+
+Hand-fit J1 (JST B6B-PH-K-S, 2 mm pitch). Use the [JST PH drawing, page 3](https://www.jst.com/wp-content/uploads/2025/06/ePH.pdf#page=3) to identify the housing positions. Pin 1 is on the right on the assembled board viewed from above.
+
+| J1 | Harness connection |
+|---|---|
+| 1 | GND |
+| 2 | USB 2.0 D+ |
+| 3 | USB 2.0 D− |
+| 4 | Leave empty |
+| 5 | Leave empty |
+| 6 | VBUS |
+
+The listing does not establish the wire order or CC termination. Before crimping, use a USB-C breakout and a meter to identify VBUS, GND, D+, D−, CC1 and CC2. Verify data continuity in both plug orientations and verify CC1 and CC2 are separate. If either CC line has no pull-down, fit its own 5.1 kΩ resistor to harness GND and insulate the splice. Verify both resistances and check that VBUS and GND are not shorted before connecting J1. Keep the data pair short and twisted up to the terminations.
+
+Measure the actual socket, nut and wire clearance before cutting the rear wall. Check that the harness reaches J1 clear of the antenna and moving arms. Test USB-C-to-C enumeration in both plug orientations, flashing and recovery, then audio, CDC and bell load.
+
+### Archived routing
 
 The archived REV A Specctra session records the selected grid-routed paths. For historical reproduction, `routes` combines these with the fixed paths and stitching.
 
@@ -266,7 +281,7 @@ Run `python3 gen_3d.py` and open [board-3d.html](hardware/board-3d.html). Cycle 
 
 ### JLCPCB assembly
 
-The 139 JLCPCB placements group into 56 BOM rows. Chip resistors and small capacitors are 0603 or larger, for hand reflow. Hand-install J1 and the salvaged GU mechanism. Purchase the panel cable separately. The fifteen test pads and DNP R12 are excluded from assembly.
+The 139 JLCPCB placements group into 56 BOM rows. Chip resistors and small capacitors are 0603 or larger, for hand reflow. Hand-install J1 and the salvaged GU mechanism. Purchase the panel cable separately using the [rear USB harness BOM](#rear-usb-harness-bom-and-installation). The fifteen test pads and DNP R12 are excluded from assembly.
 
 Export from the saved PCBcraft board. Run this command from `hardware/`.
 
