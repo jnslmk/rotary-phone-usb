@@ -1,0 +1,11 @@
+{
+  "usd_per_eur": "1.0695",
+  "vat_rate": "0.19",
+  "destination": "38106, Germany",
+  "freight_eur_before_vat": {
+    "LCSC": [10, 20],
+    "DigiKey Marketplace (Jauch)": [8, 15],
+    "JLCPCB": [10, 20],
+    "DigiKey panel parts": null
+  }
+}

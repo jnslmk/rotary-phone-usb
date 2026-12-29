@@ -11,6 +11,7 @@ The prototype uses the four-layer 65 × 48 mm DOIT ESP32-S3 main board with a ca
 - [Two-layer TPS63070 power candidate](fetap-power-tps63070-2l-review.pc)
 - [Four-layer main candidate with microSD](fetap-s3-main-microsd-review.pc)
 - [Cabled microSD, RESET and BOOT assembly](panel-harness.md) using the **Split panel harness** variant in the same main project
+- [Two-set BOM and cost overview](../../docs/fetap-bom/README.md) with reproducible exports for both variants
 
 Both native PCBcraft candidates pass local layout checks. See the [25-point layout review](../../docs/fetap-split-layout-review.md) for the evidence and remaining fabrication gates. The candidates share the existing J9 harness pinout.
 

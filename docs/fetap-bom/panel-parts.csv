@@ -1,0 +1,7 @@
+category,board,refdes,side,description,mpn_or_spec,sourcing_supplier_code,qty_per_set,qty_for_two,uom,buy_qty,shop,shop_url,price_basis_date,source_currency,source_unit_price,delivery_basket,notes
+PCB SMT,Main,J13,bottom,Rear four-pin RESET/BOOT header,BM04B-SRSS-TB(LF)(SN),C160390,1,2,each,5,LCSC,https://www.lcsc.com/product-image/C160390.html,2026-12-29,USD,0.2842,LCSC,Five-piece published tier.
+Hand fit,Off board,Panel microSD extender,,Round panel microSD extender,Adafruit 6070,6070,1,2,each,2,DigiKey,https://www.digikey.de/de/products/detail/adafruit-industries-llc/6070/25897285,2026-12-29,EUR,8.34,DigiKey panel parts,Merchandise before VAT. Check parcel cost at checkout.
+Hand fit,Off board,Panel RESET and BOOT,,Normally open momentary pushbuttons,Adafruit 1505,1505,2,4,each,4,DigiKey,https://www.digikey.de/en/products/detail/adafruit-industries-llc/1505/26744537,2026-12-29,EUR,0.83,DigiKey panel parts,Check stock and parcel cost at checkout.
+Hand fit,Off board,J13 mating housing,,Four-way JST SH cable housing,SHR-04V-S-B,,1,2,each,,,https://www.jst-mfg.com/product/pdf/eng/eSH.pdf,,,,,Quote housing and pre-crimped leads together if possible.
+Hand fit,Off board,J13 mating leads,,Pre-crimped JST SH leads,JST SH crimp leads,,4,8,each,,,https://www.jst-mfg.com/product/pdf/eng/eSH.pdf,,,,,Four leads per phone.
+Hand fit,Off board,Panel fixings,,"Heat shrink, clamps and panel mounting hardware",,,1,2,set,,,,,,,,Requires shell mock-up.
