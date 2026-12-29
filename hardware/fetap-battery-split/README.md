@@ -10,6 +10,7 @@ The prototype uses the four-layer 65 × 48 mm DOIT ESP32-S3 main board with a ca
 
 - [Two-layer TPS63070 power candidate](fetap-power-tps63070-2l-review.pc)
 - [Four-layer main candidate with microSD](fetap-s3-main-microsd-review.pc)
+- [Cabled microSD, RESET and BOOT assembly](panel-harness.md) using the **Split panel harness** variant in the same main project
 
 Both native PCBcraft candidates pass local layout checks. See the [25-point layout review](../../docs/fetap-split-layout-review.md) for the evidence and remaining fabrication gates. The candidates share the existing J9 harness pinout.
 
@@ -30,9 +31,9 @@ Playback and recording use the existing ES8311 codec and require firmware for SD
 
 Use a current-limited battery emulator before connecting a pack. Run Wi-Fi startup, SD writes and ringing together near the loaded cutoff. Check regulator interaction, inrush, rail droop, restart hysteresis, charger temperature and closed-shell fit. The 3.3 V and 5 V design targets of 0.8 A and 0.45 A imply about 1.8 A from the common 3.2 V supply at 85% converter efficiency. The 1.8 A estimate is 72% of F3’s nominal rating. Its specified 78 mΩ maximum cold resistance alone gives about 140 mV drop at that load. Include wiring, contacts and board copper in the cutoff and thermal measurements. Check the installed fuse’s time-current and temperature behavior and the pack’s protection before fabrication release.
 
-PCBcraft 0.3.0 reopened both candidates with zero ERC and DRC findings. The independent connectivity check matched all 256 power pads and 459 main pads against the exported Gerbers and plated drills. The power candidate’s accepted netlist preserves baseline pin connections outside A1/A2. F3, C68 and J10 have revised footprints. The main adds four connections on previously unused U3 pins. Physical fit, fuse time-current behavior, converter ripple, temperature and concurrent rail loads remain prototype gates.
+PCBcraft 0.3.0 reopened both candidates with zero ERC and DRC findings. The independent connectivity check matched all 256 power pads and 463 main pads against the exported Gerbers and plated drills. The power candidate’s accepted netlist preserves baseline pin connections outside A1/A2. F3, C68 and J10 have revised footprints. The main adds four connections on previously unused U3 pins and four rear J13 pads for panel buttons. Physical fit, fuse time-current behavior, converter ripple, temperature and concurrent rail loads remain prototype gates.
 
-Use the main board’s **Split battery harness** assembly variant. F1 and U2 are wire lands in this build. Leave F1 open and use separate strain relief for the wires. The two schematic sheets marked **Legacy reference** show the earlier sidecar. Use the power-board schematic and the following connections for the current prototype.
+Use the main board’s **Split battery harness** assembly variant for onboard RESET and BOOT, or **Split panel harness** for [external buttons](panel-harness.md). F1 and U2 are wire lands in both variants. Leave F1 open and use separate strain relief for the wires. The two schematic sheets marked **Legacy reference** show the earlier sidecar. Use the power-board schematic and the following connections for the current prototype.
 
 | Power J9 | Net | Main landing |
 | --- | --- | --- |
