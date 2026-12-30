@@ -10,8 +10,7 @@ The prototype uses the four-layer 65 × 48 mm DOIT ESP32-S3 main board with a ca
 
 - [Two-layer TPS63070 power candidate](fetap-power-tps63070-2l-review.pc)
 - [Four-layer main candidate with microSD](fetap-s3-main-microsd-review.pc)
-- [Cabled microSD, RESET and BOOT assembly](panel-harness.md) using the **Split panel harness** variant in the same main project
-- [Two-set BOM and cost overview](../../docs/fetap-bom/README.md) with reproducible exports for both variants
+- [Two-set BOM and cost overview](../../docs/fetap-bom/README.md) with reproducible exports for the selected build
 
 Both native PCBcraft candidates pass local layout checks. See the [25-point layout review](../../docs/fetap-split-layout-review.md) for the evidence and remaining fabrication gates. The candidates share the existing J9 harness pinout.
 
@@ -34,7 +33,7 @@ Use a current-limited battery emulator before connecting a pack. Run Wi-Fi start
 
 PCBcraft 0.3.0 reopened both candidates with zero ERC and DRC findings. The independent connectivity check matched all 256 power pads and 463 main pads against the exported Gerbers and plated drills. The power candidate’s accepted netlist preserves baseline pin connections outside A1/A2. F3, C68 and J10 have revised footprints. The main adds four connections on previously unused U3 pins and four rear J13 pads for panel buttons. Physical fit, fuse time-current behavior, converter ripple, temperature and concurrent rail loads remain prototype gates.
 
-Use the main board’s **Split battery harness** assembly variant for onboard RESET and BOOT, or **Split panel harness** for [external buttons](panel-harness.md). F1 and U2 are wire lands in both variants. Leave F1 open and use separate strain relief for the wires. The two schematic sheets marked **Legacy reference** show the earlier sidecar. Use the power-board schematic and the following connections for the current prototype.
+Use the main board’s **Split battery harness** assembly variant. Fit onboard SW1 (RESET) and SW2 (BOOT), and omit J13. The only external button is SW3 RUN/OFF. F1 and U2 are wire lands in this build. Leave F1 open and use separate strain relief for the wires. The two schematic sheets marked **Legacy reference** show the earlier sidecar. Use the power-board schematic and the following connections for the current prototype.
 
 | Power J9 | Net | Main landing |
 | --- | --- | --- |
@@ -50,7 +49,7 @@ Use the main board’s **Split battery harness** assembly variant for onboard RE
 
 J10 uses the existing four through-holes as wire landings for a short JST PALR-04VF pigtail (C268097). Use SPAL-001T-P0.5 pins (C263993) in the board-side housing and mate it to the pack's JST PAP-04V-S with SPHD-001T-P0.5 sockets. Use 22 AWG stranded copper for both power leads, with 1.0–1.5 mm insulation OD at the crimps. Strap down the pigtail and both connector bodies with strain relief independent of the solder joints. Pins 1–4 carry pack positive, pack negative, charger NTC and contact NTC. Verify numbering from the mating-face drawings and continuity through the assembled harness. Use a protected pack rated for at least 3 A continuous discharge and protect the positive lead near the cell. Board fuse F3 sits downstream of J10. Verify the pack protection and fuse clearing against the actual lead and connector. [JST PA/PAL specifications](https://www.jst.fr/core/file.get?path=doc/jst/family/pdf/epal0125.pdf)
 
-J11 uses mutually exclusive host and dedicated isolated 5 V service plugs. SW3 uses one throw and common of the wired C&K 7101SYZBE gold-contact toggle (C2798755). Insulate the unused throw, label the closed position RUN, and check bushing fit and solder-terminal clearance. Service power clamps RUN off while charging. Document the mating pins and pack polarity before connecting a cell. Keep rail and ground wires short and adjacent, and route the I²C pair near ground. A 150 mm each-way 24 AWG loop contributes about 25 mΩ before contacts and board copper. The switched I²C pull-ups are on main, and the MAX17048 responds at address `0x36` when the phone is on.
+J11 uses mutually exclusive host and dedicated isolated 5 V service plugs. SW3 is a wired, unlit metal push-on/push-off button with an 8 mm threaded panel mount and one normally open contact. Wire its two switch terminals to the existing SW3 lands. Confirm continuity stays closed after releasing the button in RUN and stays open in OFF. Fit the nut from inside the shell and check thread engagement, actuator travel, rear clearance and low-current switching on the sample before drilling. The [BOM guide](../../docs/fetap-bom/README.md#runoff-pushbutton-sourcing) records the current purchase candidates. Service power clamps RUN off while charging. Document the mating pins and pack polarity before connecting a cell. Keep rail and ground wires short and adjacent, and route the I²C pair near ground. A 150 mm each-way 24 AWG loop contributes about 25 mΩ before contacts and board copper. The switched I²C pull-ups are on main, and the MAX17048 responds at address `0x36` when the phone is on.
 
 The USB VBUS detector divider now uses 102 kΩ (R70, C861068) and 10 kΩ (R71, C95204), both 0.1% in 0603. Its ratio is 10.2:1, so the nominal TPS3808G01 falling threshold stays about 4.54 V. Divider draw rises from about 4.5 µA to 44.6 µA at 5 V. Measure VBUS valid release, removal and USB suspend current on the prototype. [TI TPS3808 datasheet](https://www.ti.com/lit/ds/symlink/tps3808.pdf)
 
