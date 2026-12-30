@@ -5,7 +5,8 @@ import csv
 import json
 import sys
 from collections import defaultdict
-from decimal import Decimal as D, ROUND_HALF_UP
+from decimal import ROUND_HALF_UP
+from decimal import Decimal as D
 from html import escape
 from pathlib import Path
 
@@ -17,7 +18,6 @@ from pcbcraft_mcp import MCP
 PROJECTS = {
     "Main": "fetap-s3-main-microsd-review.pc",
     "Power": "fetap-power-tps63070-2l-review.pc",
-    "USB-C Adapter": "fetap-usb-c-adapter.pc",
 }
 MAIN_VARIANT = "Split battery harness"
 
@@ -81,11 +81,8 @@ def build_rows(snapshot, switch):
     run.update(switch)
     run["eur_unit"] = run["source_unit_price"]
     run["eur_line"] = str(money(D(run["eur_unit"]) * int(run["buy_qty"])))
-    rows.append(dict(board="Main", category="DNP", refdes="J13", description="Rear RESET/BOOT header",
-                     qty_per_set="0", qty_for_two="0", buy_qty="0", budget_status="No separate spend"))
-    rows.append(dict(board="USB-C Adapter", category="Copper lands", refdes="J2",
-                     description="Four wire lands to main J1", qty_per_set="1", qty_for_two="2",
-                     budget_status="No separate spend", notes="Uses the adapter pigtail."))
+    rows.append({"board": "Main", "category": "DNP", "refdes": "J13", "description": "Rear RESET/BOOT header",
+                     "qty_per_set": "0", "qty_for_two": "0", "buy_qty": "0", "budget_status": "No separate spend"})
     return rows
 
 
@@ -98,17 +95,35 @@ def summary(rows, assumptions):
             goods[row["delivery_basket"]] += amount
             category = row["category"]
             if category == "PCB SMT":
-                category = row["board"] + " board parts" if row["board"] != "USB-C Adapter" else "USB-C adapter parts"
+                category = row["board"] + " board parts"
             groups[category] += amount
     freight = assumptions["freight_eur_before_vat"]
-    known = [freight[basket] for basket in goods if freight[basket] is not None]
+    known = [freight[basket] for basket in goods]
     subtotal = sum(goods.values(), D(0))
     tax = 1 + D(assumptions["vat_rate"])
-    total = [money((subtotal + sum(bounds)) * tax) for bounds in zip(*known)]
+    total = [(subtotal + sum(bounds)) * tax for bounds in zip(*known)]
     return goods, subtotal, total, groups
 
 
-def render(result, assumptions, switch):
+def assembly_options(rows):
+    prices = {row["refdes"]: D(row["eur_line"]) for row in rows
+              if row["category"] == "Fabrication and assembly" and row["eur_line"]}
+    stencils = prices["Local reflow stencils"]
+    rear_stencil = money(stencils / 3)
+    power_setup = prices["Power Economic"]
+    return [
+        ("Home assembly", "Stencil and reflow both boards in the makerspace. Hand-fit and wire both phones.",
+         stencils, D(0)),
+        ("Partial factory SMT", ("Factory fits selected small and leadless top-side parts on both boards. "
+         "At home, dispense paste for the remaining top-side SMT and use one stencil for the main rear."),
+         rear_stencil, prices["Main Economic alternative"] + power_setup),
+        ("Full factory PCBA", ("Factory populates both main-board sides and the power-board top, with through-hole "
+         "labor to quote. Phone wiring, mounts and final integration stay local."),
+         D(0), prices["Main Standard"] + power_setup),
+    ], prices["Main Standard fixtures"]
+
+
+def render(result, assumptions, switch, pigtail, options, fixtures):
     goods, subtotal, total, groups = result
     scale = max(goods.values())
     bars = [
@@ -117,12 +132,21 @@ def render(result, assumptions, switch):
         for basket, amount in goods.items()
     ]
     groups["Hand-fit parts and hardware"] = groups.pop("Hand fit")
-    groups["Battery packs and harness"] = groups.pop("Pack harness")
+    groups["Battery harness"] = groups.pop("Pack harness")
     groups["Bare boards and stencils"] = groups.pop("Fabrication and assembly")
     detail = "".join(f"<tr><th scope='row'>{escape(label)}</th><td>€{amount:.2f}</td></tr>"
                      for label, amount in groups.items())
     switch_cost = D(switch["eur_line"])
-    total = [amount + switch_cost for amount in total]
+    tax = 1 + D(assumptions["vat_rate"])
+    home_stencils = options[0][2]
+    priced_options = []
+    for label, scope, stencils, setup in options:
+        low, high = [money(amount + (stencils - home_stencils + setup) * tax + switch_cost) for amount in total]
+        priced_options.append(
+            f'<tr class="option"><th scope="row">{escape(label)}</th>'
+            f'<td>€{stencils:.2f}</td><td>€{setup:.2f}</td><td>€{low:.2f}–{high:.2f}</td></tr>'
+            f'<tr><td class="scope" colspan="4">{escape(scope)}</td></tr>'
+        )
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FeTAp two-set BOM</title>
@@ -142,22 +166,30 @@ header {{padding-bottom:14px}}
 table {{width:100%;margin-top:5px;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}}
 th,td {{padding:4px 3px;text-align:right;border-bottom:1px solid var(--border,GrayText)}}
 th:first-child {{text-align:left}}
+td {{white-space:nowrap}}
+.option > * {{border-bottom:0}}
+td.scope {{white-space:normal;text-align:left;padding-top:0;font-size:12px}}
 </style></head><body><main>
 <header><h1>FeTAp two-set BOM</h1>
-<p class="note">Two populated sets · five bare PCBs per design · local reflow · {escape(assumptions["destination"])}</p>
-<p class="amount">€{total[0]:.2f}–{total[1]:.2f}</p>
-<p>Includes modeled freight and VAT on the original baskets plus €{switch_cost:.2f} for the AliExpress switches. Switch checkout freight and tax treatment are unverified.</p></header>
-<section><h2>Merchandise by supplier</h2>
+<p class="note">Two populated sets · main and power boards · {escape(assumptions["destination"])}</p>
+<p>Two 18650 cells are sourced locally and excluded from every total. Two <a href="{escape(pigtail["shop_url"], quote=True)}">LAJQTAO USB-C pigtails</a> (6Pin to PH 2.0) connect directly to main J1. Their checkout price is pending.</p></header>
+<section><h2>Assembly costs for two sets</h2>
+<table><thead><tr><th scope="col">Assembly</th><th scope="col">Local stencils</th>
+<th scope="col">Factory setup</th><th scope="col">Modeled range</th></tr></thead>
+<tbody>{''.join(priced_options)}</tbody></table>
+<p class="note">Stencil and setup columns are before VAT. Ranges include modeled VAT and freight and €{switch_cost:.2f} for the two RUN/OFF switches. Add AliExpress checkout charges and unpriced hardware and consumables.</p>
+<p class="note">Factory scenarios use the same retail parts allowance. Get quotes for factory parts, fabrication, freight, placement, feeders, X-ray, through-hole labor and attrition. Full PCBA may also need €{fixtures:.2f} in fixtures before VAT.</p>
+</section>
+<section><h2>Home assembly merchandise by supplier</h2>
 <p class="note">Bars share a scale before VAT and freight.</p>
 {''.join(bars)}
 </section>
-<section><h2>Merchandise by use</h2>
+<section><h2>Home assembly merchandise by use</h2>
 <table><thead><tr><th scope="col">EUR before VAT</th><th scope="col">Two sets</th></tr></thead>
 <tbody>{detail}<tr><th scope="row">Subtotal</th><td>€{subtotal:.2f}</td></tr></tbody></table>
 </section>
 <section><h2>One external button per phone</h2>
 <p>Use the 8 mm metal latching RUN/OFF pushbutton and keep RESET and BOOT on the board. The selected AliExpress listing showed €{D(switch["eur_unit"]):.2f} each in German-market search. Confirm the 8 mm self-locking 1NO variant and checkout total. <a href="{escape(switch["shop_url"], quote=True)}">AliExpress high-head metal pushbutton</a></p>
-<p class="note">Other price gaps include wiring, mounts, shop fees and labor. The AliExpress USB-C pigtail remains an alternative to the included PCBcraft adapter.</p>
 </section>
 </main></body></html>
 """
@@ -178,7 +210,9 @@ def main():
         writer.writeheader()
         writer.writerows(rows)
     switch = next(row for row in rows if row["board"] == "Power" and row["refdes"] == "SW3")
-    html = render(summary(rows, assumptions), assumptions, switch)
+    pigtail = next(row for row in rows if row["refdes"] == "Rear USB-C pigtail")
+    options, fixtures = assembly_options(rows)
+    html = render(summary(rows, assumptions), assumptions, switch, pigtail, options, fixtures)
     (args.out / "overview.html").write_text(html, encoding="utf-8")
 
 

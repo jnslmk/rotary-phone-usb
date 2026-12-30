@@ -17,21 +17,29 @@ header {padding-bottom:14px}
 table {width:100%;margin-top:5px;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
 th,td {padding:4px 3px;text-align:right;border-bottom:1px solid var(--border,GrayText)}
 th:first-child {text-align:left}
+td {white-space:nowrap}
+.option > * {border-bottom:0}
+td.scope {white-space:normal;text-align:left;padding-top:0;font-size:12px}
 </style></head><body><main>
 <header><h1>FeTAp two-set BOM</h1>
-<p class="note">Two populated sets · five bare PCBs per design · local reflow · 38106, Germany</p>
-<p class="amount">€221.60–253.73</p>
-<p>Includes modeled freight and VAT on the original baskets plus €4.72 for the AliExpress switches. Switch checkout freight and tax treatment are unverified.</p></header>
-<section><h2>Merchandise by supplier</h2>
-<p class="note">Bars share a scale before VAT and freight.</p>
-<div class="labels"><span>LCSC</span><strong>€106.75</strong></div><div class="track" aria-hidden="true"><div style="width:100.00%"></div></div><div class="labels"><span>DigiKey Marketplace (Jauch)</span><strong>€23.18</strong></div><div class="track" aria-hidden="true"><div style="width:21.71%"></div></div><div class="labels"><span>JLCPCB</span><strong>€24.32</strong></div><div class="track" aria-hidden="true"><div style="width:22.78%"></div></div>
+<p class="note">Two populated sets · main and power boards · 38106, Germany</p>
+<p>Two 18650 cells are sourced locally and excluded from every total. Two <a href="https://www.aliexpress.com/item/1005007329672182.html">LAJQTAO USB-C pigtails</a> (6Pin to PH 2.0) connect directly to main J1. Their checkout price is pending.</p></header>
+<section><h2>Assembly costs for two sets</h2>
+<table><thead><tr><th scope="col">Assembly</th><th scope="col">Local stencils</th>
+<th scope="col">Factory setup</th><th scope="col">Modeled range</th></tr></thead>
+<tbody><tr class="option"><th scope="row">Home assembly</th><td>€8.42</td><td>€0.00</td><td>€164.12–187.92</td></tr><tr><td class="scope" colspan="4">Stencil and reflow both boards in the makerspace. Hand-fit and wire both phones.</td></tr><tr class="option"><th scope="row">Partial factory SMT</th><td>€2.81</td><td>€18.16</td><td>€179.06–202.86</td></tr><tr><td class="scope" colspan="4">Factory fits selected small and leadless top-side parts on both boards. At home, dispense paste for the remaining top-side SMT and use one stencil for the main rear.</td></tr><tr class="option"><th scope="row">Full factory PCBA</th><td>€0.00</td><td>€72.23</td><td>€240.05–263.85</td></tr><tr><td class="scope" colspan="4">Factory populates both main-board sides and the power-board top, with through-hole labor to quote. Phone wiring, mounts and final integration stay local.</td></tr></tbody></table>
+<p class="note">Stencil and setup columns are before VAT. Ranges include modeled VAT and freight and €4.72 for the two RUN/OFF switches. Add AliExpress checkout charges and unpriced hardware and consumables.</p>
+<p class="note">Factory scenarios use the same retail parts allowance. Get quotes for factory parts, fabrication, freight, placement, feeders, X-ray, through-hole labor and attrition. Full PCBA may also need €15.35 in fixtures before VAT.</p>
 </section>
-<section><h2>Merchandise by use</h2>
+<section><h2>Home assembly merchandise by supplier</h2>
+<p class="note">Bars share a scale before VAT and freight.</p>
+<div class="labels"><span>LCSC</span><strong>€96.18</strong></div><div class="track" aria-hidden="true"><div style="width:100.00%"></div></div><div class="labels"><span>JLCPCB</span><strong>€17.77</strong></div><div class="track" aria-hidden="true"><div style="width:18.48%"></div></div>
+</section>
+<section><h2>Home assembly merchandise by use</h2>
 <table><thead><tr><th scope="col">EUR before VAT</th><th scope="col">Two sets</th></tr></thead>
-<tbody><tr><th scope='row'>Main board parts</th><td>€38.51</td></tr><tr><th scope='row'>Power board parts</th><td>€48.26</td></tr><tr><th scope='row'>USB-C adapter parts</th><td>€3.21</td></tr><tr><th scope='row'>Hand-fit parts and hardware</th><td>€14.03</td></tr><tr><th scope='row'>Battery packs and harness</th><td>€25.92</td></tr><tr><th scope='row'>Bare boards and stencils</th><td>€24.32</td></tr><tr><th scope="row">Subtotal</th><td>€154.25</td></tr></tbody></table>
+<tbody><tr><th scope='row'>Main board parts</th><td>€38.51</td></tr><tr><th scope='row'>Power board parts</th><td>€40.90</td></tr><tr><th scope='row'>Hand-fit parts and hardware</th><td>€14.03</td></tr><tr><th scope='row'>Battery harness</th><td>€2.74</td></tr><tr><th scope='row'>Bare boards and stencils</th><td>€17.77</td></tr><tr><th scope="row">Subtotal</th><td>€113.95</td></tr></tbody></table>
 </section>
 <section><h2>One external button per phone</h2>
 <p>Use the 8 mm metal latching RUN/OFF pushbutton and keep RESET and BOOT on the board. The selected AliExpress listing showed €2.36 each in German-market search. Confirm the 8 mm self-locking 1NO variant and checkout total. <a href="https://www.aliexpress.com/item/1005008666368069.html">AliExpress high-head metal pushbutton</a></p>
-<p class="note">Other price gaps include wiring, mounts, shop fees and labor. The AliExpress USB-C pigtail remains an alternative to the included PCBcraft adapter.</p>
 </section>
 </main></body></html>

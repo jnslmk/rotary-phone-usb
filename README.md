@@ -219,7 +219,7 @@ The ESP32 antenna faces the left edge. J1, the upright headers, relay, bell indu
 
 ### Rear USB harness BOM and installation
 
-Use this harness with the REV A main board. The FeTAp split-battery prototype also has a [PCB-mounted USB-C adapter](hardware/fetap-battery-split/README.md#usb-c-adapter) that uses the same J1 pinout.
+Use this harness with the REV A main board and the main board in the [FeTAp two-set build](docs/fetap-bom/README.md). Plug it directly into J1.
 
 | Qty for two phones | Part |
 |---:|---|

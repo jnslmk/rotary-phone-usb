@@ -1,6 +1,24 @@
 # FeTAp two-set BOM
 
-Open [the visual overview](overview.html) for the current two-set budget. The build uses the four-layer microSD main board, two-layer TPS63070 power board and two-layer USB-C adapter. The only external button is the 8 mm push-on/push-off RUN/OFF switch. Use the main board’s **Split battery harness** variant with onboard RESET and BOOT. The [AliExpress USB-C pigtail](../../README.md#rear-usb-harness-bom-and-installation) remains an alternative to the adapter.
+Open [the visual overview](overview.html) for the current two-set budget. The build uses the four-layer microSD main board and two-layer TPS63070 power board. Use the main board’s **Split battery harness** variant with onboard RESET and BOOT. The external RUN/OFF control is the 8 mm latching pushbutton.
+
+Use two [AliExpress LAJQTAO USB-C pigtails](https://www.aliexpress.com/item/1005007329672182.html), variant **6Pin to PH 2.0**, directly to main J1. The selected variant’s German checkout price is open. Verify the wire order, data continuity in both orientations, and independent CC pull-downs using the [rear USB harness instructions](../../README.md#rear-usb-harness-bom-and-installation). The BOM includes a retermination allowance for JST PH housings and contacts.
+
+Source two protected 18650 cells locally. Their prices are excluded from all scenarios. The harness worksheet still tracks its protection, fuse, retention and both temperature sensors. Confirm the local cell or assembly against the [pack and harness requirements](../../hardware/fetap-battery-split/README.md).
+
+## Assembly pricing
+
+- **Home assembly.** Use three stencils in the makerspace for main top, main bottom and power top. Reflow, hand-fit and wire both phones locally.
+- **Partial factory SMT.** The pricing assumes Economic top-side setup on both board designs, with the factory placing the selected small passives and leadless packages. Confirm the exact designators when quoting. Finish the remaining top-side work with dispensed paste and use a local stencil for the eight rear placements per main board.
+- **Full factory PCBA.** Budget Standard setup for both sides of the main board and Economic setup for the power-board top. Quote board through-hole fittings as part of this option. Install the pigtails, cells, switches and mechanical parts locally.
+
+The factory ranges use common retail component and freight allowances with the published setup allowances from the worksheet. Replace those allowances with the corresponding quote lines for factory-supplied parts, PCB lots and freight to avoid paying for or counting those items twice. Placement, feeder setup, X-ray, attrition, through-hole labor and any conditional fixtures are quote items. The ranges also leave out local labor, open hardware and consumables, the USB pigtail checkout total and any extra RUN switch checkout charges. [JLCPCB fee guide](https://jlcpcb.com/help/article/pcb-assembly-price)
+
+## Power inductors
+
+Use **YJYCOIN YSMC0420V-1R5M (C19630740)** at L1 and L2 on the rerouted power board. Four parts cost €1.86 before VAT at the observed LCSC one-piece tier of US$0.4986. That saves **€7.36** against the prior €9.22 Coilcraft allowance. JLCPCB lists the exact part as Extended at US$0.5203 each in the 1–9 tier. Its catalog flags a five-piece assembly minimum, so confirm the billed quantity for four placements. The factory scenarios carry the retail allowance until quoted. [LCSC](https://www.lcsc.com/product-detail/C19630740.html) · [JLCPCB](https://jlcpcb.com/partdetail/YJYCOIN-YSMC0420V1R5M/C19630740)
+
+Both sites use the manufacturer's 1.50 × 4.30 mm lands with a 1.50 mm gap. The vendor gives 10 A at 30% inductance drop and 6 A at a 40 °C rise, both referenced to 20 °C. The estimated steady-state peaks at the two rail targets are about 1.1 A near cutoff. The published data leave hot inductance under bias and MHz losses open. Check solder joints, startup, rail droop, switch-node ringing and closed-shell temperatures under simultaneous Wi-Fi, SD writes and bell load. [YJYCOIN datasheet](https://atta.szlcsc.com/upload/public/pdf/source/20230626/67CA0BA56A0C76230760F8CE20C59E5D.pdf) · [Layout review](../fetap-split-layout-review.md)
 
 ## RUN/OFF pushbutton sourcing
 
@@ -26,8 +44,8 @@ python3 docs/fetap-bom/build.py
 
 Open `.codex-tmp/fetap-bom/overview.html`. The output folder also contains `onboard-buttons.csv` and the native ungrouped BOM, grouped BOM and placement exports for each selected board. Use `--out PATH` to choose another folder. To refresh the checked-in chart after edits, copy the generated `overview.html` over the file here.
 
-The script opens the three current PCBcraft projects read-only and checks the worksheet’s board designators and population. Use the native exports for assembly and the sourcing CSV for purchasing.
+The script opens the two selected PCBcraft projects read-only and checks the worksheet’s board designators and population. Use the native exports for assembly and the sourcing CSV for purchasing.
 
-- [supplier-snapshot.csv](supplier-snapshot.csv) preserves the December 28 purchase lots, converted EUR line prices and source URLs. Update the purchase quantity and `eur_line` together when repricing a lot. Shared lots carry their price on one row.
+- [supplier-snapshot.csv](supplier-snapshot.csv) records the December 28 purchase lots and December 30 inductor update, converted EUR line prices and source URLs. Update the purchase quantity and `eur_line` together when repricing a lot. Shared lots carry their price on one row.
 - [assumptions.json](assumptions.json) holds modeled VAT, freight and the sourcing override for SW3. The SW3 line uses the listing price and is added after modeling the other baskets’ freight and VAT. Update its purchase quantity and unit price after checking the exact variant.
-- The budget assumes two populated sets, five bare PCBs per design and four local-reflow stencils. Open purchase lines and assembly fees remain visible in the worksheet.
+- The budget assumes two populated sets, five bare PCBs per design and up to three local-reflow stencils. Open purchase lines and assembly fees remain visible in the worksheet.
