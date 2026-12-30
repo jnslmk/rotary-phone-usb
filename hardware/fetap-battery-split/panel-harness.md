@@ -1,4 +1,6 @@
-# FeTAp panel harness
+# FeTAp panel harness prototype
+
+The [current build](README.md) uses one external RUN/OFF button, with RESET and BOOT onboard. This guide records the earlier separate-panel prototype.
 
 Select **Split panel harness** in [the microSD main project](fetap-s3-main-microsd-review.pc) for both BOM and pick-and-place export. Verify J12 and J13 are fitted and F1, U2, SW1 and SW2 are omitted. Keep the [split power wiring](README.md) at F1 and U2. Mask the unused switch paste apertures for hand stencilling or have the assembler omit paste there. The **Split battery harness** variant retains the local buttons and omits J13.
 

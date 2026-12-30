@@ -1,0 +1,33 @@
+{
+  "vat_rate": "0.19",
+  "destination": "38106, Germany",
+  "freight_eur_before_vat": {
+    "LCSC": [
+      10,
+      20
+    ],
+    "DigiKey Marketplace (Jauch)": [
+      8,
+      15
+    ],
+    "JLCPCB": [
+      10,
+      20
+    ]
+  },
+  "run_switch": {
+    "description": "8 mm threaded metal latching RUN/OFF pushbutton",
+    "mpn_or_spec": "8 mm panel cutout; push-on/push-off; 1NO; unlit",
+    "shop": "AliExpress",
+    "shop_url": "https://www.aliexpress.com/item/1005008666368069.html",
+    "price_status": "German-market search price; exact variant and checkout pending",
+    "checked_date": "2026-12-30",
+    "notes": "Use the two maintained-contact terminals on SW3. Verify the low-current contact, thread length and terminal clearance on the sample.",
+    "budget_status": "Listed price; checkout pending",
+    "price_basis_date": "2026-12-30",
+    "buy_qty": "2",
+    "source_currency": "EUR",
+    "source_unit_price": "2.36",
+    "vat_basis": "Listing VAT unverified"
+  }
+}
