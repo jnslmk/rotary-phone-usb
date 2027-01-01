@@ -6,11 +6,19 @@ Use two [AliExpress LAJQTAO USB-C pigtails](https://www.aliexpress.com/item/1005
 
 Source two protected 18650 cells locally. Their prices are excluded from all scenarios.
 
-Where LCSC retail had no stock, the worksheet buys an equivalent under another code (C15849, C1588 and C19702 sites) or uses FB1–FB8’s approved retail alternate. The worksheet notes record each one. U13 (TLV3012BQDBVRQ1) had no LCSC stock and no stocked equivalent; buy it from DigiKey (€6.00 for two in the earlier check). The harness worksheet still tracks its protection, fuse, retention and both temperature sensors. Confirm the local cell or assembly against the [pack and harness requirements](../../hardware/fetap-battery-split/README.md).
+Where LCSC retail had no stock, the worksheet buys an equivalent under another code (C15849, C1588 and C19702 sites) and uses a retail alternate for FB1–FB8. The worksheet notes record each one.
+
+Many other lines also buy a cheaper retail alternate than the part in the design, which saves €12.99 before VAT including one stencil. Design and factory-assembly codes are unchanged, so a factory quote gains no Extended feeders. `sourcing_supplier_code` is what to buy for hand assembly, and `design_supplier_code` is what the PCB records. Before fitting the alternates, check:
+
+- FB1–FB8: the TDK MPZ1608S601ATA00 impedance curve differs from the design bead. Check audio noise and EMI.
+- D1: brightness and polarity of the XINGLIGHT LED.
+- D3, D14 and L1: fit on the existing lands. The datasheet land patterns were not compared.
+- L1: 28 V boost startup and load.
+- 10 µF 0805 (Main C4/C7/C9, Power C62): capacitance under DC bias was not compared. U13 (TLV3012BQDBVRQ1) had no LCSC stock and no stocked equivalent; buy it from DigiKey (€6.00 for two in the earlier check). The harness worksheet still tracks its protection, fuse, retention and both temperature sensors. Confirm the local cell or assembly against the [pack and harness requirements](../../hardware/fetap-battery-split/README.md).
 
 ## Assembly pricing
 
-- **Home assembly.** Use three stencils in the makerspace for main top, main bottom and power top. Reflow, hand-fit and wire both phones locally.
+- **Home assembly.** Use two stencils in the makerspace: main bottom and power top share one, and main top has its own. Reflow, hand-fit and wire both phones locally.
 - **Partial factory SMT.** Quote two top-side Economic jobs. The zero-feeder quote places 108 parts per Main and 40 per Power. Local assembly includes the leadless ICs. A second quote keeps the hidden-joint ICs at the factory. See the [placement scope and quote gaps](partial-smt.md). Plan local paste reflow and inspection for the remaining top-side work and use a local stencil for the eight rear placements per main board.
 - **Full factory PCBA.** Budget Standard setup for both sides of the main board and Economic setup for the power-board top. Quote board through-hole fittings as part of this option. Install the pigtails, cells, switches and mechanical parts locally.
 
@@ -66,4 +74,4 @@ The script opens the two selected PCBcraft projects read-only and checks the wor
 
 - [supplier-snapshot.csv](supplier-snapshot.csv) records purchase lots, converted EUR line prices and source URLs. LCSC lines were repriced on January 1, 2027 at €0.93501 per US dollar. Notes mark lines with no LCSC retail stock that day. Update the purchase quantity and `eur_line` together when repricing a lot. Shared lots carry their price on one row.
 - [assumptions.json](assumptions.json) holds modeled VAT and freight. The SW3 worksheet row uses the listing price and is added after modeling the other baskets’ freight and VAT. Update its purchase quantity and unit price after checking the exact variant.
-- The budget assumes two populated sets, five bare PCBs per design and up to three local-reflow stencils. Open purchase lines and assembly fees remain visible in the worksheet.
+- The budget assumes two populated sets, five bare PCBs per design and two local-reflow stencils. Open purchase lines and assembly fees remain visible in the worksheet.

@@ -26,7 +26,7 @@ The following changes remove **eight** chargeable codes compared with placing th
 
 | Sites | Charged code | Fee-free quote code | Match |
 | --- | --- | --- | --- |
-| Main FB1–FB8 | C139183, the retail alternate | C1002 | Native GZ1608D601TF, 0603, 600 Ω at 100 MHz |
+| Main FB1–FB8 | C139183, the former retail alternate | C1002 | Native GZ1608D601TF, 0603, 600 Ω at 100 MHz |
 | Power C17/C23 | C77055 | C14663 | 0603, 100 nF, 50 V, X7R, ±10% at the VAUX bypass sites |
 | Power R29 | C114622 | C23178 | 0603, 470 kΩ, 1%, 100 mW, 75 V, 100 ppm/°C |
 | Power R30/R80 | C114660 | C22807 | 0603, 150 kΩ, 1%, 100 mW, 75 V, 100 ppm/°C |

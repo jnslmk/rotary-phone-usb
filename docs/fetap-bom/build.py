@@ -163,7 +163,7 @@ def assembly_options(rows):
     prices = {row["refdes"]: D(row["eur_line"]) for row in rows
               if row["category"] == "Fabrication and assembly" and row["eur_line"]}
     stencils = prices["Local reflow stencils"]
-    rear_stencil = money(stencils / 3)
+    rear_stencil = money(stencils / 2)
     power_setup = prices["Power Economic"]
     return [
         ("Home assembly", "Stencil and reflow both boards in the makerspace. Hand-fit and wire both phones.",
