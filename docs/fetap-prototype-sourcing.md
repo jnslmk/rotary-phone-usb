@@ -1,5 +1,7 @@
 # FeTAp 791-1 prototype sourcing and antenna choice
 
+**Current choice (January 1, 2027):** the split main board uses the DOIT ESPS3-32-N16R8 (C49164658) with a built-in antenna. See the [two-set BOM](fetap-bom/README.md#main-esp32-s3-module). The text below records the earlier quotes and the cabled-antenna study.
+
 Keep the ESP32-S3-WROOM-1-N16R8 with its built-in antenna for the first two prototypes. Use JLCPCB Economic assembly for the rest of the SMT parts and fit the original modules locally. Reconsider the external-antenna version if closed-shell Wi-Fi tests show weak coverage in the intended rooms, the battery layout crowds the existing antenna, or factory assembly of the modules is worth the extra cost and verification.
 
 These are results from the experimental 65 × 48 mm four-layer OSP board with the separate printed holder, based on REV A 544c09d1. Five PCBs were quoted with two populated. The full SMT list has 132 placements per board, including reset and boot switches. The prices exclude through-hole parts, phone wiring, battery hardware and labour. The phone supplies its original mechanisms. The digital checks and quotes do not establish closed-shell fit or functional performance.

@@ -156,7 +156,7 @@ def main():
     # Print the shared component-side face down. Flip back for the dry fit.
     export(mount.rotate((180, 0, 0)).translate((0, 82, DATUM)), "fetap-compact-holder.stl")
     sd_mount = holder(microsd_access=True)
-    assert (compact_gauge("doit") ^ sd_mount).volume() < 0.001
+    assert (compact_gauge("wroom") ^ sd_mount).volume() < 0.001
     assert (microsd_envelope() ^ sd_mount).volume() < 0.001
     export(sd_mount.rotate((180, 0, 0)).translate((0, 82, DATUM)), "fetap-compact-microsd-holder.stl")
     for module in ("wroom", "doit"):
