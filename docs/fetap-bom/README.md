@@ -4,7 +4,9 @@ Open [the visual overview](overview.html) for the current two-set budget. The bu
 
 Use two [AliExpress LAJQTAO USB-C pigtails](https://www.aliexpress.com/item/1005007329672182.html), variant **6Pin to PH 2.0**, directly to main J1. The selected variant’s German checkout price is open. Verify the wire order, data continuity in both orientations, and independent CC pull-downs using the [rear USB harness instructions](../../README.md#rear-usb-harness-bom-and-installation). The BOM includes a retermination allowance for JST PH housings and contacts.
 
-Source two protected 18650 cells locally. Their prices are excluded from all scenarios. The harness worksheet still tracks its protection, fuse, retention and both temperature sensors. Confirm the local cell or assembly against the [pack and harness requirements](../../hardware/fetap-battery-split/README.md).
+Source two protected 18650 cells locally. Their prices are excluded from all scenarios.
+
+Where LCSC retail had no stock, the worksheet buys an equivalent under another code (C15849, C1588 and C19702 sites) or uses FB1–FB8’s approved retail alternate. The worksheet notes record each one. U13 (TLV3012BQDBVRQ1) had no LCSC stock and no stocked equivalent; buy it from DigiKey (€6.00 for two in the earlier check). The harness worksheet still tracks its protection, fuse, retention and both temperature sensors. Confirm the local cell or assembly against the [pack and harness requirements](../../hardware/fetap-battery-split/README.md).
 
 ## Assembly pricing
 
@@ -24,7 +26,7 @@ The module is 18 × 25.5 × 3.0 mm. Its pads match the previous DOIT module, so 
 
 ## Main C70
 
-Use the Yageo **CC0805KRX7R9BB104 (C49678)**, a 100 nF, 50 V, X7R, ±10% capacitor on the existing 0805 lands. The 20-piece LCSC lot costs €0.37 before VAT for two placements, saving €0.48 against the Murata allowance. C70 is on the rear and goes through local reflow in partial factory SMT. JLCPCB lists the Yageo as Basic for factory placement. [LCSC](https://www.lcsc.com/product-detail/C49678.html) · [JLCPCB](https://jlcpcb.com/partdetail/YAGEO-YAGEOCC0805KRX7R9BB104/C49678)
+Use the Yageo **CC0805KRX7R9BB104 (C49678)**, a 100 nF, 50 V, X7R, ±10% capacitor on the existing 0805 lands. The 50-piece minimum LCSC lot costs €0.58 before VAT for two placements, saving €0.27 against the Murata allowance. C70 is on the rear and goes through local reflow in partial factory SMT. JLCPCB lists the Yageo as Basic for factory placement. [LCSC](https://www.lcsc.com/product-detail/C49678.html) · [JLCPCB](https://jlcpcb.com/partdetail/YAGEO-YAGEOCC0805KRX7R9BB104/C49678)
 
 ## Main microSD socket
 
@@ -32,7 +34,7 @@ Use the **Korean Hroparts TF-01A (C91145)** push-push socket at J12. LCSC sells 
 
 ## Power inductors
 
-Use **YJYCOIN YSMC0420V-1R5M (C19630740)** at L1 and L2 on the rerouted power board. Four parts cost €1.86 before VAT at the observed LCSC one-piece tier of US$0.4986. That saves **€7.36** against the prior €9.22 Coilcraft allowance. JLCPCB lists the exact part as Extended at US$0.5203 each in the 1–9 tier. Its catalog flags a five-piece assembly minimum, so confirm the billed quantity for four placements. The factory scenarios carry the retail allowance until quoted. [LCSC](https://www.lcsc.com/product-detail/C19630740.html) · [JLCPCB](https://jlcpcb.com/partdetail/YJYCOIN-YSMC0420V1R5M/C19630740)
+Use **YJYCOIN YSMC0420V-1R5M (C19630740)** at L1 and L2 on the rerouted power board. Four parts cost €1.96 before VAT at the LCSC one-piece tier of US$0.5248 on January 1, 2027. That saves **€7.26** against the prior €9.22 Coilcraft allowance. JLCPCB lists the exact part as Extended at US$0.5203 each in the 1–9 tier. Its catalog flags a five-piece assembly minimum, so confirm the billed quantity for four placements. The factory scenarios carry the retail allowance until quoted. [LCSC](https://www.lcsc.com/product-detail/C19630740.html) · [JLCPCB](https://jlcpcb.com/partdetail/YJYCOIN-YSMC0420V1R5M/C19630740)
 
 Both sites use the manufacturer's 1.50 × 4.30 mm lands with a 1.50 mm gap. The vendor gives 10 A at 30% inductance drop and 6 A at a 40 °C rise, both referenced to 20 °C. The estimated steady-state peaks at the two rail targets are about 1.1 A near cutoff. The published data leave hot inductance under bias and MHz losses open. Check solder joints, startup, rail droop, switch-node ringing and closed-shell temperatures under simultaneous Wi-Fi, SD writes and bell load. [YJYCOIN datasheet](https://atta.szlcsc.com/upload/public/pdf/source/20230626/67CA0BA56A0C76230760F8CE20C59E5D.pdf) · [Layout review](../fetap-split-layout-review.md)
 
@@ -62,6 +64,6 @@ Open `.codex-tmp/fetap-bom/overview.html`. The output folder also contains `onbo
 
 The script opens the two selected PCBcraft projects read-only and checks the worksheet’s board designators and population. Use the filtered BOM and CPL pairs for the partial Economic quotes. The native exports describe the full board population, and the supplier snapshot records the retail sourcing assumptions.
 
-- [supplier-snapshot.csv](supplier-snapshot.csv) records the December 28 purchase lots, the December 30 inductor update and the January 1 microSD socket and ESP32 module updates, converted EUR line prices and source URLs. Update the purchase quantity and `eur_line` together when repricing a lot. Shared lots carry their price on one row.
-- [assumptions.json](assumptions.json) holds modeled VAT, freight and the sourcing override for SW3. The SW3 line uses the listing price and is added after modeling the other baskets’ freight and VAT. Update its purchase quantity and unit price after checking the exact variant.
+- [supplier-snapshot.csv](supplier-snapshot.csv) records purchase lots, converted EUR line prices and source URLs. LCSC lines were repriced on January 1, 2027 at €0.93501 per US dollar. Notes mark lines with no LCSC retail stock that day. Update the purchase quantity and `eur_line` together when repricing a lot. Shared lots carry their price on one row.
+- [assumptions.json](assumptions.json) holds modeled VAT and freight. The SW3 worksheet row uses the listing price and is added after modeling the other baskets’ freight and VAT. Update its purchase quantity and unit price after checking the exact variant.
 - The budget assumes two populated sets, five bare PCBs per design and up to three local-reflow stencils. Open purchase lines and assembly fees remain visible in the worksheet.

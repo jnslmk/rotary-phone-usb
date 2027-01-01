@@ -133,16 +133,8 @@ def export_partial_quote(output, placements, scope):
     return counts
 
 
-def build_rows(snapshot, switch):
+def build_rows(snapshot):
     rows = [row.copy() for row in snapshot]
-    run = next(row for row in rows if row["board"] == "Power" and row["refdes"] == "SW3")
-    for field in ("design_supplier_code", "sourcing_supplier_code", "buy_qty", "moq", "multiple", "price_basis_date",
-                  "source_currency", "source_unit_price", "eur_unit", "eur_line", "vat_basis",
-                  "delivery_basket", "assembler_link"):
-        run[field] = ""
-    run.update(switch)
-    run["eur_unit"] = run["source_unit_price"]
-    run["eur_line"] = str(money(D(run["eur_unit"]) * int(run["buy_qty"])))
     rows.append({"board": "Main", "category": "DNP", "refdes": "J13", "description": "Rear RESET/BOOT header",
                      "qty_per_set": "0", "qty_for_two": "0", "buy_qty": "0", "budget_status": "No separate spend"})
     return rows
@@ -185,20 +177,24 @@ def assembly_options(rows):
     ], prices["Main Standard fixtures"]
 
 
-def render(result, assumptions, switch, pigtail, options, fixtures, partial_counts):
+def render(result, assumptions, switch, pigtail, options, fixtures, partial_counts, unpriced):
     goods, subtotal, total, groups = result
-    scale = max(goods.values())
+    switch_cost = D(switch["eur_line"])
+    shown = {**goods, "AliExpress (listed price)": switch_cost}
+    scale = max(shown.values())
     bars = [
         f'<div class="labels"><span>{escape(basket)}</span><strong>€{amount:.2f}</strong></div>'
         f'<div class="track" aria-hidden="true"><div style="width:{amount / scale:.2%}"></div></div>'
-        for basket, amount in goods.items()
+        for basket, amount in shown.items()
     ]
     groups["Hand-fit parts and hardware"] = groups.pop("Hand fit")
     groups["Battery harness"] = groups.pop("Pack harness")
     groups["Bare boards and stencils"] = groups.pop("Fabrication and assembly")
+    groups["RUN/OFF switches (listed price)"] = switch_cost
+    open_rows = "".join(f"<tr><th scope='row'>{escape(row['board'])} · {escape(row['refdes'])}</th>"
+                        f"<td class='scope'>{escape(row['description'])}</td></tr>" for row in unpriced)
     detail = "".join(f"<tr><th scope='row'>{escape(label)}</th><td>€{amount:.2f}</td></tr>"
                      for label, amount in groups.items())
-    switch_cost = D(switch["eur_line"])
     tax = 1 + D(assumptions["vat_rate"])
     feeder_cost = D(assumptions["economic_extended_feeder_eur_before_vat"])
     home_stencils = options[0][2]
@@ -280,12 +276,15 @@ td.scope {{white-space:normal;text-align:left;padding-top:0;font-size:12px}}
 <p class="note">The ranges use the same parts, setup and freight allowances. Local top-side labor, reflow tooling and inspection still need pricing. At zero feeders, local assembly also includes all eight hidden-joint IC placements per set. Main C70 stays in local rear reflow. <a href="https://jlcpcb.com/help/article/pcb-assembly-price">JLCPCB fee guide</a></p>
 </section>
 <section><h2>Home assembly merchandise by supplier</h2>
-<p class="note">Bars share a scale before VAT and freight.</p>
+<p class="note">Bars share a scale before VAT and freight. AliExpress tax treatment is unverified.</p>
 {''.join(bars)}
 </section>
 <section><h2>Home assembly merchandise by use</h2>
 <table><thead><tr><th scope="col">EUR before VAT</th><th scope="col">Two sets</th></tr></thead>
-<tbody>{detail}<tr><th scope="row">Subtotal</th><td>€{subtotal:.2f}</td></tr></tbody></table>
+<tbody>{detail}<tr><th scope="row">Subtotal</th><td>€{subtotal + switch_cost:.2f}</td></tr></tbody></table>
+</section>
+<section><h2>Not priced, so not in any total</h2>
+<table><tbody>{open_rows}</tbody></table>
 </section>
 <section><h2>One external button per phone</h2>
 <p>Use the 8 mm metal latching RUN/OFF pushbutton and keep RESET and BOOT on the board. The selected AliExpress listing showed €{D(switch["eur_unit"]):.2f} each in German-market search. Confirm the 8 mm self-locking 1NO variant and checkout total. <a href="{escape(switch["shop_url"], quote=True)}">AliExpress high-head metal pushbutton</a></p>
@@ -303,7 +302,7 @@ def main():
     snapshot = read_csv(HERE / "supplier-snapshot.csv")
     assemblies, placements = export_boards(args.out)
     partial_counts = export_partial_quote(args.out, placements, read_csv(HERE / "partial-smt.csv"))
-    rows = build_rows(snapshot, assumptions["run_switch"])
+    rows = build_rows(snapshot)
     reconcile(rows, assemblies)
     with (args.out / "onboard-buttons.csv").open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(snapshot[0]), lineterminator="\n")
@@ -312,7 +311,9 @@ def main():
     switch = next(row for row in rows if row["board"] == "Power" and row["refdes"] == "SW3")
     pigtail = next(row for row in rows if row["refdes"] == "Rear USB-C pigtail")
     options, fixtures = assembly_options(rows)
-    html = render(summary(rows, assumptions), assumptions, switch, pigtail, options, fixtures, partial_counts)
+    unpriced = [row for row in rows if row["budget_status"] in {"Open price", "Locally sourced"}
+                or row["refdes"] in {"Main and power fees", "Delivered Germany", "Local labor"}]
+    html = render(summary(rows, assumptions), assumptions, switch, pigtail, options, fixtures, partial_counts, unpriced)
     (args.out / "overview.html").write_text(html, encoding="utf-8")
 
 
