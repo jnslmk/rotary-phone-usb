@@ -16,6 +16,12 @@ The factory ranges use common retail component and freight allowances with the p
 
 For partial factory SMT, each charged Extended feeder adds US$3.07, or €2.87 before VAT and €3.42 with modeled VAT. The partial budget uses the zero-feeder scope. The option that keeps hidden-joint ICs at the factory adds three Main and four Power charges, or €23.91 with modeled VAT. Local reflow tooling and inspection are open costs. Check the classifications and billed quantities in the actual quote. [JLCPCB fee guide](https://jlcpcb.com/help/article/pcb-assembly-price) · [JLCPCB assembly FAQ](https://jlcpcb.com/help/article/pcb-assembly-faqs)
 
+## Main ESP32-S3 module
+
+Use the **DOIT ESPS3-32-N16R8 (C49164658)** at U3. It has a built-in PCB antenna, 16 MB flash and 8 MB PSRAM, and needs no separate antenna. LCSC showed 701 in stock at US$4.7624 in the one-piece tier on January 1, 2027, so two cost €8.91 before VAT. It was the cheapest ESP32-S3 module with that memory and a built-in antenna found on LCSC and JLCPCB. The Espressif ESP32-S3-WROOM-1-N16R8 listed at US$5.50 on LCSC and was out of stock there. JLCPCB lists the DOIT part as Extended. [LCSC](https://www.lcsc.com/product-detail/C49164658.html) · [JLCPCB](https://jlcpcb.com/partdetail/C49164658) · [Datasheet](https://datasheet.lcsc.com/datasheet/pdf/fd0ee2b207a4beadff9eec67c06f50bd.pdf?productCode=C49164658)
+
+The module is 18 × 25.5 × 3.0 mm. Its pads match the previous DOIT module, so the routing is unchanged, and the antenna end sits over the existing copper keepout. The PCBcraft placement origin is the body center at (13.45, 10.8) mm. The DOIT datasheet shows no radio certification; check Wi-Fi range with the shell closed.
+
 ## Main C70
 
 Use the Yageo **CC0805KRX7R9BB104 (C49678)**, a 100 nF, 50 V, X7R, ±10% capacitor on the existing 0805 lands. The 20-piece LCSC lot costs €0.37 before VAT for two placements, saving €0.48 against the Murata allowance. C70 is on the rear and goes through local reflow in partial factory SMT. JLCPCB lists the Yageo as Basic for factory placement. [LCSC](https://www.lcsc.com/product-detail/C49678.html) · [JLCPCB](https://jlcpcb.com/partdetail/YAGEO-YAGEOCC0805KRX7R9BB104/C49678)
@@ -56,6 +62,6 @@ Open `.codex-tmp/fetap-bom/overview.html`. The output folder also contains `onbo
 
 The script opens the two selected PCBcraft projects read-only and checks the worksheet’s board designators and population. Use the filtered BOM and CPL pairs for the partial Economic quotes. The native exports describe the full board population, and the supplier snapshot records the retail sourcing assumptions.
 
-- [supplier-snapshot.csv](supplier-snapshot.csv) records the December 28 purchase lots, the December 30 inductor update and the January 1 microSD socket update, converted EUR line prices and source URLs. Update the purchase quantity and `eur_line` together when repricing a lot. Shared lots carry their price on one row.
+- [supplier-snapshot.csv](supplier-snapshot.csv) records the December 28 purchase lots, the December 30 inductor update and the January 1 microSD socket and ESP32 module updates, converted EUR line prices and source URLs. Update the purchase quantity and `eur_line` together when repricing a lot. Shared lots carry their price on one row.
 - [assumptions.json](assumptions.json) holds modeled VAT, freight and the sourcing override for SW3. The SW3 line uses the listing price and is added after modeling the other baskets’ freight and VAT. Update its purchase quantity and unit price after checking the exact variant.
 - The budget assumes two populated sets, five bare PCBs per design and up to three local-reflow stencils. Open purchase lines and assembly fees remain visible in the worksheet.
