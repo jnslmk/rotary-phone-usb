@@ -20,6 +20,10 @@ For partial factory SMT, each charged Extended feeder adds US$3.07, or €2.87 b
 
 Use the Yageo **CC0805KRX7R9BB104 (C49678)**, a 100 nF, 50 V, X7R, ±10% capacitor on the existing 0805 lands. The 20-piece LCSC lot costs €0.37 before VAT for two placements, saving €0.48 against the Murata allowance. C70 is on the rear and goes through local reflow in partial factory SMT. JLCPCB lists the Yageo as Basic for factory placement. [LCSC](https://www.lcsc.com/product-detail/C49678.html) · [JLCPCB](https://jlcpcb.com/partdetail/YAGEO-YAGEOCC0805KRX7R9BB104/C49678)
 
+## Main microSD socket
+
+Use the **Korean Hroparts TF-01A (C91145)** push-push socket at J12. LCSC sells it in lots of five at US$0.1942 each, so the two-set lot costs €0.91 before VAT and leaves three spares. That saves **€4.96** against the prior €5.87 Hirose DM3AT-SF-PEJM5 allowance, or €5.90 with modeled VAT. JLCPCB lists the part as Extended. J12 is on the rear and goes through local reflow in partial factory SMT. [LCSC](https://www.lcsc.com/product-detail/C91145.html) · [JLCPCB](https://jlcpcb.com/partdetail/C91145) · [Drawing](https://datasheet.lcsc.com/datasheet/pdf/7650eac21a54674b08ad4ba21e17fceb.pdf?productCode=C91145)
+
 ## Power inductors
 
 Use **YJYCOIN YSMC0420V-1R5M (C19630740)** at L1 and L2 on the rerouted power board. Four parts cost €1.86 before VAT at the observed LCSC one-piece tier of US$0.4986. That saves **€7.36** against the prior €9.22 Coilcraft allowance. JLCPCB lists the exact part as Extended at US$0.5203 each in the 1–9 tier. Its catalog flags a five-piece assembly minimum, so confirm the billed quantity for four placements. The factory scenarios carry the retail allowance until quoted. [LCSC](https://www.lcsc.com/product-detail/C19630740.html) · [JLCPCB](https://jlcpcb.com/partdetail/YJYCOIN-YSMC0420V1R5M/C19630740)
@@ -52,6 +56,6 @@ Open `.codex-tmp/fetap-bom/overview.html`. The output folder also contains `onbo
 
 The script opens the two selected PCBcraft projects read-only and checks the worksheet’s board designators and population. Use the filtered BOM and CPL pairs for the partial Economic quotes. The native exports describe the full board population, and the supplier snapshot records the retail sourcing assumptions.
 
-- [supplier-snapshot.csv](supplier-snapshot.csv) records the December 28 purchase lots and December 30 inductor update, converted EUR line prices and source URLs. Update the purchase quantity and `eur_line` together when repricing a lot. Shared lots carry their price on one row.
+- [supplier-snapshot.csv](supplier-snapshot.csv) records the December 28 purchase lots, the December 30 inductor update and the January 1 microSD socket update, converted EUR line prices and source URLs. Update the purchase quantity and `eur_line` together when repricing a lot. Shared lots carry their price on one row.
 - [assumptions.json](assumptions.json) holds modeled VAT, freight and the sourcing override for SW3. The SW3 line uses the listing price and is added after modeling the other baskets’ freight and VAT. Update its purchase quantity and unit price after checking the exact variant.
 - The budget assumes two populated sets, five bare PCBs per design and up to three local-reflow stencils. Open purchase lines and assembly fees remain visible in the worksheet.
