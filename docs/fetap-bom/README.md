@@ -4,7 +4,7 @@ Open [the visual overview](overview.html) for the current two-set budget. The bu
 
 Use two [AliExpress LAJQTAO USB-C pigtails](https://www.aliexpress.com/item/1005007329672182.html), variant **6Pin to PH 2.0**, directly to main J1. The selected variant’s German checkout price is open. Verify the wire order, data continuity in both orientations, and independent CC pull-downs using the [rear USB harness instructions](../../README.md#rear-usb-harness-bom-and-installation). The BOM includes a retermination allowance for JST PH housings and contacts.
 
-Source two protected 18650 cells locally. Their prices are excluded from all scenarios.
+Source two protected 18650 cells locally. Their prices are excluded from all scenarios. The harness worksheet still tracks its protection, fuse, retention and both temperature sensors. Confirm the local cell or assembly against the [pack and harness requirements](../../hardware/fetap-battery-split/README.md).
 
 Where LCSC retail had no stock, the worksheet buys an equivalent under another code (C15849, C1588 and C19702 sites) and uses a retail alternate for FB1–FB8. The worksheet notes record each one.
 
@@ -14,7 +14,9 @@ Many other lines also buy a cheaper retail alternate than the part in the design
 - D1: brightness and polarity of the XINGLIGHT LED.
 - D3, D14 and L1: fit on the existing lands. The datasheet land patterns were not compared.
 - L1: 28 V boost startup and load.
-- 10 µF 0805 (Main C4/C7/C9, Power C62): capacitance under DC bias was not compared. U13 (TLV3012BQDBVRQ1) had no LCSC stock and no stocked equivalent; buy it from DigiKey (€6.00 for two in the earlier check). The harness worksheet still tracks its protection, fuse, retention and both temperature sensors. Confirm the local cell or assembly against the [pack and harness requirements](../../hardware/fetap-battery-split/README.md).
+- 10 µF 0805 (Main C4/C7/C9, Power C62): capacitance under DC bias was not compared.
+
+U13 (TLV3012BQDBVRQ1) had no LCSC stock and no stocked equivalent; buy it from DigiKey (€6.00 for two in the earlier check).
 
 ## Assembly pricing
 
@@ -34,7 +36,7 @@ The module is 18 × 25.5 × 3.0 mm. Its pads match the previous DOIT module, so 
 
 ## Main C70
 
-Use the Yageo **CC0805KRX7R9BB104 (C49678)**, a 100 nF, 50 V, X7R, ±10% capacitor on the existing 0805 lands. The 50-piece minimum LCSC lot costs €0.58 before VAT for two placements, saving €0.27 against the Murata allowance. C70 is on the rear and goes through local reflow in partial factory SMT. JLCPCB lists the Yageo as Basic for factory placement. [LCSC](https://www.lcsc.com/product-detail/C49678.html) · [JLCPCB](https://jlcpcb.com/partdetail/YAGEO-YAGEOCC0805KRX7R9BB104/C49678)
+The design and factory code for C70 is the Yageo **CC0805KRX7R9BB104 (C49678)**, a 100 nF, 50 V, X7R, ±10% capacitor on the existing 0805 lands. For hand assembly the worksheet buys the cheaper C282732 (`TCC0805X7R104K500DT`) with the same rating, in a 10-piece LCSC lot costing €0.10 before VAT. C70 is on the rear and goes through local reflow in partial factory SMT. JLCPCB lists the Yageo as Basic for factory placement. [Bought part](https://www.lcsc.com/product-detail/C282732.html) · [Design part](https://jlcpcb.com/partdetail/YAGEO-YAGEOCC0805KRX7R9BB104/C49678)
 
 ## Main microSD socket
 

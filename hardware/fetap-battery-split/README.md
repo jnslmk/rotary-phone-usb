@@ -57,6 +57,8 @@ The USB VBUS detector divider now uses 102 kΩ (R70, C861068) and 10 kΩ (R71, C
 
 The imported U16 symbol had pin 2 as ANODE and pin 3 as CATHODE. The [TLV431 DBZ package](https://www.ti.com/lit/ds/symlink/tlv431.pdf) is 1 = REF, 2 = CATHODE, 3 = ANODE, so the shunt reference was reversed. All three power projects now join pads 1 and 2 to `TEMP_REF` and pad 3 to ground. ERC and DRC cannot detect a wrong symbol pinout.
 
+The legacy reference sheet in `fetap-s3-main.pc` and `fetap-s3-main-microsd-review.pc` still draws U16 with the swapped pinout. That part is excluded from the board, so no copper is affected. Do not copy the circuit from those sheets.
+
 ## Cost comparison
 
 For five bare pieces per design with SMT on two sets, the model uses $8 per small four-layer design (the prior 65 × 48 mm dimensions-only comparison was €7.47), $2 per two-layer design at the published entry price, and $9.71 per Economic design or $67.54 per double-sided Standard design for setup and stencil. These are comparison allowances. Finish, part matching, feeder loading, placement, inspection, fixtures, rails, connectors, wiring, holders, shipping and taxes can change the total. JLCPCB also advertises a four-layer promotion for 50 × 50 mm on JLCONE, so the real layer premium may be smaller. The earlier $141.64 delivered order estimate was for the battery-free compact board. No new checkout was used. [Assembly fee schedule](https://jlcpcb.com/help/article/pcb-assembly-price) · [Assembly capabilities](https://jlcpcb.com/capabilities/pcb-assembly-capabilities) · [Two-layer entry price](https://jlcpcb.com/help/article/how-do-i-place-an-order) · [Four-layer promotion](https://jlcpcb.com/features/4-layer-pcb)
