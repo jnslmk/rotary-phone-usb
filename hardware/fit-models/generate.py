@@ -22,6 +22,7 @@ PCB_T = 1.6
 SEAT_Z = 1.6
 DATUM = SEAT_Z + PCB_T               # original PCB component-side plane
 PLAY = .25
+SD_X, SD_Y = 47.7, 38.25              # J12 TF-01A origin on the board, mm
 BOSS_HOLE = 4.1                     # trial allowance, measure donor first
 PIN_HOLE = 1.8
 
@@ -87,11 +88,19 @@ def holder(microsd_access=False):
         # J12 is on the rear, with its mouth facing the long edge at PCB y=48.
         # Open the underside between the tie ledges. Keep the cross rail on
         # the component side of the seating plane, above the card path.
-        socket_x = x0 + 45
-        access = box(socket_x - 10, y1 - 2, socket_x + 10, y1 + 2, -1, SEAT_Z + .10)
+        # The opening spans board x=38..58 and stops at the corner ledge.
+        access = box(x0 + 38, y1 - 2, x0 + 58, y1 + 2, -1, SEAT_Z + .10)
         mount -= access
         assert (mount ^ access).volume() < 0.001
     return mount
+
+
+def microsd_envelope():
+    """TF-01A lands, body and card path below the board, from the manufacturer drawing."""
+    x, y = PCB_X + SD_X, PCB_Y + SD_Y
+    body = box(x - 8.36, y - 5.925, x + 8.36, y + 9.575, SEAT_Z - 1.90, SEAT_Z)
+    # The card is 11.05 mm wide. Extend its path past the rail for a full withdrawal.
+    return body + box(x - 4.65, y + 9.5, x + 6.40, y + 30, SEAT_Z - 1.90, SEAT_Z)
 
 
 def compact_gauge(module):
@@ -148,6 +157,7 @@ def main():
     export(mount.rotate((180, 0, 0)).translate((0, 82, DATUM)), "fetap-compact-holder.stl")
     sd_mount = holder(microsd_access=True)
     assert (compact_gauge("doit") ^ sd_mount).volume() < 0.001
+    assert (microsd_envelope() ^ sd_mount).volume() < 0.001
     export(sd_mount.rotate((180, 0, 0)).translate((0, 82, DATUM)), "fetap-compact-microsd-holder.stl")
     for module in ("wroom", "doit"):
         gauge = compact_gauge(module)
