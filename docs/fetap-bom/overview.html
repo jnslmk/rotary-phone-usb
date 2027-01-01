@@ -20,6 +20,10 @@ th:first-child {text-align:left}
 td {white-space:nowrap}
 .option > * {border-bottom:0}
 td.scope {white-space:normal;text-align:left;padding-top:0;font-size:12px}
+.comparison th, .comparison td {vertical-align:top}
+.comparison small {display:block;font-weight:400;line-height:1.2}
+.comparison .track {margin-top:4px}
+.comparison tbody tr:last-child {font-weight:700}
 </style></head><body><main>
 <header><h1>FeTAp two-set BOM</h1>
 <p class="note">Two populated sets · main and power boards · 38106, Germany</p>
@@ -27,17 +31,24 @@ td.scope {white-space:normal;text-align:left;padding-top:0;font-size:12px}
 <section><h2>Assembly costs for two sets</h2>
 <table><thead><tr><th scope="col">Assembly</th><th scope="col">Local stencils</th>
 <th scope="col">Factory setup</th><th scope="col">Modeled range</th></tr></thead>
-<tbody><tr class="option"><th scope="row">Home assembly</th><td>€8.42</td><td>€0.00</td><td>€164.12–187.92</td></tr><tr><td class="scope" colspan="4">Stencil and reflow both boards in the makerspace. Hand-fit and wire both phones.</td></tr><tr class="option"><th scope="row">Partial factory SMT</th><td>€2.81</td><td>€18.16</td><td>€179.06–202.86</td></tr><tr><td class="scope" colspan="4">Factory fits selected small and leadless top-side parts on both boards. At home, dispense paste for the remaining top-side SMT and use one stencil for the main rear.</td></tr><tr class="option"><th scope="row">Full factory PCBA</th><td>€0.00</td><td>€72.23</td><td>€240.05–263.85</td></tr><tr><td class="scope" colspan="4">Factory populates both main-board sides and the power-board top, with through-hole labor to quote. Phone wiring, mounts and final integration stay local.</td></tr></tbody></table>
+<tbody><tr class="option"><th scope="row">Home assembly</th><td>€8.42</td><td>€0.00</td><td>€163.55–€187.35</td></tr><tr><td class="scope" colspan="4">Stencil and reflow both boards in the makerspace. Hand-fit and wire both phones.</td></tr><tr class="option"><th scope="row">Partial factory SMT</th><td>€2.81</td><td>€18.16</td><td>€178.48–€202.28</td></tr><tr><td class="scope" colspan="4">Factory fits fee-free parts on both board tops. Local work includes top-side paste reflow for leadless ICs and one stencil for the Main rear.</td></tr><tr class="option"><th scope="row">Full factory PCBA</th><td>€0.00</td><td>€72.23</td><td>€239.48–€263.28</td></tr><tr><td class="scope" colspan="4">Factory populates both main-board sides and the power-board top, with through-hole labor to quote. Phone wiring, mounts and final integration stay local.</td></tr></tbody></table>
 <p class="note">Stencil and setup columns are before VAT. Ranges include modeled VAT and freight and €4.72 for the two RUN/OFF switches. Add AliExpress checkout charges and unpriced hardware and consumables.</p>
-<p class="note">Factory scenarios use the same retail parts allowance. Get quotes for factory parts, fabrication, freight, placement, feeders, X-ray, through-hole labor and attrition. Full PCBA may also need €15.35 in fixtures before VAT.</p>
+<p class="note">Factory scenarios use the retail parts allowance. Replace it with quoted factory and local parts costs. Fabrication, freight, placement, X-ray, attrition and local sourcing still need confirmation. Full PCBA also needs feeder and through-hole labor quotes and may need €15.35 in fixtures before VAT.</p>
+</section>
+<section><h2>Partial SMT feeder savings for two sets</h2>
+<p>Zero feeders remove <strong>€88.80 in factory fees</strong> from the previous partial SMT scope.</p>
+<table class="comparison"><thead><tr><th scope="col">Partial SMT scope</th><th scope="col">Feeder fees incl. VAT</th>
+<th scope="col">Modeled range</th></tr></thead>
+<tbody><tr><th scope="row">Previous scope</th><td>€88.80<small>26 feeders</small><div class="track" aria-hidden="true"><div style="width:100.00%"></div></div></td><td>€267.28–€291.08</td></tr><tr><th scope="row">Factory fits hidden-joint ICs<small>72 more local placements</small></th><td>€23.91<small>7 feeders</small><div class="track" aria-hidden="true"><div style="width:26.92%"></div></div></td><td>€202.39–€226.19</td></tr><tr><th scope="row">Zero feeders<small>88 more local placements</small></th><td>€0.00<small>0 feeders</small><div class="track" aria-hidden="true"><div style="width:0.00%"></div></div></td><td>€178.48–€202.28</td></tr></tbody></table>
+<p class="note">The ranges use the same parts, setup and freight allowances. Local top-side labor, reflow tooling and inspection still need pricing. At zero feeders, local assembly also includes all eight hidden-joint IC placements per set. Main C70 stays in local rear reflow. <a href="https://jlcpcb.com/help/article/pcb-assembly-price">JLCPCB fee guide</a></p>
 </section>
 <section><h2>Home assembly merchandise by supplier</h2>
 <p class="note">Bars share a scale before VAT and freight.</p>
-<div class="labels"><span>LCSC</span><strong>€96.18</strong></div><div class="track" aria-hidden="true"><div style="width:100.00%"></div></div><div class="labels"><span>JLCPCB</span><strong>€17.77</strong></div><div class="track" aria-hidden="true"><div style="width:18.48%"></div></div>
+<div class="labels"><span>LCSC</span><strong>€95.70</strong></div><div class="track" aria-hidden="true"><div style="width:100.00%"></div></div><div class="labels"><span>JLCPCB</span><strong>€17.77</strong></div><div class="track" aria-hidden="true"><div style="width:18.57%"></div></div>
 </section>
 <section><h2>Home assembly merchandise by use</h2>
 <table><thead><tr><th scope="col">EUR before VAT</th><th scope="col">Two sets</th></tr></thead>
-<tbody><tr><th scope='row'>Main board parts</th><td>€38.51</td></tr><tr><th scope='row'>Power board parts</th><td>€40.90</td></tr><tr><th scope='row'>Hand-fit parts and hardware</th><td>€14.03</td></tr><tr><th scope='row'>Battery harness</th><td>€2.74</td></tr><tr><th scope='row'>Bare boards and stencils</th><td>€17.77</td></tr><tr><th scope="row">Subtotal</th><td>€113.95</td></tr></tbody></table>
+<tbody><tr><th scope='row'>Main board parts</th><td>€38.03</td></tr><tr><th scope='row'>Power board parts</th><td>€40.90</td></tr><tr><th scope='row'>Hand-fit parts and hardware</th><td>€14.03</td></tr><tr><th scope='row'>Battery harness</th><td>€2.74</td></tr><tr><th scope='row'>Bare boards and stencils</th><td>€17.77</td></tr><tr><th scope="row">Subtotal</th><td>€113.47</td></tr></tbody></table>
 </section>
 <section><h2>One external button per phone</h2>
 <p>Use the 8 mm metal latching RUN/OFF pushbutton and keep RESET and BOOT on the board. The selected AliExpress listing showed €2.36 each in German-market search. Confirm the 8 mm self-locking 1NO variant and checkout total. <a href="https://www.aliexpress.com/item/1005008666368069.html">AliExpress high-head metal pushbutton</a></p>
