@@ -9,10 +9,16 @@ Source two protected 18650 cells locally. Their prices are excluded from all sce
 ## Assembly pricing
 
 - **Home assembly.** Use three stencils in the makerspace for main top, main bottom and power top. Reflow, hand-fit and wire both phones locally.
-- **Partial factory SMT.** The pricing assumes Economic top-side setup on both board designs, with the factory placing the selected small passives and leadless packages. Confirm the exact designators when quoting. Finish the remaining top-side work with dispensed paste and use a local stencil for the eight rear placements per main board.
+- **Partial factory SMT.** Quote two top-side Economic jobs. The zero-feeder quote places 108 parts per Main and 40 per Power. Local assembly includes the leadless ICs. A second quote keeps the hidden-joint ICs at the factory. See the [placement scope and quote gaps](partial-smt.md). Plan local paste reflow and inspection for the remaining top-side work and use a local stencil for the eight rear placements per main board.
 - **Full factory PCBA.** Budget Standard setup for both sides of the main board and Economic setup for the power-board top. Quote board through-hole fittings as part of this option. Install the pigtails, cells, switches and mechanical parts locally.
 
-The factory ranges use common retail component and freight allowances with the published setup allowances from the worksheet. Replace those allowances with the corresponding quote lines for factory-supplied parts, PCB lots and freight to avoid paying for or counting those items twice. Placement, feeder setup, X-ray, attrition, through-hole labor and any conditional fixtures are quote items. The ranges also leave out local labor, open hardware and consumables, the USB pigtail checkout total and any extra RUN switch checkout charges. [JLCPCB fee guide](https://jlcpcb.com/help/article/pcb-assembly-price)
+The factory ranges use common retail component and freight allowances with the published setup allowances from the worksheet. Replace those allowances with the corresponding quote lines for factory-supplied parts, PCB lots and freight to avoid paying for or counting those items twice. Placement, X-ray, attrition, through-hole labor and any conditional fixtures are quote items, along with full-factory feeder setup. The ranges also leave out local labor, open hardware and consumables, the USB pigtail checkout total and any extra RUN switch checkout charges. [JLCPCB fee guide](https://jlcpcb.com/help/article/pcb-assembly-price)
+
+For partial factory SMT, each charged Extended feeder adds US$3.07, or €2.87 before VAT and €3.42 with modeled VAT. The partial budget uses the zero-feeder scope. The option that keeps hidden-joint ICs at the factory adds three Main and four Power charges, or €23.91 with modeled VAT. Local reflow tooling and inspection are open costs. Check the classifications and billed quantities in the actual quote. [JLCPCB fee guide](https://jlcpcb.com/help/article/pcb-assembly-price) · [JLCPCB assembly FAQ](https://jlcpcb.com/help/article/pcb-assembly-faqs)
+
+## Main C70
+
+Use the Yageo **CC0805KRX7R9BB104 (C49678)**, a 100 nF, 50 V, X7R, ±10% capacitor on the existing 0805 lands. The 20-piece LCSC lot costs €0.37 before VAT for two placements, saving €0.48 against the Murata allowance. C70 is on the rear and goes through local reflow in partial factory SMT. JLCPCB lists the Yageo as Basic for factory placement. [LCSC](https://www.lcsc.com/product-detail/C49678.html) · [JLCPCB](https://jlcpcb.com/partdetail/YAGEO-YAGEOCC0805KRX7R9BB104/C49678)
 
 ## Power inductors
 
@@ -42,9 +48,9 @@ From the repository root with Python 3 and PCBcraft CLI 0.3.0 on PATH:
 python3 docs/fetap-bom/build.py
 ```
 
-Open `.codex-tmp/fetap-bom/overview.html`. The output folder also contains `onboard-buttons.csv` and the native ungrouped BOM, grouped BOM and placement exports for each selected board. Use `--out PATH` to choose another folder. To refresh the checked-in chart after edits, copy the generated `overview.html` over the file here.
+Open `.codex-tmp/fetap-bom/overview.html`. The output folder also contains `onboard-buttons.csv`, the native ungrouped BOM, grouped BOM and placement exports, and matched `partial-zero-*` and `partial-hidden-joints-*` BOM and CPL pairs for both Economic jobs. Use `--out PATH` to choose another folder. To refresh the checked-in chart after edits, copy the generated `overview.html` over the file here.
 
-The script opens the two selected PCBcraft projects read-only and checks the worksheet’s board designators and population. Use the native exports for assembly and the sourcing CSV for purchasing.
+The script opens the two selected PCBcraft projects read-only and checks the worksheet’s board designators and population. Use the filtered BOM and CPL pairs for the partial Economic quotes. The native exports describe the full board population, and the supplier snapshot records the retail sourcing assumptions.
 
 - [supplier-snapshot.csv](supplier-snapshot.csv) records the December 28 purchase lots and December 30 inductor update, converted EUR line prices and source URLs. Update the purchase quantity and `eur_line` together when repricing a lot. Shared lots carry their price on one row.
 - [assumptions.json](assumptions.json) holds modeled VAT, freight and the sourcing override for SW3. The SW3 line uses the listing price and is added after modeling the other baskets’ freight and VAT. Update its purchase quantity and unit price after checking the exact variant.

@@ -1,6 +1,7 @@
 {
   "vat_rate": "0.19",
   "destination": "38106, Germany",
+  "economic_extended_feeder_eur_before_vat": "2.87",
   "freight_eur_before_vat": {
     "LCSC": [
       10,

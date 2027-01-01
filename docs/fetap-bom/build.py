@@ -33,6 +33,7 @@ def money(value):
 
 def export_boards(output):
     assemblies = {}
+    placements = {}
     for board, filename in PROJECTS.items():
         project = ROOT / "hardware/fetap-battery-split" / filename
         with MCP(["pcbcraft-cli", "mcp", "--read-only", "--project", str(project)]) as mcp:
@@ -47,7 +48,9 @@ def export_boards(output):
             assemblies[board] = {
                 row["Reference"]: row for row in csv.DictReader(bom["contents"].splitlines())
             }
-    return assemblies
+            placement = next(f for f in files if f["name"].endswith("-Placement.csv"))
+            placements[board] = list(csv.DictReader(placement["contents"].splitlines()))
+    return assemblies, placements
 
 
 def reconcile(rows, assemblies):
@@ -69,6 +72,65 @@ def reconcile(rows, assemblies):
         missing = native.keys() - seen[board]
         if missing:
             raise ValueError(f"{board}: add sourcing rows for {', '.join(sorted(missing))}")
+
+
+# Native placements also list these locally fitted through-hole parts and wire lands.
+PARTIAL_NON_SMT = {
+    "Main": {"J2", "J3", "J4", "J5", "J6", "J7", "J8"},
+    "Power": {"J9", "J10", "J11", "SW3"},
+}
+
+
+def write_csv(path, columns, rows):
+    with path.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream, lineterminator="\n")
+        writer.writerow(columns)
+        writer.writerows(rows)
+
+
+def export_partial_quote(output, placements, scope):
+    if any(row["board"] not in placements or row["scope"] not in {"factory", "local", "hold", "comparison"}
+           for row in scope):
+        raise ValueError("Partial scope has an unknown board or disposition")
+    counts = defaultdict(lambda: {"feeders": 0, "placements": 0})
+    for board, native_placements in placements.items():
+        native_top = {p["Reference"]: p for p in native_placements if p["Side"] == "top"}
+        lines = [row for row in scope if row["board"] == board and row["scope"] != "comparison"]
+        refs = [ref for row in lines for ref in row["refs"].split()]
+        if len(set(refs)) != len(refs) or set(refs) != native_top.keys() - PARTIAL_NON_SMT[board]:
+            raise ValueError(f"{board}: partial scope must account for each native top SMT placement once")
+        factory = [row for row in lines if row["scope"] == "factory"]
+        if any(row["library"] not in {"Basic", "Preferred Extended", "Extended"} for row in factory):
+            raise ValueError(f"{board}: unknown JLCPCB fee category")
+        if len({row["code"] for row in factory}) != len(factory):
+            raise ValueError(f"{board}: group factory placements by unique part code")
+        if any(2 * len(row["refs"].split()) != int(row["placements_for_two"]) for row in factory):
+            raise ValueError(f"{board}: quantity calculator snapshot has the wrong placement count")
+        fee_free = [row for row in factory if row["library"] != "Extended"]
+        hidden_joints = [row for row in factory if row["hidden_joint_exception"] == "yes"]
+        if any(row["library"] != "Extended" for row in hidden_joints):
+            raise ValueError(f"{board}: only chargeable factory parts can be feeder exceptions")
+        for option, selected in (
+            ("zero", fee_free),
+            ("hidden-joints", fee_free + hidden_joints),
+            ("previous", factory),
+        ):
+            factory_refs = {ref for row in selected for ref in row["refs"].split()}
+            counts[option]["feeders"] += sum(row["library"] == "Extended" for row in selected)
+            counts[option]["placements"] += 2 * len(factory_refs)
+            if option == "previous":
+                continue
+            prefix = f"partial-{option}-{board.lower()}"
+            write_csv(output / f"{prefix}-BOM.csv",
+                      ("Comment", "Designator", "Footprint", "LCSC Part #"),
+                      ((row["mpn"], ",".join(row["refs"].split()),
+                        native_top[row["refs"].split()[0]]["Footprint"], row["code"]) for row in selected))
+            write_csv(output / f"{prefix}-CPL.csv",
+                      ("Designator", "Mid X", "Mid Y", "Layer", "Rotation"),
+                      ((p["Reference"], p["X (mm)"] + "mm", p["Y (mm)"] + "mm", "Top", p["Rotation (deg)"])
+                       for p in native_placements if p["Reference"] in factory_refs))
+
+    return counts
 
 
 def build_rows(snapshot, switch):
@@ -114,8 +176,8 @@ def assembly_options(rows):
     return [
         ("Home assembly", "Stencil and reflow both boards in the makerspace. Hand-fit and wire both phones.",
          stencils, D(0)),
-        ("Partial factory SMT", ("Factory fits selected small and leadless top-side parts on both boards. "
-         "At home, dispense paste for the remaining top-side SMT and use one stencil for the main rear."),
+        ("Partial factory SMT", ("Factory fits fee-free parts on both board tops. Local work includes "
+         "top-side paste reflow for leadless ICs and one stencil for the Main rear."),
          rear_stencil, prices["Main Economic alternative"] + power_setup),
         ("Full factory PCBA", ("Factory populates both main-board sides and the power-board top, with through-hole "
          "labor to quote. Phone wiring, mounts and final integration stay local."),
@@ -123,7 +185,7 @@ def assembly_options(rows):
     ], prices["Main Standard fixtures"]
 
 
-def render(result, assumptions, switch, pigtail, options, fixtures):
+def render(result, assumptions, switch, pigtail, options, fixtures, partial_counts):
     goods, subtotal, total, groups = result
     scale = max(goods.values())
     bars = [
@@ -138,15 +200,41 @@ def render(result, assumptions, switch, pigtail, options, fixtures):
                      for label, amount in groups.items())
     switch_cost = D(switch["eur_line"])
     tax = 1 + D(assumptions["vat_rate"])
+    feeder_cost = D(assumptions["economic_extended_feeder_eur_before_vat"])
     home_stencils = options[0][2]
+    def modeled_range(stencils, setup, feeders=0):
+        added = (stencils - home_stencils + setup + feeders * feeder_cost) * tax + switch_cost
+        low, high = (money(amount + added) for amount in total)
+        return f"€{low:.2f}–€{high:.2f}"
+
     priced_options = []
     for label, scope, stencils, setup in options:
-        low, high = [money(amount + (stencils - home_stencils + setup) * tax + switch_cost) for amount in total]
         priced_options.append(
             f'<tr class="option"><th scope="row">{escape(label)}</th>'
-            f'<td>€{stencils:.2f}</td><td>€{setup:.2f}</td><td>€{low:.2f}–{high:.2f}</td></tr>'
+            f'<td>€{stencils:.2f}</td><td>€{setup:.2f}</td><td>{modeled_range(stencils, setup)}</td></tr>'
             f'<tr><td class="scope" colspan="4">{escape(scope)}</td></tr>'
         )
+    previous = partial_counts["previous"]
+    _, _, partial_stencils, partial_setup = options[1]
+    prior_fee = previous["feeders"] * feeder_cost * tax
+    comparison_rows = []
+    for option, label in (
+        ("previous", "Previous scope"),
+        ("hidden-joints", "Factory fits hidden-joint ICs"),
+        ("zero", "Zero feeders"),
+    ):
+        counts = partial_counts[option]
+        fees = counts["feeders"] * feeder_cost * tax
+        bar_width = fees / prior_fee if prior_fee else D(0)
+        extra_local = previous["placements"] - counts["placements"]
+        local_note = f'<small>{extra_local} more local placements</small>' if extra_local else ""
+        comparison_rows.append(
+            f'<tr><th scope="row">{label}{local_note}</th>'
+            f'<td>€{money(fees):.2f}<small>{counts["feeders"]} feeders</small>'
+            f'<div class="track" aria-hidden="true"><div style="width:{bar_width:.2%}"></div></div></td>'
+            f'<td>{modeled_range(partial_stencils, partial_setup, counts["feeders"])}</td></tr>'
+        )
+
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FeTAp two-set BOM</title>
@@ -169,6 +257,10 @@ th:first-child {{text-align:left}}
 td {{white-space:nowrap}}
 .option > * {{border-bottom:0}}
 td.scope {{white-space:normal;text-align:left;padding-top:0;font-size:12px}}
+.comparison th, .comparison td {{vertical-align:top}}
+.comparison small {{display:block;font-weight:400;line-height:1.2}}
+.comparison .track {{margin-top:4px}}
+.comparison tbody tr:last-child {{font-weight:700}}
 </style></head><body><main>
 <header><h1>FeTAp two-set BOM</h1>
 <p class="note">Two populated sets · main and power boards · {escape(assumptions["destination"])}</p>
@@ -178,7 +270,14 @@ td.scope {{white-space:normal;text-align:left;padding-top:0;font-size:12px}}
 <th scope="col">Factory setup</th><th scope="col">Modeled range</th></tr></thead>
 <tbody>{''.join(priced_options)}</tbody></table>
 <p class="note">Stencil and setup columns are before VAT. Ranges include modeled VAT and freight and €{switch_cost:.2f} for the two RUN/OFF switches. Add AliExpress checkout charges and unpriced hardware and consumables.</p>
-<p class="note">Factory scenarios use the same retail parts allowance. Get quotes for factory parts, fabrication, freight, placement, feeders, X-ray, through-hole labor and attrition. Full PCBA may also need €{fixtures:.2f} in fixtures before VAT.</p>
+<p class="note">Factory scenarios use the retail parts allowance. Replace it with quoted factory and local parts costs. Fabrication, freight, placement, X-ray, attrition and local sourcing still need confirmation. Full PCBA also needs feeder and through-hole labor quotes and may need €{fixtures:.2f} in fixtures before VAT.</p>
+</section>
+<section><h2>Partial SMT feeder savings for two sets</h2>
+<p>Zero feeders remove <strong>€{money(prior_fee):.2f} in factory fees</strong> from the previous partial SMT scope.</p>
+<table class="comparison"><thead><tr><th scope="col">Partial SMT scope</th><th scope="col">Feeder fees incl. VAT</th>
+<th scope="col">Modeled range</th></tr></thead>
+<tbody>{''.join(comparison_rows)}</tbody></table>
+<p class="note">The ranges use the same parts, setup and freight allowances. Local top-side labor, reflow tooling and inspection still need pricing. At zero feeders, local assembly also includes all eight hidden-joint IC placements per set. Main C70 stays in local rear reflow. <a href="https://jlcpcb.com/help/article/pcb-assembly-price">JLCPCB fee guide</a></p>
 </section>
 <section><h2>Home assembly merchandise by supplier</h2>
 <p class="note">Bars share a scale before VAT and freight.</p>
@@ -202,7 +301,8 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     assumptions = json.loads((HERE / "assumptions.json").read_text(encoding="utf-8"))
     snapshot = read_csv(HERE / "supplier-snapshot.csv")
-    assemblies = export_boards(args.out)
+    assemblies, placements = export_boards(args.out)
+    partial_counts = export_partial_quote(args.out, placements, read_csv(HERE / "partial-smt.csv"))
     rows = build_rows(snapshot, assumptions["run_switch"])
     reconcile(rows, assemblies)
     with (args.out / "onboard-buttons.csv").open("w", encoding="utf-8", newline="") as stream:
@@ -212,7 +312,7 @@ def main():
     switch = next(row for row in rows if row["board"] == "Power" and row["refdes"] == "SW3")
     pigtail = next(row for row in rows if row["refdes"] == "Rear USB-C pigtail")
     options, fixtures = assembly_options(rows)
-    html = render(summary(rows, assumptions), assumptions, switch, pigtail, options, fixtures)
+    html = render(summary(rows, assumptions), assumptions, switch, pigtail, options, fixtures, partial_counts)
     (args.out / "overview.html").write_text(html, encoding="utf-8")
 
 
