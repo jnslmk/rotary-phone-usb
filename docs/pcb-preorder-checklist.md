@@ -23,7 +23,7 @@ Record the result, measured value or evidence link, and initials for each applic
 ## 3. Approve fabrication and assembly
 
 - [ ] Refill the zones and check ERC, DRC and connectivity on the selected revision. Record the report and disposition any remaining findings.
-- [ ] Review the matching Gerbers and plated/non-plated drills in CAM. Verify measured board dimensions, outline and any slots, all four copper layers, solder mask, via coverage, exposed-pad paste apertures and legible pin-1/polarity marks.
+- [ ] Review the matching Gerbers and plated/non-plated drills in CAM. Verify measured board dimensions, outline and any slots, every copper layer (four on the main board, two on the selected split power board), solder mask, via coverage, exposed-pad paste apertures and legible pin-1/polarity marks.
 - [ ] For PCBA, match every fitted reference across the BOM and placement file. Verify `SW1/SW2` contact orientation, `D1/D3/D4/D14` polarity, `K1` coil orientation, IC pin 1 and keyed headers in the vendor preview. Confirm the hand-fit parts, DNPs, part availability, and any rail and stencil requirements. [REV A assembly checks](../README.md#jlcpcb-checks-before-ordering)
 - [ ] For the microSD main board, check `J12` side, rotation, card mouth direction (toward the y = 48 mm edge) and both Ø1.0 mm non-plated peg holes in the vendor preview and drill files. Compare the TF-01A land pattern with a sample part. Confirm C91145 stock.
 - [ ] Record the approved archive and BOM/placement revisions, order quantity, assembly scope and delivered total. Approve production against these exact files.
