@@ -20,7 +20,7 @@ For partial factory SMT, each charged Extended feeder adds US$3.07, or €2.87 b
 
 Use the **DOIT ESPS3-32-N16R8 (C49164658)** at U3. It has a built-in PCB antenna, 16 MB flash and 8 MB PSRAM, and needs no separate antenna. LCSC showed 701 in stock at US$4.7624 in the one-piece tier on January 1, 2027, so two cost €8.91 before VAT. It was the cheapest ESP32-S3 module with that memory and a built-in antenna found on LCSC and JLCPCB. The Espressif ESP32-S3-WROOM-1-N16R8 listed at US$5.50 on LCSC and was out of stock there. JLCPCB lists the DOIT part as Extended. [LCSC](https://www.lcsc.com/product-detail/C49164658.html) · [JLCPCB](https://jlcpcb.com/partdetail/C49164658) · [Datasheet](https://datasheet.lcsc.com/datasheet/pdf/fd0ee2b207a4beadff9eec67c06f50bd.pdf?productCode=C49164658)
 
-The module is 18 × 25.5 × 3.0 mm. Its pads match the previous DOIT module, so the routing is unchanged, and the antenna end sits over the existing copper keepout. The PCBcraft placement origin is the body center at (13.45, 10.8) mm. The DOIT datasheet shows no radio certification; check Wi-Fi range with the shell closed.
+The module is 18 × 25.5 × 3.0 mm. Its pads match the previous DOIT module, so the routing is unchanged, and the antenna end sits over the existing copper keepout. The PCBcraft placement is (17.08, 10.8) mm, which follows JLCPCB’s footprint origin for this part, 3.63 mm from the body center toward the bottom pads. Check it in the JLCPCB placement preview. The datasheet photo of the module shield shows FCC ID 2BB77-ESPS3-32 and CE marks; the grant and CE paperwork are not verified. Check Wi-Fi range with the shell closed.
 
 ## Main C70
 
