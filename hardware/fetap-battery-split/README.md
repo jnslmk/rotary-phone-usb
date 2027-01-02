@@ -80,12 +80,15 @@ Export the **USB only** variant of the [main project](fetap-s3-main-microsd-revi
 
 Build the main board as **Split battery harness**. Export the **Reduced parts** variant of the [power project](fetap-power-tps63070-2l-review.pc). It leaves off U12, U17, U18, R65 and R70–R73.
 
-Add two wire links. The variant cannot record them, and the board does not work without them.
+Add two wire links. The variant cannot record them. Neither J11 nor R65 has a pin-1 mark, so look at the top of the board with J9 on the left:
+
+- **J11 pin 1** is the leftmost of its six pads. Pin 3 is the third from the left.
+- **R65** is the pair of small pads at board position (88.7, 54.1) mm, below and left of the J10 label. **Pad 2 is the right-hand pad.**
 
 1. **J11 pin 1 to J11 pin 2.** This connects USB VBUS to the charger input fuse. Fit no J11 host or service plugs.
-2. **R65 pad 2 to J11 pin 3 (ground).** This selects the charger's fixed 500 mA input limit (`EN2` low, `EN1` high). Pad 2 has continuity to U11 pin 5. **Do not ground pad 1:** it is the 5 V charger input, and grounding it shorts the supply.
+2. **R65 pad 2 to J11 pin 3 (ground).** This selects the charger's fixed 500 mA input limit (`EN2` low, `EN1` high). After you fit link 1, pad 1 has continuity to J11 pin 2, so ground the other pad. **Do not ground pad 1:** it is the 5 V charger input, and grounding it shorts the supply.
 
-With these changes the phone charges while it is off, without firmware. You lose the battery percentage, USB-presence detection on `IO42`, USB suspend compliance and the higher-current service charging. Charging and running share the 500 mA.
+With these changes the phone charges while it is off, without firmware. Firmware must enable the pull-down on `IO42`, which is left floating. You lose the battery percentage, USB-presence detection on `IO42`, USB suspend compliance and the higher-current service charging. Charging and running share the 500 mA.
 
 **The second temperature window stays fitted (U15, U16, R78–R83).** It stops charging outside about 6–42 °C by calculation. The charger's own limit with the B3435 sensor is 0–50 °C nominal, with tolerances up to about 55 °C. Leave these parts off only if your cell passes the [cell temperature check](../../docs/pcb-preorder-checklist.md#battery-builds-check-the-cells-charge-temperature-limit). A 10 kΩ B3950 sensor on J10.3 moves it to about 3.5–47 °C, or up to 51 °C at the hot end with tolerance. That suits a 55 °C cell without the window, but does not guarantee a 45 °C limit.
 
