@@ -93,6 +93,20 @@ Not bench-tested. Export the **USB only** variant of the [main project](fetap-s3
 - `USB_SUSPEND` (TP16) stays open. Firmware must enable the pull-down on `IO42`, which has no USB-presence signal on this build.
 - Use a USB supply rated for at least 1 A, and [pause microSD writes while ringing](../../README.md#bell-ringer).
 
+### Phone B: no 3.5 mm path, no microSD
+
+The first order builds one phone as above and one with USB audio, dial, hook and bell only. There is no PCBcraft variant for the second one. Start from **USB only** and leave off:
+
+| Circuit | Parts |
+| --- | --- |
+| microSD, all on the rear | J12, R95–R99, C70, C71 |
+| 3.5 mm path, relay and plug detection | K1, Q1, Q2, D2, D6, R16–R26, R47, C38, C39, FB4–FB6, D9–D11, J4 and its plug, jack and wire |
+
+- **Add two insulated wire links at K1.** Join pad 4 to pad 3 (`AMP_P` to `EAR_A`) and pad 5 to pad 6 (`AMP_N` to `EAR_B`). The relay normally makes these connections, so the earpiece is silent without them. Check that the two links are not shorted to each other. With them, the codec stays connected to the earpiece, so firmware should mute it during startup and while on hook.
+- **Enable the pull-down on `GPIO16` (`JACK_DET`) in phone B's firmware only.** The pin floats without the jack parts. A phone with the jack fitted must keep this pull-down off.
+
+See the [two-phone order and costs](../../docs/fetap-bom/README.md#two-phone-usb-only-order).
+
 ## Cost comparison
 
 For five bare pieces per design with SMT on two sets, the model uses $8 per small four-layer design (the prior 65 × 48 mm dimensions-only comparison was €7.47), $2 per two-layer design at the published entry price, and $9.71 per Economic design or $67.54 per double-sided Standard design for setup and stencil. These are comparison allowances. Finish, part matching, feeder loading, placement, inspection, fixtures, rails, connectors, wiring, holders, shipping and taxes can change the total. JLCPCB also advertises a four-layer promotion for 50 × 50 mm on JLCONE, so the real layer premium may be smaller. The earlier $141.64 delivered order estimate was for the battery-free compact board. No new checkout was used. [Assembly fee schedule](https://jlcpcb.com/help/article/pcb-assembly-price) · [Assembly capabilities](https://jlcpcb.com/capabilities/pcb-assembly-capabilities) · [Two-layer entry price](https://jlcpcb.com/help/article/how-do-i-place-an-order) · [Four-layer promotion](https://jlcpcb.com/features/4-layer-pcb)

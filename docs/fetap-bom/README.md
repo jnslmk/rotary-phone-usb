@@ -2,6 +2,8 @@
 
 Open [the visual overview](overview.html) for the current two-set budget. The build uses the four-layer microSD main board and two-layer TPS63070 power board. Use the main board’s **Split battery harness** variant with onboard RESET and BOOT. The external RUN/OFF control is the 8 mm latching pushbutton.
 
+For the first two phones without the power board, see the [two-phone USB-only order](#two-phone-usb-only-order). Everything else here covers the battery build.
+
 Use two [AliExpress LAJQTAO USB-C pigtails](https://www.aliexpress.com/item/1005007329672182.html), variant **6Pin to PH 2.0**, directly to main J1. The selected variant’s German checkout price is open. Verify the wire order, data continuity in both orientations, and independent CC pull-downs using the [rear USB harness instructions](../../README.md#rear-usb-harness-bom-and-installation). The BOM includes a retermination allowance for JST PH housings and contacts.
 
 Source two protected 18650 cells locally. Their prices are excluded from all scenarios. The harness worksheet still tracks its protection, fuse, retention and both temperature sensors. Confirm the local cell or assembly against the [pack and harness requirements](../../hardware/fetap-battery-split/README.md).
@@ -32,6 +34,32 @@ Checked on January 2, 2027. Lands are the pads in the selected PCBcraft projects
 - C62: charger output stability and droop. At 4.4 V, a −10% design part leaves about 5.0 µF before temperature and aging losses, close to the 4.7 µF lower limit.
 
 U13 (TLV3012BQDBVRQ1) had no LCSC stock and no stocked equivalent; buy it from DigiKey (€6.00 for two in the earlier check).
+
+## Two-phone USB-only order
+
+The first two phones are USB-powered and use no power board, battery, harness or RUN/OFF switch. The worksheet, `build.py` and [visual overview](overview.html) still describe the battery build, so use this section for the USB-only order.
+
+- **Phone A** is the full main board in the [USB only variant](../../hardware/fetap-battery-split/README.md#usb-only-variant-main-board-no-power-board-no-battery), which adds F1 and U2.
+- **Phone B** also leaves off the microSD circuit and the 3.5 mm listening path. It keeps the bell. Follow the [phone B omissions and the two K1 links](../../hardware/fetap-battery-split/README.md#phone-b-no-35-mm-path-no-microsd). Without the links the earpiece is silent.
+
+Three choices keep the order small:
+
+1. **Ship LCSC and JLCPCB together.** This saves one modeled freight leg, €11.90–23.80 with VAT. Have LCSC support confirm it before paying for either order, as the [pre-order checklist](../pcb-preorder-checklist.md#3-approve-fabrication-and-assembly) describes.
+2. **Order only the main top stencil.** This saves €3.34 with VAT. Solder phone A's eight rear parts (J12, R95–R99, C70, C71) with an iron after the top reflow. Phone B has no rear parts.
+3. **Use a spare C15850 for C71.** This saves a €1.15 lot of C237493, or €1.37 with VAT. Two phones need seven of the 20 pieces. The SD 3.3 V bypass is then X5R instead of X7R. The design code stays C237493. This applies to the USB-only order only: the battery build's power board lot has spare C237493 for C71, so the worksheet is unchanged.
+
+| Two phones, home assembly | EUR |
+| --- | ---: |
+| Parts, including F1 and U2 | 37.63 |
+| Five bare main PCBs | 7.48 |
+| One stencil | 2.81 |
+| **Goods before VAT** | **47.92** |
+| One combined shipment, modeled | 10–20 |
+| **Delivered with 19% VAT** | **68.92–80.82** |
+
+The single freight leg is an assumption, since a combined parcel can cost more than either parcel alone. With two separate shipments the total is €80.82–104.62.
+
+Parts use the worksheet's unit prices with lots resized for the two phones, plus LCSC prices from January 2, 2027 for F1 (ten C70082, US$0.494) and U2 (five C51118, US$0.776). When ordering from the worksheet, skip the Power and Pack harness rows, and buy 40 of C282519 (not 60), one C47190 (not two), five C20917 (not 15) and one C2884931 (not two). Not included: the two USB-C pigtails, USB supplies and cables, mating wires for the jack, UART and expansion headers, solder consumables, printed holders and fasteners, donor phones, the microSD card and labor.
 
 ## Assembly pricing
 
