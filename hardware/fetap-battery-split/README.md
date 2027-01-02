@@ -57,7 +57,7 @@ The USB VBUS detector divider now uses 102 kΩ (R70, C861068) and 10 kΩ (R71, C
 
 The imported U16 symbol had pin 2 as ANODE and pin 3 as CATHODE. The [TLV431 DBZ package](https://www.ti.com/lit/ds/symlink/tlv431.pdf) is 1 = REF, 2 = CATHODE, 3 = ANODE, so the shunt reference was reversed. All three power projects now join pads 1 and 2 to `TEMP_REF` and pad 3 to ground. ERC and DRC cannot detect a wrong symbol pinout.
 
-The legacy reference sheet in `fetap-s3-main.pc` and `fetap-s3-main-microsd-review.pc` still draws U16 with the swapped pinout. That part is excluded from the board, so no copper is affected. Do not copy the circuit from those sheets.
+The legacy reference sheet in `fetap-s3-main.pc` and `fetap-s3-main-microsd-review.pc` now draws U16 with the same corrected pinout. U16 is excluded from both main boards, so no copper changed. These sheets still show the earlier sidecar. Use the power-board schematic for the current circuit.
 
 ## Cost comparison
 
