@@ -14,7 +14,7 @@ The prototype uses the four-layer 65 × 48 mm DOIT ESP32-S3 main board and a 38.
 
 Both native PCBcraft candidates pass local layout checks. See the [25-point layout review](../../docs/fetap-split-layout-review.md) for the evidence and remaining fabrication gates. The candidates share the existing J9 harness pinout.
 
-The power candidate keeps the 38.3 × 46.5 mm outline and front-side SMT. U19 makes 3.3 V and U20 makes 5 V from `SYS_SWITCHED`. Each TPS63070RNMR circuit uses a shielded 1.5 µH inductor, two 10 µF bulk input capacitors, three 22 µF bulk output capacitors, one 0603 10 µF bypass at each power port, and 100 nF on VAUX. The feedback dividers use 470 kΩ/150 kΩ and 422 kΩ/80.6 kΩ. EN and PS/SYNC share a 10 kΩ feed per device. VSEL is grounded, and PG and FB2 are left open. BQ24074 charging, MAX17048, RUN/UVLO and the service interlock remain upstream. The RNM0015A has solder-mask-defined power lands and split stencil apertures on pins 9–11. Both U20 switch nodes stay on the front copper without vias. The rerouted 5 V switch-node traces total about 4.03 mm and 7.00 mm respectively. Review the stencil with the assembler and validate switch-node ringing and ceramic capacitance under bias. [TI datasheet](https://www.ti.com/lit/ds/symlink/tps63070.pdf) · [TI evaluation board guide](https://www.ti.com/lit/ug/slvuao5a/slvuao5a.pdf)
+The power candidate keeps the 38.3 × 46.5 mm outline and front-side SMT. U19 makes 3.3 V and U20 makes 5 V from `SYS_SWITCHED`. Each TPS63070RNMR circuit uses a shielded 1.5 µH inductor, two 10 µF bulk input capacitors, three 22 µF bulk output capacitors, one 0603 10 µF bypass at each power port, and 100 nF on VAUX. The feedback dividers use 470 kΩ/150 kΩ and 422 kΩ/80.6 kΩ. EN and PS/SYNC share a 10 kΩ feed per device. VSEL is grounded, and PG and FB2 are left open. BQ24074 charging, MAX17048 and RUN/UVLO remain upstream. The RNM0015A has solder-mask-defined power lands and split stencil apertures on pins 9–11. Both U20 switch nodes stay on the front copper without vias. The rerouted 5 V switch-node traces total about 4.03 mm and 7.00 mm respectively. Review the stencil with the assembler and validate switch-node ringing and ceramic capacitance under bias. [TI datasheet](https://www.ti.com/lit/ds/symlink/tps63070.pdf) · [TI evaluation board guide](https://www.ti.com/lit/ug/slvuao5a/slvuao5a.pdf)
 
 The BOM replaces two Pololu modules with two TPS63070RNMR ICs (C109322), YJYCOIN YSMC0420V-1R5M inductors (C19630740), capacitors and feedback resistors. F2 is an Eaton 3216FF1.25-R 1.25 A fast-acting input fuse (C3162939). F3 is a SART S1206-SD-2.5A 2.5 A time-lag fuse (C183153) on the manufacturer’s nominal land pattern. The earlier $1.38 IC price is a comparison assumption. Assembly pricing depends on feeder setup and QFN inspection. [F2 part](https://www.lcsc.com/product-detail/C3162939.html) · [F3 part](https://www.lcsc.com/product-detail/C183153.html)
 
@@ -31,7 +31,7 @@ Playback and recording use the existing ES8311 codec and require firmware for SD
 
 Use a current-limited battery emulator before connecting a pack. Run Wi-Fi startup, SD writes and ringing together near the loaded cutoff. Check regulator interaction, inrush, rail droop, restart hysteresis, charger temperature and closed-shell fit. The 3.3 V and 5 V design targets of 0.8 A and 0.45 A imply about 1.8 A from the common 3.2 V supply at 85% converter efficiency. The 1.8 A estimate is 72% of F3’s nominal rating. Its specified 78 mΩ maximum cold resistance alone gives about 140 mV drop at that load. Include wiring, contacts and board copper in the cutoff and thermal measurements. Check the installed fuse’s time-current and temperature behavior and the pack’s protection before fabrication release.
 
-PCBcraft 0.3.0 reopened both candidates with zero ERC and DRC findings. The independent connectivity check matched all 256 power pads and 462 main pads against the exported Gerbers and plated drills. The power candidate’s accepted netlist preserves baseline pin connections outside A1/A2. F3, C68 and J10 have revised footprints. The main adds four connections on previously unused U3 pins and four rear J13 pads, unused in every build. Physical fit, fuse time-current behavior, converter ripple, temperature and concurrent rail loads remain prototype gates.
+PCBcraft 0.3.0 reopened both candidates with zero ERC and DRC findings. The independent connectivity check matched all 226 power pads and 462 main pads against the exported Gerbers and plated drills. The power candidate’s accepted netlist preserves baseline pin connections outside A1/A2 and the [charge control](#charging-and-usb-on-the-power-board), where J11, U17, Q3, Q7, Q8, R65, R67, R85, R86 and C64 were removed. F3, C68 and J10 have revised footprints. The main adds four connections on previously unused U3 pins and four rear J13 pads, unused in every build. Physical fit, fuse time-current behavior, converter ripple, temperature and concurrent rail loads remain prototype gates.
 
 Use the main board’s **Split battery harness** assembly variant. Fit onboard SW1 (RESET) and SW2 (BOOT), and omit J13. The only external button is SW3 RUN/OFF. F1 and U2 are wire lands in this build. Leave F1 open and use separate strain relief for the wires. The two schematic sheets marked **Legacy reference** show the earlier sidecar. Use the power-board schematic and the following connections for the current prototype.
 
@@ -42,14 +42,14 @@ Use the main board’s **Split battery harness** assembly variant. Fit onboard S
 | 3 | VBUS monitor tap | Leave open in harness. Tied to J9.9 on power PCB. |
 | 4 | GND | J3.3; allow a parallel return to U2.2 if load testing requires it |
 | 5 | EXP_IO42_EXT | J3.6 |
-| 6 | USB_LOAD_EN | TP16.1 |
+| 6 | USB_SUSPEND | TP16.1 |
 | 7 | +5V | F1.2 |
 | 8 | I2C_SDA_EXT | J3.4 |
 | 9 | Raw USB VBUS | F1.1 |
 
 J10 uses the existing four through-holes as wire landings for a short JST PALR-04VF pigtail (C268097). Use SPAL-001T-P0.5 pins (C263993) in the board-side housing and mate it to the pack's JST PAP-04V-S with SPHD-001T-P0.5 sockets. Use 22 AWG stranded copper for both power leads, with 1.0–1.5 mm insulation OD at the crimps. Strap down the pigtail and both connector bodies with strain relief independent of the solder joints. Pins 1–4 carry pack positive, pack negative, charger NTC and contact NTC. Verify numbering from the mating-face drawings and continuity through the assembled harness. Use a protected pack rated for at least 3 A continuous discharge and protect the positive lead near the cell. Board fuse F3 sits downstream of J10. Verify the pack protection and fuse clearing against the actual lead and connector. [JST PA/PAL specifications](https://www.jst.fr/core/file.get?path=doc/jst/family/pdf/epal0125.pdf)
 
-J11 uses mutually exclusive host and dedicated isolated 5 V service plugs. SW3 is a wired, unlit metal push-on/push-off button with an 8 mm threaded panel mount and one normally open contact. Wire its two switch terminals to the existing SW3 lands. Confirm continuity stays closed after releasing the button in RUN and stays open in OFF. Fit the nut from inside the shell and check thread engagement, actuator travel, rear clearance and low-current switching on the sample before drilling. The [BOM guide](../../docs/fetap-bom/README.md#runoff-pushbutton-sourcing) records the current purchase candidates. Service power clamps RUN off while charging. Document the mating pins and pack polarity before connecting a cell. Keep rail and ground wires short and adjacent, and route the I²C pair near ground. A 150 mm each-way 24 AWG loop contributes about 25 mΩ before contacts and board copper. The switched I²C pull-ups are on main, and the MAX17048 responds at address `0x36` when the phone is on.
+SW3 is a wired, unlit metal push-on/push-off button with an 8 mm threaded panel mount and one normally open contact. Wire its two switch terminals to the existing SW3 lands. Confirm continuity stays closed after releasing the button in RUN and stays open in OFF. Fit the nut from inside the shell and check thread engagement, actuator travel, rear clearance and low-current switching on the sample before drilling. The [BOM guide](../../docs/fetap-bom/README.md#runoff-pushbutton-sourcing) records the current purchase candidates. Document the J10 mating pins and pack polarity before connecting a cell. Keep rail and ground wires short and adjacent, and route the I²C pair near ground. A 150 mm each-way 24 AWG loop contributes about 25 mΩ before contacts and board copper. The switched I²C pull-ups are on main, and the MAX17048 responds at address `0x36` when the phone is on.
 
 The USB VBUS detector divider now uses 102 kΩ (R70, C861068) and 10 kΩ (R71, C95204), both 0.1% in 0603. Its ratio is 10.2:1, so the nominal TPS3808G01 falling threshold stays about 4.54 V. Divider draw rises from about 4.5 µA to 44.6 µA at 5 V. Measure VBUS valid release, removal and USB suspend current on the prototype. [TI TPS3808 datasheet](https://www.ti.com/lit/ds/symlink/tps3808.pdf)
 
@@ -59,13 +59,30 @@ The imported U16 symbol had pin 2 as ANODE and pin 3 as CATHODE. The [TLV431 DBZ
 
 The legacy reference sheet in `fetap-s3-main.pc` and `fetap-s3-main-microsd-review.pc` now draws U16 with the same corrected pinout. U16 is excluded from both main boards, so no copper changed. These sheets still show the earlier sidecar. Use the power-board schematic for the current circuit.
 
-## USB-only and reduced-parts variants
+## Charging and USB on the power board
 
-Both variants use the existing boards. Neither has been bench-tested.
+The power board has one build. There are no assembly variants and no wire links. This circuit has not been bench-tested, and the repository has no firmware for it yet.
 
-### USB only (main board, no power board, no battery)
+| Function | Parts | Firmware |
+| --- | --- | --- |
+| Battery percentage | U18 MAX17048 | Read I²C address `0x36` while the phone is on |
+| USB detection | U12, R70–R73 | `IO42` is high when USB power is present and low when it is not |
+| USB sleep current | `USB_SUSPEND` from `IO48` through TP16 and J9.6 to the charger's `EN2` | Drive `IO48` high when the USB host suspends the phone. Drive it low or release it on resume |
 
-Export the **USB only** variant of the [main project](fetap-s3-main-microsd-review.pc). It fits F1 and U2 and omits J13. Leave all J9 wires off. The USB-C pigtail on J1 powers the phone.
+**Charging works by default.** R64 holds `EN1` high and R66 holds `EN2` low, which selects the charger's USB500 mode. The phone charges while it is off, without firmware and with an empty battery. The input limit is 450–500 mA, and charging shares it with the running phone.
+
+**`IO48` high stops USB input.** Both `EN` pins are then high and the BQ24074 goes into standby, so the phone runs from the battery. This is the opposite of the earlier `USB_LOAD_EN` signal on the same wire, where high allowed charging. The J9 symbol still shows the old pin name; its net is `USB_SUSPEND`.
+
+- **Sleep current.** The calculated draw from USB in standby is about 1.3–1.4 mA at 5 V, against the 2.5 mA USB 2.0 suspend limit. R69 and the temperature reference take most of it. Measure it on the prototype.
+- **Only firmware can suspend.** With the phone off, the board keeps charging when the host sleeps.
+- **Current before enumeration.** USB 2.0 allows 100 mA until the host configures the device. This board can draw up to 500 mA from the start, so that it can charge while off. Strict USB compliance is not claimed.
+- **Connector J11 and the 5 V service plug are gone.** Their higher-current charging mode went with them.
+
+**The second temperature window stays fitted (U15, U16, R78–R83).** It stops charging outside about 6–42 °C by calculation. The charger's own limit with the B3435 sensor is 0–50 °C nominal, with tolerances up to about 55 °C. Check the cell against the [cell temperature check](../../docs/pcb-preorder-checklist.md#battery-builds-check-the-cells-charge-temperature-limit).
+
+## USB-only variant (main board, no power board, no battery)
+
+Not bench-tested. Export the **USB only** variant of the [main project](fetap-s3-main-microsd-review.pc). It fits F1 and U2 and omits J13. Leave all J9 wires off. The USB-C pigtail on J1 powers the phone.
 
 | Ref | Part | LCSC |
 | --- | --- | --- |
@@ -73,24 +90,8 @@ Export the **USB only** variant of the [main project](fetap-s3-main-microsd-revi
 | U2 | AP2112K-3.3TRG1, SOT-25 | C51118 |
 
 - **Solder F1 and U2 by hand.** Their lands come from the wire-landing footprints and have no paste openings, so a stencil or factory line puts no paste on them. Both appear in the placement file. The BOM's LCSC column is empty for them, so use the codes above.
-- `USB_LOAD_EN` (TP16) stays open. Firmware must enable the pull-down on `IO42`, which has no USB-presence signal on this build.
+- `USB_SUSPEND` (TP16) stays open. Firmware must enable the pull-down on `IO42`, which has no USB-presence signal on this build.
 - Use a USB supply rated for at least 1 A, and [pause microSD writes while ringing](../../README.md#bell-ringer).
-
-### Reduced parts (power board, battery build)
-
-Build the main board as **Split battery harness**. Export the **Reduced parts** variant of the [power project](fetap-power-tps63070-2l-review.pc). It leaves off U12, U17, U18, R65 and R70–R73.
-
-Add two wire links. The variant cannot record them. Neither J11 nor R65 has a pin-1 mark, so look at the top of the board with J9 on the left:
-
-- **J11 pin 1** is the leftmost of its six pads. Pin 3 is the third from the left.
-- **R65** is the pair of small pads at board position (88.7, 54.1) mm, below and left of the J10 label. **Pad 2 is the right-hand pad.**
-
-1. **J11 pin 1 to J11 pin 2.** This connects USB VBUS to the charger input fuse. Fit no J11 host or service plugs.
-2. **R65 pad 2 to J11 pin 3 (ground).** This selects the charger's fixed 500 mA input limit (`EN2` low, `EN1` high). After you fit link 1, pad 1 has continuity to J11 pin 2, so ground the other pad. **Do not ground pad 1:** it is the 5 V charger input, and grounding it shorts the supply.
-
-With these changes the phone charges while it is off, without firmware. Firmware must enable the pull-down on `IO42`, which is left floating. You lose the battery percentage, USB-presence detection on `IO42`, USB suspend compliance and the higher-current service charging. Charging and running share the 500 mA.
-
-**The second temperature window stays fitted (U15, U16, R78–R83).** It stops charging outside about 6–42 °C by calculation. The charger's own limit with the B3435 sensor is 0–50 °C nominal, with tolerances up to about 55 °C. Leave these parts off only if your cell passes the [cell temperature check](../../docs/pcb-preorder-checklist.md#battery-builds-check-the-cells-charge-temperature-limit). A 10 kΩ B3950 sensor on J10.3 moves it to about 3.5–47 °C, or up to 51 °C at the hot end with tolerance. That suits a 55 °C cell without the window, but does not guarantee a 45 °C limit.
 
 ## Cost comparison
 
@@ -116,7 +117,7 @@ The native PCBcraft layout uses a nominal 1.6 mm FR-4 stack with 35 µm copper o
 - All four ground zones refilled after the archive was reopened. PCBcraft 0.3.0 reported zero ERC and DRC errors or warnings. The accepted components, packages, pin-to-pad mapping, net memberships and unconnected terminals match the four-layer baseline. The native placement CSV has 60 front rows. J9, J10, J11, SW3 and the two Pololu headers are through-hole assembly items. The front paste plot has 161 apertures with the same shape and size counts as the baseline, and the rear paste plot is empty.
 - The saved **Prototype CAM review** recipe exports two copper layers. PCBcraft’s CAM connectivity check hit its 8,192-segment geometry limit. The independent checker reconstructed connectivity from both copper plots and 192 plated holes. All 186 accepted pads matched at both arc resolutions, with zero opens, shorts or missing pads.
 
-The two-layer board is ready for prototype review. Release depends on closed-shell fit and current-limited battery-emulator tests covering service-mode interlock, both temperature inputs, charger thermals and concurrent rail loads.
+This baseline is ready for prototype review. Release depends on closed-shell fit and current-limited battery-emulator tests covering service-mode interlock, both temperature inputs, charger thermals and concurrent rail loads.
 
 ## Four-layer layout and split trade-offs
 
@@ -145,7 +146,7 @@ uv run hardware/fetap-battery-split/check_cam.py PROJECT OUTPUT.zip
 
 The exported CAM matched on both boards, with 431 main pads and 344 plated holes, and 186 power pads and 93 plated holes. Neither export showed opens, shorts or missing named pads. The remaining release work includes reviewing the USB reference gaps, overlaying paste and mask with the real DOIT and power parts, and validating the selected stack, part IDs, rotations and assembly exclusions.
 
-Check the board, cell, harness bends and antenna in the closed shell with fixed insulating retention and room for bell, hook and dial travel. Start with a current-limited battery emulator. Verify USB orientation, current, suspend, reverse-feed and service charge with rails off. Check cold start, ringing near cutoff, both temperature paths, and recovery on the service supply before connecting a qualified protected pack. Verify USB audio, unpowered passive switched jack, dial, hook, closed-shell Wi-Fi and the gauge readout before release.
+Check the board, cell, harness bends and antenna in the closed shell with fixed insulating retention and room for bell, hook and dial travel. Start with a current-limited battery emulator. Verify USB orientation, current, suspend, reverse-feed, and charging with the phone off. Check cold start, ringing near cutoff, both temperature paths, and recovery of an empty battery from USB before connecting a qualified protected pack. Verify USB audio, unpowered passive switched jack, dial, hook, closed-shell Wi-Fi and the gauge readout before release.
 
 ## Alternate USB-C adapter
 

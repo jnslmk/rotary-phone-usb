@@ -24,7 +24,7 @@ Record the result, measured value or evidence link, and initials for each applic
 
 **Chosen build:** keep the second temperature window (U15, U16, R78–R83) and the B3435 sensors, and use any common protected cell rated for charging to at least 45 °C.
 
-Do this before you buy cells. The other rows of the table apply only if you later leave the window off the [power board](../hardware/fetap-battery-split/README.md#reduced-parts-power-board-battery-build). USB-only builds skip this section.
+Do this before you buy cells. The other rows of the table apply only if you later leave the window off the [power board](../hardware/fetap-battery-split/README.md#charging-and-usb-on-the-power-board). USB-only builds skip this section.
 
 - [ ] Record the exact cell model, its protection circuit, the datasheet revision and the **charge** temperature range. The discharge range is higher and does not count.
 - [ ] Match the charge range to the board you build:
@@ -71,6 +71,13 @@ Record results before ordering a larger run.
 - [ ] Repeat the bell scope captures.
 - [ ] Check closed-case Wi-Fi and audio noise.
 - [ ] Measure regulator, module, boost and bridge temperatures during representative use.
+
+For the battery build, use a battery emulator and a USB current meter. See [charging and USB](../hardware/fetap-battery-split/README.md#charging-and-usb-on-the-power-board).
+
+- [ ] Plug in USB with the phone switched off. Confirm that it charges and draws no more than 500 mA.
+- [ ] Repeat with the emulator below the cutoff voltage, as an empty battery. Confirm that charging starts.
+- [ ] Hold `USB_SUSPEND` (TP16) at 3.3 V. Confirm that charging stops and the board draws less than 2.5 mA from USB. About 1.3–1.4 mA is expected.
+- [ ] With the phone on, confirm that `IO42` is high with USB plugged in and low without it, and that the gauge answers at `0x36`.
 
 For the microSD main board:
 
