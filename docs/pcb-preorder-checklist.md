@@ -20,6 +20,40 @@ Record the result, measured value or evidence link, and initials for each applic
 - [ ] Repeat with a representative 5 V-powered boost and bridge. Capture `VBELL`, `BST_SW`, 5 V current and `BELL_FAULT` at startup, polarity reversal and shutdown. Use a differential probe across the coil or measure both bridge outputs relative to circuit ground and subtract them. Check for supply droop, faults and margin below the TPS61170’s 40 V switch limit. D4’s breakdown range is 33.3–36.8 V and its specified clamp is 48.4 V at rated pulse current. Record the actual transient. [D4 specification](https://www.lcsc.com/product-detail/C113965.html) · [TPS61170 datasheet](https://www.ti.com/lit/ds/symlink/tps61170.pdf)
 - [ ] Check peak current and voltage droop on the intended USB source with representative ESP32 startup and Wi-Fi load, including during ringing. REV A estimates about 500 mA at the coincident peak. Verify the chosen module’s startup separately, especially with DOIT. Confirm reset and bootloader entry leave the bell quiet.
 
+## Battery builds: check the cell's charge temperature limit
+
+**Chosen build:** keep the second temperature window (U15, U16, R78–R83) and the B3435 sensors, and use any common protected cell rated for charging to at least 45 °C.
+
+Do this before you buy cells. The other rows of the table apply only if you later leave the window off the [power board](../hardware/fetap-battery-split/README.md#reduced-parts-power-board-battery-build). USB-only builds skip this section.
+
+- [ ] Record the exact cell model, its protection circuit, the datasheet revision and the **charge** temperature range. The discharge range is higher and does not count.
+- [ ] Match the charge range to the board you build:
+
+| Power board | Charging allowed, by calculation | Cell must be rated for charging to |
+| --- | --- | --- |
+| Second window fitted (U15, U16, R78–R83) | about 6–42 °C | at least 45 °C |
+| Second window left off, **B3950** sensor on J10.3 | about 3.5–47 °C, hot end 44–51 °C with charger tolerance | at least 55 °C |
+| Second window left off, B3435 sensor on J10.3 | about 0–51 °C, hot end 47–55 °C with charger tolerance | 60 °C |
+
+- [ ] Check that the cell allows charging down to 0 °C. Without the window, a B3435 sensor can let the charger run down to about −1 °C. A B3950 sensor stops at about 2–5 °C.
+- [ ] For a protected cell, check the rating of the finished cell as sold, not only of the bare cell inside it.
+- [ ] Put the 10 kΩ sensor in contact with the cell. Without the window, use a B3950 part on J10.3, such as MF52B 103F3950 ([LCSC C394021](https://www.lcsc.com/product-detail/C394021.html)), in place of the B3435 part in the BOM.
+- [ ] Bench test the cutoff without heating a cell. Connect a battery emulator to the pack terminals and watch the charge current. Replace one sensor with a variable resistor, hold the other input at 10 kΩ, and record where charging stops. On J10.4 (the window), expect about 5.3 kΩ at the hot end and 22 kΩ at the cold end. On J10.3 (the charger), expect about 4.0 kΩ (3.5–4.6 kΩ) and 28 kΩ.
+
+### What cells are usually rated for
+
+0–45 °C is the common rating. None of the five datasheets checked on 2027-01-02 says 55 °C. This is a small sample of bare cells, not a market survey.
+
+| Cell | Charge range | Datasheet |
+| --- | --- | --- |
+| Samsung INR18650-35E | 0–45 °C, cell surface | [PDF](https://cdn.shopify.com/s/files/1/0613/3327/4870/files/35eDatasheet.pdf) |
+| Panasonic NCR18650B | 0–45 °C | [PDF](https://files.batteryjunction.com/frontend/files/Panasonic-NCR18650B.pdf) |
+| LG INR18650 MJ1 | 0–45 °C | [PDF](https://cdn-reichelt.de/documents/datenblatt/D500/LG18650MJ1_DS-EN.pdf) |
+| Samsung INR18650-30Q | 0–50 °C, cell surface | [PDF](https://e2e.ti.com/cfs-file/__key/communityserver-discussions-components-files/196/samsung_5F00_30q_5F00_data_5F00_sheet.pdf) |
+| Molicel INR-18650-P28A (unprotected) | 0–60 °C | [PDF](https://www.nkon.nl/amfile/file/download/file/121/product/3518) |
+
+The build needs a protected cell. The 60 °C cell in this table is unprotected, so it would need its own protection circuit.
+
 ## 3. Approve fabrication and assembly
 
 - [ ] Refill the zones and check ERC, DRC and connectivity on the selected revision. Record the report and disposition any remaining findings.
@@ -44,4 +78,4 @@ For the microSD main board:
 - [ ] Insert, latch and eject a card repeatedly in the installed holder. Check that the shell closes without pressing on the socket or the card.
 - [ ] With firmware support, write and read back files and compare checksums. Start SPI at 400 kHz and raise the clock only after error-free transfers with Wi-Fi and ringing active.
 - [ ] Record and play back audio during card reads and writes, and listen for noise. `MIC_P` runs under the socket body.
-- [ ] Check for resets or failed writes during card writes with ringing near the loaded battery cutoff.
+- [ ] Check for resets or failed writes with ringing near the loaded battery cutoff, with firmware [pausing card writes while the bell rings](../README.md#bell-ringer). To stress-test overlapping writes and ringing, disable the pause and use a supply rated for at least 1 A, not a USB 2.0 port.

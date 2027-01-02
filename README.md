@@ -179,12 +179,21 @@ The coil figure is a DC upper bound; the coils' inductance lowers the real curre
 
 **Firmware.** Ring sequence: set `BELL_EN` (`GPIO38`) high, wait about 10 ms for `VBELL`, then alternate `IN1=1/IN2=0` and `IN1=0/IN2=1` every half period (20 ms at 25 Hz), for example 1 s ringing and 4 s pause; finish with `IN1=IN2=0` and `BELL_EN` low. Never drive `IN1` and `IN2` high together for long (that brakes the coil). Start at 25 Hz and tune by ear between 10 and 25 Hz: the Vintage-Tel-ESP32 author found 11 Hz best on his bell, and Klaus's EWk 71u rang from 20 Vpp at 10 Hz. A low `BELL_FAULT` (`GPIO41`) while ringing means the bell circuit is in current limit. Keep `RELAY_EN` (`GPIO17`) off while ringing.
 
+**Pause microSD writes while ringing.** This is a firmware requirement for boards with the microSD socket. Wi-Fi TX (355 mA), the other loads (15 mA) and the bell (115–130 mA) already reach about 500 mA, and a card write adds an assumed 100 mA or more, which is above the USB 2.0 limit.
+
+1. Before you raise `BELL_EN`, let any write in progress finish and flush it.
+2. While `BELL_EN` is high, start no card writes. This includes log and file-system metadata writes. Hold the data in PSRAM.
+3. Resume writes after `BELL_EN` is low.
+
+The repository has no firmware yet, so nothing enforces this. Check the 5 V rail under Wi-Fi, SD and bell load on the bench.
+
 ## Firmware plan
 
 The hardware is the same for every mode.
 
 1. **ESPHome first.** Use `i2s_audio`, `audio_dac: es8311`, `voice_assistant`, and a speaker `media_player`.
    - **Warning (`esphome#17695`):** Do **not** set `use_microphone: true` in ESPHome's `es8311` DAC configuration — in `esphome#17695`, `use_microphone: true` sets `DMIC_ON=1` on the ES8311, silencing the analog microphone on `MIC1P`/`MIC1N`. Keep `DMIC_ON=0` (analog ADC input) via patched/custom ES8311 init or external component until fixed upstream.
+   - Do not write to the microSD card while the bell rings. See [Bell](#bell-ringer).
    - Configure `JACK_DET` on **`GPIO16` with internal pull-down (`WPD`) disabled** (`R21` 10 kΩ + ~45 kΩ WPD would drop below `V_IH`). `RELAY_EN` is on **`GPIO17`** and should turn on only when no plug is present (`JACK_DET == 0`).
    - `HOOK` (`GPIO10`) starts and stops the assistant (check/invert NO vs NC polarity depending on the `GU` switch wiring). The dial becomes a pulse counter on `DIAL_NSI` (`GPIO11`), gated by `DIAL_NSA` (`GPIO12`), firing HA events per digit. The bell runs the sequence in [Bell](#bell-ringer) on `GPIO38`–`GPIO40`.
 2. **USB mode.** Use ESP-IDF with `espressif/usb_device_uac` (**UAC 2.0**, not UAC 1.0) mono 48 kHz plus CDC for `HOOK 1/0` and dial digits. Wrap it as an ESPHome external component or flash it as a standalone firmware.
