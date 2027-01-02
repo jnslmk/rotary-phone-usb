@@ -5,7 +5,7 @@ Record the result, measured value or evidence link, and initials for each applic
 ## 1. Lock the build and dry-fit the donor phone
 
 - [ ] Record the board revision and choose the stepped REV A or the 65 × 48 mm compact board. Record the exact U3 part number, antenna, and assembly scope.
-- [ ] Print the matching [fit models](../hardware/fit-models/README.md) at 100% in millimetres. Measure the board gauge before fitting it.
+- [ ] For the compact main board, print the [fit models](../hardware/fit-models/README.md) at 100% in millimetres and measure the gauge before fitting it.
 - [ ] Fit the gauge in the actual base. Check screw engagement, boss heights, the cradle switch pin pattern and underside solder-pin clearance. For stepped REV A, check all three mounting holes and the tab slot. For the compact holder, verify the support ledges, tie routing, and GU retention.
 - [ ] Close the shell using the actual plugs, wires and strain relief. Check lid and dial clearance, full hook travel with the handset on and off, free bell motion, rear USB plug access, and cable reach and bend radius before cutting the shell.
 - [ ] Check the module antenna’s clearance from metal and harnesses. Check the exact land pattern and placement origin against copper, mask and paste. The split main board’s ESPS3-32-N16R8 placement follows JLCPCB’s footprint origin, which is not the body center; confirm it in the placement preview. For a cabled-antenna module, also dry-fit the RF plug, cable and radiator. [Espressif layout guidance](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/pcb-layout-design.html)

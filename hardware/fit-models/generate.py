@@ -1,6 +1,5 @@
-"""Generate printable fit gauges and the trial FeTAp holder in millimetres."""
+"""Generate the microSD FeTAp holder in millimetres."""
 
-import json
 from pathlib import Path
 import sys
 
@@ -10,11 +9,7 @@ import trimesh
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parent))
 
-from autoroute import rot
-from enclosure import BODY
 import fetap_fit as fit
-from gen_3d import footprint_geometry
-from gen_board import parts
 
 PCB_X, PCB_Y = 2, 32                 # original photo coordinates, mm
 PCB_W, PCB_H = 65, 48
@@ -34,7 +29,7 @@ def hole(x, y, d, z0=-1, z1=6):
     return m.Manifold.cylinder(z1-z0, d/2, quality=40).translate((x, y, z0))
 
 
-def holder(microsd_access=False):
+def holder():
     x0, y0, x1, y1 = PCB_X, PCB_Y, PCB_X + PCB_W, PCB_Y + PCB_H
     # The GU plate sits directly on the original boss faces at the
     # original PCB underside datum.
@@ -73,25 +68,24 @@ def holder(microsd_access=False):
         mount += box(x-3, y0-1.9, x+3, y0+1.1, 0, SEAT_Z)
         # Straight ties loop through these under-rail tunnels and over
         # only the board's edge band. No flexure or PCB holes required.
-        tie_x = x + 1 if microsd_access and x == 20 else x
+        tie_x = x + 1 if x == 20 else x
         mount -= box(tie_x-1.35, y0-2.2, tie_x+1.35, y0+1.2, .30, 1.30)
     for x in (6, x1-4):
         mount += box(x-3, y1-1.1, x+3, y1+1.4, 0, SEAT_Z)
         mount -= box(x-1.35, y1-1.2, x+1.35, y1+1.6, .30, 1.30)
     for x, y, _ in fit.HOLES[:2]:
         mount -= hole(x, y, BOSS_HOLE)
-    if microsd_access:
-        # Rear J13 courtyard spans board x=8.55..15.85 and starts at y=1.425.
-        # Recess the overlapping shelf tip by 1 mm. The shifted tie tunnel
-        # leaves 0.4 mm of material between its side and the relief.
-        mount -= box(x0 + 14, y0 + .10, x0 + 17.25, y0 + 1.2, -1, SEAT_Z + .10)
-        # J12 is on the rear, with its mouth facing the long edge at PCB y=48.
-        # Open the underside between the tie ledges. Keep the cross rail on
-        # the component side of the seating plane, above the card path.
-        # The opening spans board x=38..58 and stops at the corner ledge.
-        access = box(x0 + 38, y1 - 2, x0 + 58, y1 + 2, -1, SEAT_Z + .10)
-        mount -= access
-        assert (mount ^ access).volume() < 0.001
+    # Rear J13 courtyard spans board x=8.55..15.85 and starts at y=1.425.
+    # Recess the overlapping shelf tip by 1 mm. The shifted tie tunnel
+    # leaves 0.4 mm of material between its side and the relief.
+    mount -= box(x0 + 14, y0 + .10, x0 + 17.25, y0 + 1.2, -1, SEAT_Z + .10)
+    # J12 is on the rear, with its mouth facing the long edge at PCB y=48.
+    # Open the underside between the tie ledges. Keep the cross rail on
+    # the component side of the seating plane, above the card path.
+    # The opening spans board x=38..58 and stops at the corner ledge.
+    access = box(x0 + 38, y1 - 2, x0 + 58, y1 + 2, -1, SEAT_Z + .10)
+    mount -= access
+    assert (mount ^ access).volume() < 0.001
     return mount
 
 
@@ -101,43 +95,6 @@ def microsd_envelope():
     body = box(x - 8.36, y - 5.925, x + 8.36, y + 9.575, SEAT_Z - 1.90, SEAT_Z)
     # The card is 11.05 mm wide. Extend its path past the rail for a full withdrawal.
     return body + box(x - 4.65, y + 9.5, x + 6.40, y + 30, SEAT_Z - 1.90, SEAT_Z)
-
-
-def compact_gauge(module):
-    gauge = box(PCB_X, PCB_Y, PCB_X + PCB_W, PCB_Y + PCB_H, SEAT_Z, DATUM)
-    placement = json.loads((ROOT / "compact-placement.json").read_text())
-    for ref, kind, _, footprint, _ in parts():
-        if ref not in placement:
-            continue
-        if ref == "U3" and module == "doit":
-            # Module envelope from the compact DOIT fit study. The antenna
-            # connector and cable must be checked with the actual parts.
-            gauge += box(9, 33.8, 28.2, 51.8, DATUM - 0.1, DATUM + 3.0)
-            continue
-        x, y, *angle = placement[ref]
-        (left, top, right, bottom), _ = footprint_geometry(ref, kind, footprint)
-        corners = [rot(a, b, angle[0] if angle else 0)
-                   for a in (left, right) for b in (top, bottom)]
-        xs, ys = zip(*corners)
-        style, height = BODY[footprint]
-        if style == "header":
-            height += 6  # exposed pin above the insulator
-        gauge += box(
-            PCB_X + x + min(xs), PCB_Y + y + min(ys),
-            PCB_X + x + max(xs), PCB_Y + y + max(ys),
-            DATUM - 0.1, DATUM + height,
-        )
-    return gauge
-
-
-def stepped_gauge():
-    gauge = m.CrossSection([fit.OUTLINE]).extrude(PCB_T)
-    for x, y, diameter in fit.HOLES:
-        gauge -= hole(x, y, diameter)
-    for x, y in fit.PINS:
-        gauge -= hole(x, y, fit.PIN_DRILL)
-    left, top, right, bottom = fit.SLOT
-    return gauge - box(left, top, right, bottom, -1, 6)
 
 
 def export(solid, name):
@@ -153,17 +110,9 @@ def export(solid, name):
 
 def main():
     mount = holder()
+    assert (microsd_envelope() ^ mount).volume() < 0.001
     # Print the shared component-side face down. Flip back for the dry fit.
-    export(mount.rotate((180, 0, 0)).translate((0, 82, DATUM)), "fetap-compact-holder.stl")
-    sd_mount = holder(microsd_access=True)
-    assert (compact_gauge("wroom") ^ sd_mount).volume() < 0.001
-    assert (microsd_envelope() ^ sd_mount).volume() < 0.001
-    export(sd_mount.rotate((180, 0, 0)).translate((0, 82, DATUM)), "fetap-compact-microsd-holder.stl")
-    for module in ("wroom", "doit"):
-        gauge = compact_gauge(module)
-        assert (gauge ^ mount).volume() < 0.001
-        export(gauge.translate((0, 0, -SEAT_Z)), f"fetap-compact-{module}-gauge.stl")
-    export(stepped_gauge(), "fetap-rev-a-outline-gauge.stl")
+    export(mount.rotate((180, 0, 0)).translate((0, 82, DATUM)), "fetap-compact-microsd-holder.stl")
 
 
 if __name__ == "__main__":
