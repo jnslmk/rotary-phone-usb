@@ -59,6 +59,36 @@ The imported U16 symbol had pin 2 as ANODE and pin 3 as CATHODE. The [TLV431 DBZ
 
 The legacy reference sheet in `fetap-s3-main.pc` and `fetap-s3-main-microsd-review.pc` now draws U16 with the same corrected pinout. U16 is excluded from both main boards, so no copper changed. These sheets still show the earlier sidecar. Use the power-board schematic for the current circuit.
 
+## USB-only and reduced-parts variants
+
+Both variants use the existing boards. Neither has been bench-tested.
+
+### USB only (main board, no power board, no battery)
+
+Export the **USB only** variant of the [main project](fetap-s3-main-microsd-review.pc). It fits F1 and U2 and omits J13. Leave all J9 wires off. The USB-C pigtail on J1 powers the phone.
+
+| Ref | Part | LCSC |
+| --- | --- | --- |
+| F1 | nSMD100-16V, 1 A hold PTC, 1206 | C70082 |
+| U2 | AP2112K-3.3TRG1, SOT-25 | C51118 |
+
+- **Solder F1 and U2 by hand.** Their lands come from the wire-landing footprints and have no paste openings, so a stencil or factory line puts no paste on them. Both appear in the placement file. The BOM's LCSC column is empty for them, so use the codes above.
+- `USB_LOAD_EN` (TP16) stays open. Firmware must enable the pull-down on `IO42`, which has no USB-presence signal on this build.
+- Use a USB supply rated for at least 1 A, and [pause microSD writes while ringing](../../README.md#bell-ringer).
+
+### Reduced parts (power board, battery build)
+
+Build the main board as **Split battery harness**. Export the **Reduced parts** variant of the [power project](fetap-power-tps63070-2l-review.pc). It leaves off U12, U17, U18, R65 and R70–R73.
+
+Add two wire links. The variant cannot record them, and the board does not work without them.
+
+1. **J11 pin 1 to J11 pin 2.** This connects USB VBUS to the charger input fuse. Fit no J11 host or service plugs.
+2. **R65 pad 2 to J11 pin 3 (ground).** This selects the charger's fixed 500 mA input limit (`EN2` low, `EN1` high). Pad 2 has continuity to U11 pin 5. **Do not ground pad 1:** it is the 5 V charger input, and grounding it shorts the supply.
+
+With these changes the phone charges while it is off, without firmware. You lose the battery percentage, USB-presence detection on `IO42`, USB suspend compliance and the higher-current service charging. Charging and running share the 500 mA.
+
+**The second temperature window stays fitted (U15, U16, R78–R83).** It stops charging outside about 6–42 °C by calculation. The charger's own limit with the B3435 sensor is 0–50 °C nominal, with tolerances up to about 55 °C. Leave these parts off only if your cell passes the [cell temperature check](../../docs/pcb-preorder-checklist.md#battery-builds-check-the-cells-charge-temperature-limit). A 10 kΩ B3950 sensor on J10.3 moves it to about 3.5–47 °C, or up to 51 °C at the hot end with tolerance. That suits a 55 °C cell without the window, but does not guarantee a 45 °C limit.
+
 ## Cost comparison
 
 For five bare pieces per design with SMT on two sets, the model uses $8 per small four-layer design (the prior 65 × 48 mm dimensions-only comparison was €7.47), $2 per two-layer design at the published entry price, and $9.71 per Economic design or $67.54 per double-sided Standard design for setup and stencil. These are comparison allowances. Finish, part matching, feeder loading, placement, inspection, fixtures, rails, connectors, wiring, holders, shipping and taxes can change the total. JLCPCB also advertises a four-layer promotion for 50 × 50 mm on JLCONE, so the real layer premium may be smaller. The earlier $141.64 delivered order estimate was for the battery-free compact board. No new checkout was used. [Assembly fee schedule](https://jlcpcb.com/help/article/pcb-assembly-price) · [Assembly capabilities](https://jlcpcb.com/capabilities/pcb-assembly-capabilities) · [Two-layer entry price](https://jlcpcb.com/help/article/how-do-i-place-an-order) · [Four-layer promotion](https://jlcpcb.com/features/4-layer-pcb)
