@@ -8,13 +8,28 @@ Source two protected 18650 cells locally. Their prices are excluded from all sce
 
 Where LCSC retail had no stock, the worksheet buys an equivalent under another code (C15849, C1588 and C19702 sites) and uses a retail alternate for FB1–FB8. The worksheet notes record each one.
 
-Many other lines also buy a cheaper retail alternate than the part in the design, which saves €12.99 before VAT including one stencil. Design and factory-assembly codes are unchanged, so a factory quote gains no Extended feeders. `sourcing_supplier_code` is what to buy for hand assembly, and `design_supplier_code` is what the PCB records. Before fitting the alternates, check:
+Many other lines also buy a cheaper retail alternate than the part in the design, which saves €12.81 before VAT including one stencil. Design and factory-assembly codes are unchanged, so a factory quote gains no Extended feeders. `sourcing_supplier_code` is what to buy for hand assembly, and `design_supplier_code` is what the PCB records.
 
-- FB1–FB8: the TDK MPZ1608S601ATA00 impedance curve differs from the design bead. Check audio noise and EMI.
-- D1: brightness and polarity of the XINGLIGHT LED.
-- D3, D14 and L1: fit on the existing lands. The datasheet land patterns were not compared.
-- L1: 28 V boost startup and load.
-- 10 µF 0805 (Main C4/C7/C9, Power C62): capacitance under DC bias was not compared.
+### Alternates checked against datasheets
+
+Checked on January 2, 2027. Lands are the pads in the selected PCBcraft projects.
+
+| Sites | Bought part | Result |
+| --- | --- | --- |
+| FB1–FB8 | TDK MPZ1608S601ATA00 (C107335) | **Keep.** The published impedance is at or above the design bead from 1 MHz to 1 GHz: about 190 Ω against 50 Ω at 10 MHz, with peaks near 740 Ω and 695 Ω around 170 MHz. Resistance is 0.15 Ω against 0.45 Ω, and rated current 1 A against 200 mA. [TDK](https://datasheet.lcsc.com/datasheet/pdf/5525eadde63874e80c8e8f485485d5a6.pdf?productCode=C107335) · [Sunlord](https://jlcpcb.com/partdetail/C1002) |
+| D1 | XINGLIGHT XL-2012UGC-A (C7371911) | **Keep.** The terminals fit the lands. The green mark is the cathode on both LEDs and goes to pad 2 (GND). The datasheets number the pins the opposite way round, so place by the mark. Rated brightness is 700–1600 mcd at 20 mA, against 175–430 mcd at 5 mA for the design LED, so expect similar light at the same current. [XINGLIGHT](https://datasheet.lcsc.com/datasheet/pdf/e9027ffb8de07e7f0e6f7b3315d965b3.pdf?productCode=C7371911) · [KENTO](https://datasheet.lcsc.com/datasheet/pdf/e627bf50df035b606eb9a77ffbd24ba1.pdf?productCode=C2297) |
+| D3 | JingYang B5819WX (C5156721) | **Keep.** The SOD-123 outline (3.55–3.85 mm over the leads) and the 40 V, 1 A ratings match the design diode. [JingYang](https://datasheet.lcsc.com/datasheet/pdf/9ea58e4ed742a44dc72957e751b7e034.pdf?productCode=C5156721) · [JSCJ](https://datasheet.lcsc.com/datasheet/pdf/4ac2c059be7c462694ab0715ce987a85.pdf?productCode=C8598) |
+| D14 | ElecSuper SMF5.0A (C5249614) | **Keep.** SOD-123F, 3.35–4.05 mm over the terminals. The terminal ends land on the pads, which reach 4.13 mm. The 9.2 V clamp at 21.7 A matches the design part. [ElecSuper](https://datasheet.lcsc.com/datasheet/pdf/ad9895fcb68cb6bb9ec89ae8c42407b8.pdf?productCode=C5249614) |
+| L1 | ZNR4030ST100M (C42429195) | **Keep.** The 1.6 × 3.5 mm pads cover the 3.3 mm wide terminals. Saturation is 2.4 A, above the TPS61170's 1.44 A maximum switch limit and the design part's 1.95 A. Maximum resistance is the same 0.13 Ω. [ZNR4030](https://datasheet.lcsc.com/datasheet/pdf/b1426a7f0703affcfae4cd2f022c6b14.pdf?productCode=C42429195) · [TPS61170](https://www.ti.com/lit/ds/symlink/tps61170.pdf) |
+| Main C4/C7/C9, Power C62 | Samsung CL21A106KAYNNNE (C15850) | **Reverted to the design part, +€0.18.** The CCTC datasheet for C5448891 has no DC bias curve for this value. Samsung's typical curve leaves about 7.0 µF at 3.3 V and 5.6 µF at 4.4 V. The BQ24074 needs at least 4.7 µF at C62, so an unknown curve is not acceptable there. [Samsung](https://product.samsungsem.com/mlcc/CL21A106KAYNNN.do) · [CCTC](https://datasheet.lcsc.com/datasheet/pdf/7c7c1f8fb8282eab2492065cbbfa1665.pdf?productCode=C5448891) · [BQ24074](https://www.ti.com/lit/ds/symlink/bq24074.pdf) |
+
+### Still open on the bench
+
+- FB1–FB8: audio noise and EMI in the assembled phone.
+- D1: whether the brightness looks right.
+- D3 and D14: find the cathode with a meter before soldering. Neither datasheet labels the marked end.
+- L1: 28 V boost startup, load and temperature.
+- C62: charger output stability and droop. At 4.4 V, a −10% part leaves about 5.0 µF before temperature and aging losses, so the margin over 4.7 µF is small even with the design part.
 
 U13 (TLV3012BQDBVRQ1) had no LCSC stock and no stocked equivalent; buy it from DigiKey (€6.00 for two in the earlier check).
 
@@ -74,6 +89,6 @@ Open `.codex-tmp/fetap-bom/overview.html`. The output folder also contains `onbo
 
 The script opens the two selected PCBcraft projects read-only and checks the worksheet’s board designators and population. Use the filtered BOM and CPL pairs for the partial Economic quotes. The native exports describe the full board population, and the supplier snapshot records the retail sourcing assumptions.
 
-- [supplier-snapshot.csv](supplier-snapshot.csv) records purchase lots, converted EUR line prices and source URLs. LCSC lines were repriced on January 1, 2027 at €0.93501 per US dollar. Notes mark lines with no LCSC retail stock that day. Update the purchase quantity and `eur_line` together when repricing a lot. Shared lots carry their price on one row.
+- [supplier-snapshot.csv](supplier-snapshot.csv) records purchase lots, converted EUR line prices and source URLs. LCSC lines were repriced on January 1, 2027 at €0.93501 per US dollar, and the 10 µF 0805 lot on January 2 at the same rate. Notes mark lines with no LCSC retail stock that day. Update the purchase quantity and `eur_line` together when repricing a lot. Shared lots carry their price on one row.
 - [assumptions.json](assumptions.json) holds modeled VAT and freight. The SW3 worksheet row uses the listing price and is added after modeling the other baskets’ freight and VAT. Update its purchase quantity and unit price after checking the exact variant.
 - The budget assumes two populated sets, five bare PCBs per design and two local-reflow stencils. Open purchase lines and assembly fees remain visible in the worksheet.
