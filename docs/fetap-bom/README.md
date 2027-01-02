@@ -8,7 +8,7 @@ Source two protected 18650 cells locally. Their prices are excluded from all sce
 
 Where LCSC retail had no stock, the worksheet buys an equivalent under another code (C15849, C1588 and C19702 sites) and uses a retail alternate for FB1–FB8. The worksheet notes record each one.
 
-Many other lines also buy a cheaper retail alternate than the part in the design, which saves €12.81 before VAT including one stencil. Design and factory-assembly codes are unchanged, so a factory quote gains no Extended feeders. `sourcing_supplier_code` is what to buy for hand assembly, and `design_supplier_code` is what the PCB records.
+Many other lines also buy a cheaper retail alternate than the part in the design, which saved €12.81 before VAT, including one stencil, when priced on January 1, 2027. That figure includes contacts for the J11 plugs, which the power board no longer has. Design and factory-assembly codes are unchanged, so a factory quote gains no Extended feeders. `sourcing_supplier_code` is what to buy for hand assembly, and `design_supplier_code` is what the PCB records.
 
 ### Alternates checked against datasheets
 
@@ -36,7 +36,7 @@ U13 (TLV3012BQDBVRQ1) had no LCSC stock and no stocked equivalent; buy it from D
 ## Assembly pricing
 
 - **Home assembly.** Use two stencils in the makerspace: main bottom and power top share one, and main top has its own. Reflow, hand-fit and wire both phones locally.
-- **Partial factory SMT.** Quote two top-side Economic jobs. The zero-feeder quote places 108 parts per Main and 40 per Power. Local assembly includes the leadless ICs. A second quote keeps the hidden-joint ICs at the factory. See the [placement scope and quote gaps](partial-smt.md). Plan local paste reflow and inspection for the remaining top-side work and use a local stencil for the eight rear placements per main board.
+- **Partial factory SMT.** Quote two top-side Economic jobs. The zero-feeder quote places 108 parts per Main and 32 per Power. Local assembly includes the leadless ICs. A second quote keeps the hidden-joint ICs at the factory. See the [placement scope and quote gaps](partial-smt.md). Plan local paste reflow and inspection for the remaining top-side work and use a local stencil for the eight rear placements per main board.
 - **Full factory PCBA.** Budget Standard setup for both sides of the main board and Economic setup for the power-board top. Quote board through-hole fittings as part of this option. Install the pigtails, cells, switches and mechanical parts locally.
 
 The factory ranges use common retail component and freight allowances with the published setup allowances from the worksheet. Replace those allowances with the corresponding quote lines for factory-supplied parts, PCB lots and freight to avoid paying for or counting those items twice. Placement, X-ray, attrition, through-hole labor and any conditional fixtures are quote items, along with full-factory feeder setup. The ranges also leave out local labor, open hardware and consumables, the USB pigtail checkout total and any extra RUN switch checkout charges. [JLCPCB fee guide](https://jlcpcb.com/help/article/pcb-assembly-price)

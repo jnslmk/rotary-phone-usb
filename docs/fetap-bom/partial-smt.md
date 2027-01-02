@@ -4,11 +4,11 @@ Quote two separate **Economic, top-side-only** jobs for delivery to 38106, Germa
 
 | Partial SMT scope | Main placements / codes per job | Power placements / codes per job | Charged Main + Power | Fee USD | Fee EUR ex VAT | Fee EUR incl. modeled VAT |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Zero feeder | 108 / 32 | 40 / 17 | 0 + 0 | $0.00 | €0.00 | €0.00 |
-| Factory hidden-joint ICs | 111 / 35 | 45 / 21 | 3 + 4 | $21.49 | €20.09 | €23.91 |
-| Previous broader scope | 120 / 37 | 72 / 38 | 5 + 21 | $79.82 | €74.62 | €88.80 |
+| Zero feeder | 108 / 32 | 32 / 17 | 0 + 0 | $0.00 | €0.00 | €0.00 |
+| Factory hidden-joint ICs | 111 / 35 | 37 / 21 | 3 + 4 | $21.49 | €20.09 | €23.91 |
+| Previous broader scope | 120 / 37 | 63 / 37 | 5 + 20 | $76.75 | €71.75 | €85.38 |
 
-Placement counts are per PCB. The first pair of BOM/CPL files contains only Basic parts. No Preferred Extended code passed the checks for these placements. The second pair includes seven Extended codes for the underside-pad ICs. It saves **€64.89** in feeder charges against the previous broader scope.
+Placement counts are per PCB. The first pair of BOM/CPL files contains only Basic parts. No Preferred Extended code passed the checks for these placements. The second pair includes seven Extended codes for the underside-pad ICs. It saves **€61.47** in feeder charges against the previous broader scope.
 
 JLCPCB charges $3.07 per unique Extended code in each Economic job. Both Basic and Preferred Extended have a zero loading fee for this service. The workbook models €2.87 per charge before 19% VAT and rounds the subtotal. U19 and U20 share one C109322 feeder in the hidden-joint option. The two jobs each carry their own quantities for shared codes such as C14663 and C25804. [JLCPCB fee guide](https://jlcpcb.com/help/article/pcb-assembly-price) · [Assembly FAQ](https://jlcpcb.com/help/article/pcb-assembly-faqs)
 
@@ -18,11 +18,11 @@ Run `python3 docs/fetap-bom/build.py` from the repository root. Use the generate
 
 The CSV records the December 31, 2026 JLCPCB exact-code search, including the Preferred flag, reported stock, catalog availability, minimum placement, reel size and attrition. For zero feeders, take `factory` rows with a Basic or Preferred Extended category. For the hidden-joint option, add rows marked `hidden_joint_exception=yes`. Other `factory` rows are the remaining parts of the previous scope and move to local assembly in both new quotes. Existing `local` rows also stay local, `hold` marks unresolved sourcing or engineering checks, and `comparison` records alternative codes for the indicated sites.
 
-Each proposed factory code had enough catalog-available stock for its calculated quantity. JLCPCB’s public calculators matched the quantity and attrition for all 56 lines in the hidden-joint quote, including the 49 lines shared with the zero-feeder quote. The calculations cover two populated boards in each job. D9–D13 (C5274290) was run on January 2, 2027. Ten placements need 12 spare parts, so 22 are billed at $0.0155 each, or $0.34. That line is Extended and goes to local assembly in both new options, so it is not one of the 56 lines and does not change the totals or the budget. At the snapshot tiers, factory components total $8.16 across both zero-feeder jobs or $30.72 with hidden-joint ICs. Replace the corresponding retail allowance in the budget when the factory quote and local purchase lots are confirmed. Power U19/U20 require four C109322s at zero attrition and a calculated quantity of four. Keep the public catalog purchase minimum separate from the calculator result and confirm any order-specific override during BOM matching. [JLCPCB Basic and Preferred catalog](https://jlcpcb.com/parts/basic_parts) · [JLCPCB BOM tool](https://jlcpcb.com/parts/bom-tool/) · [Assembly matching issues](https://jlcpcb.com/help/article/common-bom-and-cpl-matching-issues-and-explanations)
+Each proposed factory code had enough catalog-available stock for its calculated quantity. JLCPCB’s public calculators matched the quantity and attrition for all 56 lines in the hidden-joint quote, including the 49 lines shared with the zero-feeder quote. The January 2 power-board revision lowered the placements on C14663, C20917, C23018, C25819 and C25803. Their quantities here apply the recorded attrition and minimums to the new counts and have not been run again in the calculator. The calculations cover two populated boards in each job. D9–D13 (C5274290) was run on January 2, 2027. Ten placements need 12 spare parts, so 22 are billed at $0.0155 each, or $0.34. That line is Extended and goes to local assembly in both new options, so it is not one of the 56 lines and does not change the totals or the budget. At the snapshot tiers, factory components total $7.68 across both zero-feeder jobs or $30.24 with hidden-joint ICs. Replace the corresponding retail allowance in the budget when the factory quote and local purchase lots are confirmed. Power U19/U20 require four C109322s at zero attrition and a calculated quantity of four. Keep the public catalog purchase minimum separate from the calculator result and confirm any order-specific override during BOM matching. [JLCPCB Basic and Preferred catalog](https://jlcpcb.com/parts/basic_parts) · [JLCPCB BOM tool](https://jlcpcb.com/parts/bom-tool/) · [Assembly matching issues](https://jlcpcb.com/help/article/common-bom-and-cpl-matching-issues-and-explanations)
 
 ## Feeder reductions
 
-The following changes remove **eight** chargeable codes compared with placing the recorded original parts at the same sites. They keep all 38 affected placements across two sets at the factory. The scope change below is a separate saving.
+The following changes remove **eight** chargeable codes compared with placing the recorded original parts at the same sites. They keep all 36 affected placements across two sets at the factory. The scope change below is a separate saving.
 
 | Sites | Charged code | Fee-free quote code | Match |
 | --- | --- | --- | --- |
@@ -31,7 +31,7 @@ The following changes remove **eight** chargeable codes compared with placing th
 | Power R29 | C114622 | C23178 | 0603, 470 kΩ, 1%, 100 mW, 75 V, 100 ppm/°C |
 | Power R30/R80 | C114660 | C22807 | 0603, 150 kΩ, 1%, 100 mW, 75 V, 100 ppm/°C |
 | Power R33/R34 | C98220 | C25804 | 0603, 10 kΩ, 1%, 100 mW, 75 V, 100 ppm/°C. Shares the four other 10 kΩ sites. |
-| Power R60/R85 | C114616 | C23018 | 0603, 3.9 kΩ, 1%, 100 mW, 75 V, 100 ppm/°C |
+| Power R60 | C114616 | C23018 | 0603, 3.9 kΩ, 1%, 100 mW, 75 V, 100 ppm/°C |
 | Power R69 | C114632 | C23212 | 0603, 6.8 kΩ, 1%, 100 mW, 75 V, 100 ppm/°C |
 | Power R81 | C114615 | C22976 | 0603, 2 MΩ, 1%, 100 mW, 75 V, 100 ppm/°C |
 
@@ -39,12 +39,12 @@ The eight substitutions save **$24.56 / €27.32 incl. modeled VAT** in feeder c
 
 ## What moves to the makerspace
 
-Relative to the previous broader scope, zero feeders transfers **24 Main and 64 Power placements** across two sets. The factory hidden-joint option transfers **18 Main and 54 Power placements**. The previously local larger parts, through-hole hardware and Main rear placements still need local work.
+Relative to the previous broader scope, zero feeders transfers **24 Main and 62 Power placements** across two sets. The factory hidden-joint option transfers **18 Main and 52 Power placements**. The previously local larger parts, through-hole hardware and Main rear placements still need local work.
 
 | Job | Additional local groups in both new options | Additional local only at zero feeders |
 | --- | --- | --- |
 | Main | D9–D13, U1/U8/U9/U10 | U4 ES8311 (C962342), U6 TPS61170 (C15163), U7 DRV8871 (C75864) |
-| Power | C14–C16/C20–C22, C24–C27/C68, L1/L2, R31/R32/R61/R62/R63/R70/R71/R74/R76/R82, U12/U15/U16/U17 | U11 BQ24074 (C54313), U14 TPS22975 (C524777), U18 MAX17048 (C2682616), U19/U20 TPS63070 (C109322) |
+| Power | C14–C16/C20–C22, C24–C27/C68, L1/L2, R31/R32/R61/R62/R63/R70/R71/R74/R76/R82, U12/U15/U16 | U11 BQ24074 (C54313), U14 TPS22975 (C524777), U18 MAX17048 (C2682616), U19/U20 TPS63070 (C109322) |
 
 The seven-code exception keeps the hidden-joint ICs at JLCPCB. Local reflow of these eight IC placements per set is the main tradeoff in the zero-feeder plan. Main U4 has 0.40 mm pitch. Both Power TPS63070s have solder-mask-defined power lands and split paste apertures. Local zero-feeder assembly needs controlled paste volume, reflow and a way to verify underside joints. Price tooling separately for the already populated top sides, including localized stencils or dispensing fixtures. Visual checks alone cover only accessible joints. If local assembly also lacks a reliable process for the small SOD-523 diodes or the Power inductor terminals, restoring D9–D13 or L1/L2 costs one additional feeder per group. [Power board review](../fetap-split-layout-review.md) · [JLCPCB assembly capabilities](https://jlcpcb.com/capabilities/pcb-assembly-capabilities)
 

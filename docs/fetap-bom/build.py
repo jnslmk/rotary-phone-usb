@@ -77,7 +77,7 @@ def reconcile(rows, assemblies):
 # Native placements also list these locally fitted through-hole parts and wire lands.
 PARTIAL_NON_SMT = {
     "Main": {"J2", "J3", "J4", "J5", "J6", "J7", "J8"},
-    "Power": {"J9", "J10", "J11", "SW3"},
+    "Power": {"J9", "J10", "SW3"},
 }
 
 
